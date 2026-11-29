@@ -36,9 +36,17 @@ function wordsToNumber(text: string): number | null {
   return seen && n > 0 ? n : null
 }
 
+/**
+ * Lowercase with thousands separators gone: commas, and dots where a dot groups thousands ("4.800", "1.250.000", as
+ * many keyboards outside the US type them). Nov 26: "4.800" a month was read as $4.80 an hour. A dot with one, two or
+ * four-plus digits after it stays a decimal ("4.8k", "19.50").
+ */
+const plainAmounts = (text: string) =>
+  text.toLowerCase().replace(/,/g, '').replace(/(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])/g, (s) => s.replace(/\./g, ''))
+
 /** A dollar amount from free text: "$62,000", "62k", "62.5k", "around 5k", "5,200/mo", "1.2m", "three hundred". Null if none. */
 export function parseMoney(text: string): number | null {
-  const m = text.toLowerCase().replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(k|thousand|grand|m|million)?\b/)
+  const m = plainAmounts(text).match(/(\d+(?:\.\d+)?)\s*(k|thousand|grand|m|million)?\b/)
   if (!m) return wordsToNumber(text)
   const n = parseFloat(m[1])
   if (!Number.isFinite(n)) return null
@@ -53,7 +61,7 @@ export function parseMoney(text: string): number | null {
  * sign, a k or a per-month word marks it, else the first amount a rent could be. Null if none.
  */
 export function parseRent(text: string): number | null {
-  const t = text.toLowerCase().replace(/https?:\/\/\S+|\bwww\.\S+/g, ' ').replace(/,/g, '')
+  const t = plainAmounts(text.replace(/https?:\/\/\S+|\bwww\.\S+/gi, ' '))
   const amounts = [...t.matchAll(/(\$\s*)?(\d+(?:\.\d+)?)\s*(k|grand)?\b(\s*(?:\/\s*mo(?:nth)?|a month|per month|monthly|mo)\b)?(\s*(?:beds?|bd|br|bdrm|bedrooms?|baths?|ba|bth|sq|sqft|square|ft|feet|minutes?|mins?|miles?|mi)\b)?/g)]
     .filter((m) => !m[5])
     .map((m) => ({ marked: Boolean(m[1] || m[3] || m[4]), v: Math.round(parseFloat(m[2]) * (m[3] ? 1_000 : 1)) }))
@@ -127,7 +135,7 @@ export const DEFAULT_HOURS = 40
  * or $95k a year), so it comes back unsure and the chat asks which, rather than guess.
  */
 export function readPay(text: string, basis?: 'salary' | 'hourly'): Pay | null {
-  const lower = text.toLowerCase().replace(/,/g, '')
+  const lower = plainAmounts(text)
   const hoursMatch = lower.match(HOURS_A_WEEK)
   const hoursTyped = hoursMatch ? Number(hoursMatch[1] ?? hoursMatch[2]) : null
   const hours = hoursTyped && hoursTyped >= 1 && hoursTyped <= 80 ? hoursTyped : DEFAULT_HOURS

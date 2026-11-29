@@ -63,6 +63,11 @@ describe('parse', () => {
     expect(parseMoney('62.5k a year')).toBe(62_500)
     expect(parseMoney('5,200/mo')).toBe(5_200)
     expect(parseMoney('none')).toBeNull()
+    // Dots that group thousands, as many keyboards outside the US type them; a real decimal stays one.
+    expect(parseMoney('4.800')).toBe(4_800)
+    expect(parseMoney('$1.250.000')).toBe(1_250_000)
+    expect(parseMoney('4.8k')).toBe(4_800)
+    expect(parseRent('1.450')).toBe(1_450)
     expect(parseMoney('about three hundred a month for my car')).toBe(300)
     expect(parseMoney('eighty grand')).toBe(80_000)
     expect(parseMoney('five thousand two hundred')).toBe(5_200)
@@ -109,6 +114,16 @@ describe('parse', () => {
 })
 
 describe('rent flow', () => {
+  // Nov 26: an iPhone visitor tapped Monthly take-home, typed "4.800" and got $4.80 an hour, $225-$275 rent.
+  it('a dot that groups thousands is not cents: "4.800" a month is $4,800', async () => {
+    const s = await run('rent', [{ chip: 'take_home' }, { text: '4.800' }])
+    expect(facts(s[2])).toMatchObject({ takeHomeMonthly: 4_800, takeHomeFrom: 'typed' })
+    expect(facts(s[2]).payBasis).toBeUndefined()
+    expect(said(s[2])).toMatch(/^On \$4,800 a month take-home,/)
+    expect(facts((await run('rent', [{ chip: 'salary' }, { text: '62.000' }]))[2])).toMatchObject({ salary: 62_000 })
+    expect(readPay('19.50')).toMatchObject({ kind: 'hourly', rate: 19.5 })
+  })
+
   it('an hourly rate at "salary or take-home" is pay, not a $20 take-home; a bare small number is asked about', async () => {
     let asked = 0
     const s = await run('rent', [{ text: '19.50' }], svc({ ask: async () => { asked++; return null } }))
