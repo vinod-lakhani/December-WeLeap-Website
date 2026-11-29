@@ -1271,6 +1271,9 @@ export const PLACE_NEXT_TEXT = 'Looking at another one? Give me its rent.'
 /** "Check a place" asked for a rent and got something else: the same question, once more. */
 export const PLACE_RENT_AGAIN_TEXT = "What's the listing's monthly rent? A number like $1,450 is all I need."
 export const PLACE_LINK_TEXT = "I can't open links. What's the listing's monthly rent?"
+/** More than any month's rent ("500000", Nov 28): say what it looks like, then ask again. */
+export const placeTooBigText = (amount: number) => `${fc(amount)} looks like a price or a yearly amount, not a monthly rent. What's the listing's monthly rent?`
+const ONLY_AMOUNT = /^\s*\$?\s*[\d,.]+\s*(k|grand)?\s*$/i
 
 /**
  * "What's this for?" under the rent answer's button (Nov 23): why they came, in one optional tap with no turn of
@@ -1339,11 +1342,15 @@ async function placeTurn(state: ChatState, chip: string | undefined, text: strin
   if (!chip && !rent && state.turn === 'R2b' && !places.length && !f.placeFrom && (matchPresetCity(text) || matchState(text))) return chooseLocation({ ...state, turn: 'R2' }, undefined, text, svc)
   if (!rent) {
     // "Check a place" asked for one rent, so anything else gets that question again, once (Nov 24: a paid visitor's
-    // typed answer went to Ribbit as a question and no place was checked).
-    if (f.placeFrom && !places.length && !chip && !f.placeRentAskedAgain) {
+    // typed answer went to Ribbit as a question and no place was checked). A bare number is never a question, so it
+    // gets asked again every time (Nov 28: "500000" went to Ribbit, which can't answer it).
+    if (f.placeFrom && !places.length && !chip && (!f.placeRentAskedAgain || ONLY_AMOUNT.test(text))) {
       const link = hasLink(text)
-      return say({ ...state, facts: { ...f, placeRentAskedAgain: true } }, [{ from: 'ribbit', text: link ? PLACE_LINK_TEXT : PLACE_RENT_AGAIN_TEXT }], [], 'money',
-        [{ name: 'ribbit_place_rent_asked_again', props: { turn: 'R2b', source: f.placeFrom, link } }])
+      const amount = link ? null : parseMoney(text)
+      const tooBig = amount !== null && amount > 20_000
+      return say({ ...state, facts: { ...f, placeRentAskedAgain: true } },
+        [{ from: 'ribbit', text: link ? PLACE_LINK_TEXT : tooBig ? placeTooBigText(amount) : PLACE_RENT_AGAIN_TEXT }], [], 'money',
+        [{ name: 'ribbit_place_rent_asked_again', props: { turn: 'R2b', source: f.placeFrom, link, too_big: tooBig } }])
     }
     return question(state, text, svc, 'the monthly rent of a place they are looking at')
   }
