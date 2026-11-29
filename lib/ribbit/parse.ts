@@ -58,7 +58,8 @@ export function parseRent(text: string): number | null {
     .filter((m) => !m[5])
     .map((m) => ({ marked: Boolean(m[1] || m[3] || m[4]), v: Math.round(parseFloat(m[2]) * (m[3] ? 1_000 : 1)) }))
     .filter((a) => a.v >= 200 && a.v <= 20_000)
-  const v = (amounts.find((a) => a.marked) ?? amounts[0])?.v ?? wordsToNumber(t)
+  // Words only when there are no digits: "500k" is too big, not "k" read as a thousand (Nov 29).
+  const v = (amounts.find((a) => a.marked) ?? amounts[0])?.v ?? (/\d/.test(t) ? null : wordsToNumber(t))
   return v && v >= 200 && v <= 20_000 ? v : null
 }
 

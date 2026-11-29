@@ -5,7 +5,7 @@ import { calculateMarketRentRange } from '@/lib/zoriClient'
 import { calculateRentRange, calculateUpfrontCash } from '@/lib/rent'
 import { STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, reply, start, type ChatServices, type ChatState, type Reply, type Step } from './engine'
+import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, reply, start, type ChatServices, type ChatState, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -49,6 +49,8 @@ describe('parse', () => {
     expect(parseRent('1450 Main St, 2 bed, $1,300/mo')).toBe(1_300)
     expect(parseRent('1.2k')).toBe(1_200)
     expect(parseRent('twelve hundred')).toBe(1_200)
+    expect(parseRent('the house is 500k')).toBeNull()
+    expect(parseRent('500000')).toBeNull()
     expect(parseRent('750 sq ft for 1400')).toBe(1_400)
     expect(parseRent('https://www.zillow.com/homedetails/123-Main-St-Bossier-City-LA-71111/12345_zpid/')).toBeNull()
     expect(parseRent('is that too much?')).toBeNull()
@@ -1365,12 +1367,35 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
       expect(said(s[4])).toBe(PLACE_RENT_AGAIN_TEXT)
       expect(s[4].state.turn).toBe('R2b')
       expect(s[4].input).toBe('money')
-      expect(named(s[4], 'ribbit_place_rent_asked_again')[0].props).toEqual({ turn: 'R2b', source, link: false })
+      expect(named(s[4], 'ribbit_place_rent_asked_again')[0].props).toEqual({ turn: 'R2b', source, link: false, too_big: false })
       expect(named(s[4], 'ribbit_question_typed')).toEqual([])
       expect(said(s[5])).toBe('answer to: Bossier City')
       expect(named(s[5], 'ribbit_question_typed')).toHaveLength(1)
     })
+
+    // Nov 28: a paid visitor typed "500000" twice after "Check another place" and ended on Ribbit's "I didn't catch that one".
+    it(`after ${source}, a number too big for a rent says so, and a bare number never goes to Ribbit`, async () => {
+      const s = await run('rent', [{ text: '71500' }, { chip: 'NYC' }, { chip }, { text: '500000' }, { text: '$500,000' }, { text: '95' }, { text: '1450' }])
+      expect(said(s[4])).toBe(placeTooBigText(500_000))
+      expect(said(s[4])).toBe("$500,000 looks like a price or a yearly amount, not a monthly rent. What's the listing's monthly rent?")
+      expect(named(s[4], 'ribbit_place_rent_asked_again')[0].props).toEqual({ turn: 'R2b', source, link: false, too_big: true })
+      expect(said(s[5])).toBe(placeTooBigText(500_000))
+      expect(said(s[6])).toBe(PLACE_RENT_AGAIN_TEXT)
+      expect(named(s[6], 'ribbit_place_rent_asked_again')[0].props).toMatchObject({ too_big: false })
+      for (const step of s.slice(4, 7)) expect(named(step, 'ribbit_question_typed')).toEqual([])
+      expect(named(s[7], 'ribbit_place_checked')[0].props).toMatchObject({ n: 1, rent: 1_450, source })
+    })
+
+    it(`after ${source}, a big number inside words is still asked about once, then words go to Ribbit`, async () => {
+      const s = await run('rent', [{ text: '71500' }, { chip: 'NYC' }, { chip }, { text: 'the house is 500k' }, { text: 'can I afford a 500k house?' }])
+      expect(said(s[4])).toBe(placeTooBigText(500_000))
+      expect(said(s[5])).toBe('answer to: can I afford a 500k house?')
+    })
   }
+
+  it('the too-big line has no em dash and no Leap or Ribbit', () => {
+    expect(placeTooBigText(60_000)).not.toMatch(/—|Leap|Ribbit/)
+  })
 
   it('a pasted listing link gets asked for its rent, and the rent after it is checked', async () => {
     const link = 'https://www.zillow.com/homedetails/123-Main-St-Bossier-City-LA-71111/12345_zpid/'
