@@ -346,6 +346,30 @@ function cityChips(): Chip[] {
   return [...getAvailableCities().map((c) => ({ label: c, value: c })), { label: 'Somewhere else', value: SOMEWHERE_ELSE }]
 }
 
+// The first question's two ways to answer. The tap opens the number pad (opensKeyboard): the next thing is a number.
+const INCOME_CHIPS: Chip[] = [{ label: 'Yearly salary', value: 'salary', opensKeyboard: true }, { label: 'Monthly take-home', value: 'take_home', opensKeyboard: true }]
+
+/**
+ * After "Yearly salary", "Monthly take-home" or "Hourly" is tapped: the box takes the number, and nothing is asked
+ * again. Until Nov 29 the tap got the question back ("What's your yearly salary, or your monthly take-home?", tap,
+ * "What's the yearly salary?"), and in 30 days 78 of 655 rent taps and 33 of 79 offer taps left before typing a
+ * number. The page's placeholder names the number (amountHint); `ask` stays the open question, so a side question
+ * returns to it.
+ */
+function amountTurn(state: ChatState, ask: string, chips: Chip[] = []): Step {
+  const step = say(state, [], chips, 'money')
+  step.state.ui = { ...step.state.ui!, ask }
+  return step
+}
+
+/** The reply box's placeholder while it waits for the tapped number: which number, and how it's read. */
+export function amountHint(state: ChatState): string | undefined {
+  const f = state.facts
+  if (state.turn === 'O1_amount') return f.payBasis === 'hourly' ? `Hourly rate, ${DEFAULT_HOURS} hours a week` : 'Yearly base salary, like 85,000'
+  if (state.turn === 'R1_amount' || state.turn === 'M1_amount') return f.takeHomeFrom === 'typed' ? 'Monthly take-home, like 4,500' : 'Yearly salary, like 72,000'
+  return undefined
+}
+
 // ── Starting ──────────────────────────────────────────────────────────────────────────────────────────────
 
 export function start(flow: Flow | null): Step {
@@ -382,7 +406,7 @@ const win = (turn: string): ChatEvent => ({ name: 'ribbit_win_shown', props: { t
  * it found, or why it couldn't (the route's error code). The file itself never reaches the engine or the thread.
  */
 export type DocRead = { parsed: ParsedOffer } | { failed: string }
-/** `typed`: what was in the reply box when a chip was tapped. Only the offer's Yearly and Hourly read it. */
+/** `typed`: what was in the reply box when a chip was tapped. Only the first question's Yearly salary, Monthly take-home and Hourly read it. */
 /** `signedIn`: rent arm D's sign-up card finished (the page saved the plan with the account; emailed: the copy went out). */
 export interface Reply { chip?: string; text?: string; typed?: string; letter?: DocRead; benefits?: DocRead; signedIn?: { emailed: boolean } }
 
@@ -445,8 +469,10 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     case 'R1_amount':
     case 'R1_basis': {
       if (state.turn !== 'R1_basis' && (chip === 'salary' || chip === 'take_home')) {
-        return say({ ...state, turn: 'R1_amount', facts: { ...f, takeHomeFrom: chip === 'salary' ? 'salary' : 'typed' } },
-          [{ from: 'ribbit', text: chip === 'salary' ? "What's the yearly salary?" : 'How much take-home lands each month?' }], [], 'money')
+        const next: ChatState = { ...state, turn: 'R1_amount', facts: { ...f, takeHomeFrom: chip === 'salary' ? 'salary' : 'typed' } }
+        // A number already in the box is the answer, as the offer's Yearly salary reads it (Nov 8).
+        if (parseMoney(r.typed ?? '')) return route(next, { text: r.typed }, svc)
+        return amountTurn(next, chip === 'salary' ? "What's the yearly salary?" : 'How much take-home lands each month?')
       }
       const pay = hourlyAtIncome(state, chip, text)
       if (pay?.kind === 'unsure') return askHourOrYear(state, pay.n, 'R1_basis')
@@ -600,8 +626,10 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     case 'M1_amount':
     case 'M1_basis': {
       if (state.turn !== 'M1_basis' && (chip === 'salary' || chip === 'take_home')) {
-        return say({ ...state, turn: 'M1_amount', facts: { ...f, takeHomeFrom: chip === 'salary' ? 'salary' : 'typed' } },
-          [{ from: 'ribbit', text: chip === 'salary' ? "What's the yearly salary?" : 'How much take-home lands each month?' }], [], 'money')
+        const next: ChatState = { ...state, turn: 'M1_amount', facts: { ...f, takeHomeFrom: chip === 'salary' ? 'salary' : 'typed' } }
+        // A number already in the box is the answer, as the offer's Yearly salary reads it (Nov 8).
+        if (parseMoney(r.typed ?? '')) return route(next, { text: r.typed }, svc)
+        return amountTurn(next, chip === 'salary' ? "What's the yearly salary?" : 'How much take-home lands each month?')
       }
       const pay = hourlyAtIncome(state, chip, text)
       if (pay?.kind === 'unsure') return askHourOrYear(state, pay.n, 'M1_basis')
@@ -1014,7 +1042,7 @@ function askSalary(state: ChatState): Step {
     // Each option names its period: "salary, or take-home per month" read as both monthly, then "Salary" asked
     // for a yearly figure.
     { from: 'ribbit', text: "Let's work out what rent fits. What's your yearly salary, or your monthly take-home? Either works.", turn: 'R1' },
-  ], [{ label: 'Yearly salary', value: 'salary' }, { label: 'Monthly take-home', value: 'take_home' }], 'money')
+  ], INCOME_CHIPS, 'money')
 }
 
 /**
@@ -2144,12 +2172,9 @@ async function offerPay(state: ChatState, chip: string | undefined, text: string
     // A number already in the box is the answer (Nov 8): a paid visitor typed theirs, then tapped Yearly salary, the
     // tap cleared it and the question came back, and they left.
     if (readPay(typed, chip)) return offerPay({ ...state, turn: 'O1_amount' }, undefined, typed, svc)
-    return say({ ...state, turn: 'O1_amount' }, [{
-      from: 'ribbit',
-      // The rate alone (Nov 5): the phone's number pad has no comma, letters or "$", so "$19.50, 30 hours" can't be
-      // typed there, and 4 of 6 paid visitors who tapped Hourly left without sending. Typed hours still read.
-      text: chip === 'salary' ? "What's the yearly base salary?" : `What's the hourly rate? I'll count ${DEFAULT_HOURS} hours a week.`,
-    }], [OTHER_PAY_CHIP[chip]], 'money')
+    // The rate alone (Nov 5): the phone's number pad has no comma, letters or "$", so "$19.50, 30 hours" can't be
+    // typed there, and 4 of 6 paid visitors who tapped Hourly left without sending. Typed hours still read.
+    return amountTurn({ ...state, turn: 'O1_amount' }, chip === 'salary' ? "What's the yearly base salary?" : "What's the hourly rate?", [OTHER_PAY_CHIP[chip]])
   }
   const pay = (state.turn === 'O1_basis' ? hourOrYear(f, chip, text) : null) ?? readPay(text, state.turn === 'O1_amount' ? f.payBasis : undefined)
   if (!pay || (pay.kind === 'salary' && pay.annual < 1_000)) return question(state, text, svc, 'the base pay in the offer, yearly or hourly')
@@ -2822,7 +2847,7 @@ function startupCard(f: Facts): NonNullable<ChatMessage['planCard']> {
 function askMoneySalary(state: ChatState): Step {
   return say({ ...state, turn: 'M1' }, [
     { from: 'ribbit', text: "Let's work out where your money should go, in order. Four quick questions. What's your yearly salary, or your monthly take-home?", turn: 'M1' },
-  ], [{ label: 'Yearly salary', value: 'salary' }, { label: 'Monthly take-home', value: 'take_home' }], 'money')
+  ], INCOME_CHIPS, 'money')
 }
 
 function askMoneyRent(state: ChatState, lead: string): Step {
