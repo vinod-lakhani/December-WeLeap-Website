@@ -3088,18 +3088,34 @@ async function paycheckHsa(state: ChatState, chip: string | undefined, text: str
   const v = chip ?? (/not sure|don'?t know/i.test(text) ? 'unsure' : /^no\b|ppo|hmo|no hsa/i.test(text) ? 'no' : /^y|hsa|hdhp|high.?deductible/i.test(text) ? 'yes' : '')
   if (v !== 'yes' && v !== 'no' && v !== 'unsure') return question(state, text, svc, 'whether their health plan comes with an HSA')
   state.facts.hsa = v
-  return say({ ...state, turn: 'F6' }, [{ from: 'ribbit', text: 'Last one. When do you start? Month and day is fine.' }], [
-    { label: 'Already started', value: 'working' }, { label: 'Not sure yet', value: 'unsure' },
-  ], 'text')
+  return say({ ...state, turn: 'F6' }, [{ from: 'ribbit', text: 'Last one. When do you start? Just the month is fine.' }], START_CHIPS, 'text')
 }
 
+const START_CHIPS: Chip[] = [{ label: 'Already started', value: 'working' }, { label: 'Not sure yet', value: 'unsure' }]
+export const START_AGAIN_TEXT = "I couldn't read that as a date. Try May 5, 5/5 or just May, or tap an option."
+
 const MONTHS = /jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i
+const MONTH_NAME = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/i
+const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
 /**
  * A start date as typed ("Jan 5", "1/5", "January 5, 2027"), as YYYY-MM-DD. With no year, this year, or next year when
  * that date is more than two months gone (a start is soon, not last spring). Null when it isn't a date.
+ *
+ * A month alone ("May", "in June", "mid-July", "end of August 2027") is its 1st, the 15th for mid, the last day for
+ * late or end: the 1st when no day is said is the earliest the enrollment window can close. Until Nov 29 "May" was
+ * not a date, went to Ribbit, and got "I didn't catch that one" back, twice in the first live thread that tried it.
  */
 export function parseStartDate(text: string, now = new Date()): string | null {
   const t = text.trim()
+  const month = t.match(/^(?:in\s+|by\s+)?(?:(early|beginning of|start of|mid|middle of|late|end of)[\s-]+)?([a-z]{3,9})\.?(?:,?\s+((?:19|20)\d{2}))?$/i)
+  if (month && MONTH_NAME.test(month[2])) {
+    const m = MONTH_KEYS.indexOf(month[2].slice(0, 3).toLowerCase())
+    const year = month[3] ? Number(month[3]) : now.getFullYear()
+    const when = (month[1] ?? '').toLowerCase()
+    const day = /mid|middle/.test(when) ? 15 : /late|end/.test(when) ? new Date(year, m + 1, 0).getDate() : 1
+    return startIso(new Date(year, m, day), Boolean(month[3]), now)
+  }
   if (!/\d/.test(t) || (!MONTHS.test(t) && !/^\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?$/.test(t))) return null
   const slash = t.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$/)
   const hasYear = slash ? Boolean(slash[3]) : /\b(19|20)\d{2}\b/.test(t)
@@ -3107,6 +3123,11 @@ export function parseStartDate(text: string, now = new Date()): string | null {
     ? new Date(slash[3] ? (slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])) : now.getFullYear(), Number(slash[1]) - 1, Number(slash[2]))
     : new Date(hasYear ? t : `${t.replace(/(st|nd|rd|th)\b/i, '')} ${now.getFullYear()}`)
   if (Number.isNaN(d.getTime())) return null
+  return startIso(d, hasYear, now)
+}
+
+/** YYYY-MM-DD; a date typed without a year moves to next year when it is more than two months gone. */
+function startIso(d: Date, hasYear: boolean, now: Date): string {
   if (!hasYear && now.getTime() - d.getTime() > 61 * 24 * 60 * 60 * 1000) d.setFullYear(d.getFullYear() + 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
@@ -3121,6 +3142,9 @@ async function paycheckStart(state: ChatState, chip: string | undefined, text: s
     f.startDate = undefined
   } else {
     const iso = parseStartDate(text)
+    // A few words with no question in them were a try at the date: say what reads, rather than send it to Ribbit
+    // (which answered "May" with "I didn't catch that one", twice).
+    if (!iso && !text.includes('?') && text.trim().split(/\s+/).length <= 4) return say(state, [{ from: 'ribbit', text: START_AGAIN_TEXT }], START_CHIPS, 'text')
     if (!iso) return question(state, text, svc, 'their start date')
     f.start = 'date'
     f.startDate = iso
