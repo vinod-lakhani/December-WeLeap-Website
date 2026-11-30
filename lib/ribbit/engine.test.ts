@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1209,8 +1209,11 @@ describe('the rent test arms (Nov 12): control, B (check a place), C (the move p
 
   it('all three show the same range first', async () => {
     const first = await Promise.all((['control', 'b', 'c'] as const).map(async (arm) => (await runArm(arm, [{ text: '71500' }]))[1].messages[0]))
-    expect(first[1]).toEqual(first[0])
-    expect(first[2]).toEqual(first[0])
+    // Control's range carries "How I got this" (Nov 29); B's and C's ask their own next step.
+    const { mathLink, ...range } = first[0]
+    expect(mathLink).toBe(true)
+    expect(first[1]).toEqual(range)
+    expect(first[2]).toEqual(range)
     expect(first[0].figureLabel).toBe('Rent that fits')
   })
 
@@ -1345,8 +1348,8 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(s[2].messages.some((m) => m.intent)).toBe(false)
   })
 
-  it('"Check another place" checks rents against the range with no savings question, then asks as B does', async () => {
-    const s = await run('rent', [{ text: '71500' }, { chip: 'NYC' }, { chip: ANOTHER_PLACE_CHIP }, { text: '$1,450, a 1-bed in East Austin' }, { chip: 'another' }, { text: '1300 2-bed in Mueller' }, { chip: 'the_one' }])
+  it('"Check a place" checks rents against the range with no savings question, then asks as B does', async () => {
+    const s = await run('rent', [{ text: '71500' }, { chip: 'NYC' }, { chip: CHECK_PLACE_CHIP }, { text: '$1,450, a 1-bed in East Austin' }, { chip: 'another' }, { text: '1300 2-bed in Mueller' }, { chip: 'the_one' }])
     expect(s[3].state.turn).toBe('R2b')
     expect(said(s[3])).toBe("What's the monthly rent?")
     expect(s[3].input).toBe('money')
@@ -1358,18 +1361,26 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(first.messages[0].planCard?.known[0]).toEqual({ label: 'Cash before you move', value: `$${moveIn.toLocaleString('en-US')}` })
     expect(first.messages[1].text).toBe(PLACE_NEXT_TEXT)
     expect(first.chips.map((c) => c.value)).toEqual(['another', 'the_one'])
-    expect(named(first, 'ribbit_place_checked')[0].props).toMatchObject({ n: 1, rent: 1_450, source: 'restored' })
+    expect(named(first, 'ribbit_place_checked')[0].props).toMatchObject({ n: 1, rent: 1_450, source: 'intent' })
     expect(said(s[5])).toBe("What's the next place's rent?")
-    expect(named(s[6], 'ribbit_place_checked')[0].props).toMatchObject({ n: 2, rent: 1_300, source: 'restored' })
+    expect(named(s[6], 'ribbit_place_checked')[0].props).toMatchObject({ n: 2, rent: 1_300, source: 'intent' })
     expect(s[6].messages[0].planCard?.title).toBe('2-bed in Mueller')
     expect(asks(s[7])).toEqual([{ label: 'Save my plan at $1,300', why: 'place_check', note: PLACE_ASK_NOTE }])
     expect(s[7].chips[0]).toEqual({ label: 'Save East Austin instead', value: 'pick_0' })
   })
 
-  it('"Check another place" does nothing special before there is a range', async () => {
-    const s = await run('rent', [{ chip: ANOTHER_PLACE_CHIP }, { chip: CHECK_PLACE_CHIP }])
+  it('the range step: "Which city?" has only cities to tap, and the math is the range\'s link', async () => {
+    const s = await run('rent', [{ text: '71500' }, { chip: '__math__' }])
+    expect(s[1].state.turn).toBe('R2')
+    expect(s[1].chips.map((c) => c.value)).not.toContain('__math__')
+    expect(s[1].messages[0].mathLink).toBe(true)
+    expect(s[2].messages[0].math?.at(-1)?.label).toMatch(/Rent that fits/)
+    expect(s[2].chips).toEqual(s[1].chips)
+  })
+
+  it('"Check a place" does nothing special before there is a range', async () => {
+    const s = await run('rent', [{ chip: CHECK_PLACE_CHIP }])
     expect(s[1].state.turn).toBe('R1')
-    expect(s[2].state.turn).toBe('R1')
   })
 
   it('a nudge for every pick: "Check a place" for comparing, a card button for the other three', () => {
@@ -1400,7 +1411,7 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     ['$1,200 in Shreveport, Louisiana', 1_200], ['1200 in Kansas City', 1_200], ['2 bed 1 bath $1,200/month', 1_200],
     ['Rent is 1,200 a month', 1_200], ['1450 Main St, 2 bed, $1,300/mo', 1_300],
   ]
-  for (const [chip, source] of [[CHECK_PLACE_CHIP, 'intent'], [ANOTHER_PLACE_CHIP, 'restored']] as const) {
+  for (const [chip, source] of [[CHECK_PLACE_CHIP, 'intent']] as const) {
     it.each(RENTS)(`after ${source === 'intent' ? '"Check a place"' : '"Check another place"'}, "%s" is checked as a place`, async (typed, rent) => {
       const s = await run('rent', [{ text: '71500' }, { chip: 'NYC' }, { chip }, { text: typed }])
       expect(s[4].state.turn).toBe('R2b_more')
