@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -412,7 +412,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
               value={text}
               onChange={(e) => setText(e.target.value)}
               inputMode={thread.input === 'money' ? 'decimal' : 'text'}
-              placeholder={thread.parked !== undefined ? 'Ask anything else' : thread.input === 'money' ? 'Type a number, or ask anything' : thread.input === 'location' ? 'Type a city or state, or ask anything' : 'Type an answer, or ask anything'}
+              placeholder={thread.parked !== undefined ? 'Ask anything else' : amountHint(thread.state) ?? (thread.input === 'money' ? 'Type a number, or ask anything' : thread.input === 'location' ? 'Type a city or state, or ask anything' : 'Type an answer, or ask anything')}
               aria-label="Your reply"
               className="h-12 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-white px-4 text-[16px] outline-none focus-visible:border-[#386641] focus-visible:ring-2 focus-visible:ring-[#386641]/20"
             />

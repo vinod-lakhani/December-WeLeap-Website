@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, parseStartDate, reply, start, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -322,12 +322,37 @@ describe('rent flow', () => {
     expect(s[4].parked).toBe('Any monthly debt payments, like a car, student loans or card minimums?')
   })
 
-  it('the first question names the period for each option, and so do the follow-ups', async () => {
-    const s0 = start('rent')
-    expect(said(s0)).toContain('yearly salary, or your monthly take-home')
-    expect(s0.chips.map((c) => c.label)).toEqual(['Yearly salary', 'Monthly take-home'])
-    expect(said(await reply(s0.state, { chip: 'salary' }, svc()))).toBe("What's the yearly salary?")
-    expect(said(await reply(s0.state, { chip: 'take_home' }, svc()))).toBe('How much take-home lands each month?')
+  it('the first question names the period for each option; a tap opens the number pad and asks nothing again (Nov 29)', async () => {
+    for (const flow of ['rent', 'money'] as const) {
+      const s0 = start(flow)
+      expect(said(s0)).toContain('yearly salary, or your monthly take-home')
+      expect(s0.chips).toEqual([{ label: 'Yearly salary', value: 'salary', opensKeyboard: true }, { label: 'Monthly take-home', value: 'take_home', opensKeyboard: true }])
+      const yearly = await reply(s0.state, { chip: 'salary' }, svc())
+      expect(yearly.messages).toEqual([])
+      expect(yearly.input).toBe('money')
+      expect(amountHint(yearly.state)).toBe('Yearly salary, like 72,000')
+      // Still the open question, so a side question comes back to it.
+      expect(yearly.state.ui?.ask).toBe("What's the yearly salary?")
+      const monthly = await reply(s0.state, { chip: 'take_home' }, svc())
+      expect(monthly.messages).toEqual([])
+      expect(amountHint(monthly.state)).toBe('Monthly take-home, like 4,500')
+      expect(monthly.state.ui?.ask).toBe('How much take-home lands each month?')
+      // The number after the tap is read as the tapped kind.
+      const typed = await reply(monthly.state, { text: '4500' }, svc())
+      expect(facts(typed)).toMatchObject({ takeHomeFrom: 'typed', takeHomeMonthly: 4_500 })
+      expect(amountHint(s0.state)).toBeUndefined()
+    }
+  })
+
+  it('a number already in the box when Yearly salary or Monthly take-home is tapped is the answer', async () => {
+    const yearly = await run('rent', [{ chip: 'salary', typed: '80000' }])
+    expect(yearly[1].state.turn).toBe('R2')
+    expect(facts(yearly[1])).toMatchObject({ takeHomeFrom: 'salary', salary: 80_000 })
+    const monthly = await run('money', [{ chip: 'take_home', typed: '4500' }])
+    expect(facts(monthly[1])).toMatchObject({ takeHomeFrom: 'typed', takeHomeMonthly: 4_500 })
+    const words = await run('rent', [{ chip: 'salary', typed: 'not sure' }])
+    expect(words[1].state.turn).toBe('R1_amount')
+    expect(words[1].messages).toEqual([])
   })
 
   it('the first win comes after one answer', async () => {
@@ -409,9 +434,10 @@ describe('offer flow', () => {
     const s = await run('offer', [{ chip: 'hourly' }, { text: '$19.50, 30 hours' }])
     expect(said(s[0])).toBe("Congrats on the offer. What's the base pay? A yearly salary or an hourly rate both work.")
     expect(s[0].chips).toEqual([{ label: 'Yearly salary', value: 'salary', opensKeyboard: true }, { label: 'Hourly', value: 'hourly', opensKeyboard: true }])
-    expect(said(s[1])).toBe("What's the hourly rate? I'll count 40 hours a week.")
+    expect(s[1].messages).toEqual([])
+    expect(amountHint(s[1].state)).toBe('Hourly rate, 40 hours a week')
+    expect(s[1].state.ui?.ask).toBe("What's the hourly rate?")
     expect(s[1].chips).toEqual([{ label: "It's a yearly salary", value: 'salary', opensKeyboard: true }])
-    expect(said(s[1])).not.toMatch(/[,$]/)
     expect(facts(s[2])).toMatchObject({ payBasis: 'hourly', hourlyRate: 19.5, hoursPerWeek: 30, salary: 30_420 })
     expect(said(s[2])).toContain("At $19.50 an hour, 30 hours a week, that's about $30,420 a year.")
     expect(s[2].state.turn).toBe('O2')
@@ -433,9 +459,10 @@ describe('offer flow', () => {
 
   it('under the amount question, the other pay type switches without starting over', async () => {
     const s = await run('offer', [{ chip: 'salary' }, { chip: 'hourly' }, { text: '22' }])
-    expect(said(s[1])).toBe("What's the yearly base salary?")
+    expect(s[1].messages).toEqual([])
+    expect(amountHint(s[1].state)).toBe('Yearly base salary, like 85,000')
     expect(s[1].chips.map((c) => c.label)).toEqual(["It's hourly"])
-    expect(said(s[2])).toBe("What's the hourly rate? I'll count 40 hours a week.")
+    expect(amountHint(s[2].state)).toBe('Hourly rate, 40 hours a week')
     expect(facts(s[3])).toMatchObject({ payBasis: 'hourly', hourlyRate: 22, salary: 45_760 })
   })
 
