@@ -5,7 +5,7 @@ import { calculateMarketRentRange } from '@/lib/zoriClient'
 import { calculateRentRange, calculateUpfrontCash } from '@/lib/rent'
 import { STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, reply, start, type ChatServices, type ChatState, type Reply, type Step } from './engine'
+import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, reply, start, type ChatServices, type ChatState, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1343,11 +1343,14 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(s[2].state.turn).toBe('R1')
   })
 
-  it('a nudge for every pick but "Just curious", and "Check a place" only for comparing', () => {
-    expect(Object.keys(INTENT_NUDGE).sort()).toEqual(['comparing', 'lease_soon', 'new_job'])
-    expect(INTENT_NUDGE.curious).toBeUndefined()
-    expect(Object.entries(INTENT_NUDGE).filter(([, n]) => n!.place).map(([k]) => k)).toEqual(['comparing'])
-    for (const n of Object.values(INTENT_NUDGE)) expect(n!.text).not.toMatch(/\u2014|Leap|Ribbit/)
+  it('a nudge for every pick: "Check a place" for comparing, a card button for the other three', () => {
+    expect(Object.keys(INTENT_NUDGE).sort()).toEqual(['comparing', 'curious', 'lease_soon', 'new_job'])
+    expect(Object.entries(INTENT_NUDGE).filter(([, n]) => n.place).map(([k]) => k)).toEqual(['comparing'])
+    expect(INTENT_NUDGE.comparing.payoff).toBeUndefined()
+    expect(INTENT_NUDGE.curious.payoff).toBe('See my month')
+    expect(INTENT_NUDGE.lease_soon.payoff).toBe('See your move-in costs')
+    expect(INTENT_NUDGE.new_job.payoff).toBe('See your move-in costs')
+    for (const n of Object.values(INTENT_NUDGE)) expect(`${n.text} ${n.payoff ?? ''}`).not.toMatch(/\u2014|Leap|Ribbit/)
   })
 
   it('"Check a place" under Comparing places runs the same check, sourced to the pick, and the pick rides the link', async () => {
@@ -1430,5 +1433,110 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(placeName('$1,200 in Shreveport', 1)).toEqual({ name: 'Shreveport', short: 'Shreveport' })
     expect(placeName('Rent is 1,200 a month', 1).name).toBe('Place 1')
     expect(placeName('$1,450, a 1-bed in East Austin', 1)).toEqual({ name: '1-bed in East Austin', short: 'East Austin' })
+  })
+})
+
+describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
+  const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
+  // The page sets the pick on the thread's facts (no turn), then the card button is a chip.
+  async function payoff(intent: Intent | undefined, first: Reply[] = [{ text: '71500' }]) {
+    const s = await run('rent', first)
+    const before = s[s.length - 1]
+    const picked: ChatState = { ...before.state, facts: { ...before.state.facts, ...(intent ? { intent } : {}) } }
+    const card = await reply(picked, { chip: INTENT_PAYOFF_CHIP }, svc())
+    return { before, card, again: await reply(card.state, { chip: INTENT_PAYOFF_CHIP }, svc()) }
+  }
+  const rows = (step: Step) => Object.fromEntries(step.messages[0].planCard!.known.map((r) => [r.label, r.value]))
+  const money = (v: string) => Number(v.replace(/[^\d]/g, ''))
+
+  it('just curious: the month at the middle of the range, on the 50/30/20 split, then "Keep this plan in the app"', async () => {
+    const { before, card } = await payoff('curious')
+    const f = facts(card)
+    const take = Math.round(f.takeHomeMonthly!)
+    const rent = Math.round((f.range!.low + f.range!.high) / 2 / 25) * 25
+    expect(card.messages).toHaveLength(1)
+    const m = card.messages[0]
+    expect(m.planCard!.title).toBe(`Your month at $${rent.toLocaleString('en-US')} rent`)
+    const r = rows(card)
+    expect(Object.keys(r)).toEqual(['Take-home', 'Rent', 'Other needs (50% in all)', 'Wants (30%)', 'Savings (20%)'])
+    expect(money(r['Take-home'])).toBe(take)
+    expect(money(r.Rent)).toBe(rent)
+    // Rent and the other needs make the 50%; the three parts make the take-home.
+    expect(money(r.Rent) + money(r['Other needs (50% in all)'])).toBe(Math.round(take * 0.5))
+    expect(money(r.Rent) + money(r['Other needs (50% in all)']) + money(r['Wants (30%)']) + money(r['Savings (20%)'])).toBe(take)
+    expect(m.text).toContain(`$${(take - rent).toLocaleString('en-US')} is left each month after rent`)
+    expect(m.appAsk).toEqual({ label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
+    expect(named(card, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: { turn: 'R2', intent: 'curious', card: 'month' } }])
+    expect(named(card, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })
+    // The pick pays off without its own turn: "Which city?" keeps its chips and its question, and the month sets no rent.
+    expect(card.state.turn).toBe('R2')
+    expect(card.chips).toEqual(before.chips)
+    expect(card.state.ui!.ask).toBe(before.state.ui!.ask)
+    expect(f.pick).toBeUndefined()
+    expect(f.intentPayoff).toBe('curious')
+    const next = await reply(card.state, { chip: 'NYC' }, svc())
+    expect(next.state.turn).not.toBe('R2')
+  })
+
+  it('just curious with debt payments: they sit inside the 50%', async () => {
+    const { card } = await payoff('curious', [{ text: '71500' }])
+    const withDebt: ChatState = { ...card.state, facts: { ...card.state.facts, intentPayoff: undefined, debtMonthly: 300 } }
+    const r = rows(await reply(withDebt, { chip: INTENT_PAYOFF_CHIP }, svc()))
+    const take = Math.round(card.state.facts.takeHomeMonthly!)
+    expect(r['Debt payments']).toBe('$300')
+    expect(money(r.Rent) + money(r['Debt payments']) + money(r['Other needs (50% in all)'])).toBe(Math.round(take * 0.5))
+  })
+
+  for (const intent of ['lease_soon', 'new_job'] as const) {
+    it(`${intent}: the cash before the keys from the range, estimates labelled, then "Plan your first month in the app"`, async () => {
+      const { card } = await payoff(intent)
+      const f = facts(card)
+      const take = Math.round(f.takeHomeMonthly!)
+      const up = calculateUpfrontCash(f.range!, take)
+      const span = (a: number, b: number) => `$${a.toLocaleString('en-US')}–$${b.toLocaleString('en-US')}`
+      const m = card.messages[0]
+      expect(m.planCard!.title).toBe('Your move-in costs')
+      expect(rows(card)).toEqual({
+        'Deposit, one month (estimate)': span(f.range!.low, f.range!.high),
+        "First month's rent": span(f.range!.low, f.range!.high),
+        'Living until the first paycheck (estimate)': `$${Math.round(up.gapLiving).toLocaleString('en-US')}`,
+        'Moving and setup (estimate)': `$${up.movingSetup.toLocaleString('en-US')}`,
+        'Cash to have ready, rounded': span(up.low, up.high),
+        'Left each month after rent': span(take - f.range!.high, take - f.range!.low),
+      })
+      expect(m.text).toContain('estimates from your range')
+      expect(m.appAsk).toEqual({ label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', note: PAYOFF_NOTE, source: 'intent_payoff' })
+      expect(named(card, 'ribbit_intent_payoff_shown')[0].props).toEqual({ turn: 'R2', intent, card: 'move_in' })
+      // The app's move plan landing reads the top of the upfront range; the pick rides along.
+      const link = ribbitPlanParams(f, 'rent', 'move_plan', 't', 'control')
+      expect(link.upfront).toBe(String(up.high))
+      expect(link.intent).toBe(intent)
+      expect(link.rent).toBeUndefined()
+    })
+  }
+
+  it('once a thread, and never for comparing, no pick, or before a range', async () => {
+    const curious = await payoff('curious')
+    expect(curious.again.messages).toEqual([])
+    expect(named(curious.again, 'ribbit_intent_payoff_shown')).toEqual([])
+    expect(curious.again.chips).toEqual(curious.card.chips)
+    for (const intent of ['comparing', undefined] as const) {
+      const { card } = await payoff(intent)
+      expect(card.messages).toEqual([])
+      expect(card.state.turn).toBe('R2')
+      expect(facts(card).intentPayoff).toBeUndefined()
+    }
+    const s = await run('rent', [])
+    const early = await reply({ ...s[0].state, facts: { intent: 'curious' } }, { chip: INTENT_PAYOFF_CHIP }, svc())
+    expect(early.messages).toEqual([])
+    expect(early.state.turn).toBe('R1')
+  })
+
+  it('the cards\' words: no em dashes, no Leap or Ribbit', async () => {
+    for (const intent of ['curious', 'lease_soon'] as const) {
+      const m = (await payoff(intent)).card.messages[0]
+      const words = [m.text, m.planCard!.title!, ...m.planCard!.known.map((r) => r.label), m.appAsk!.label, m.appAsk!.note!].join(' ')
+      expect(words).not.toMatch(/\u2014|Leap|Ribbit/)
+    }
   })
 })

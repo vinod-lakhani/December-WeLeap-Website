@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_QUESTION, LIVE_RENT_ARMS, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -249,6 +249,16 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
     }
     : undefined
 
+  // The pick's card (Nov 29): "See my month" or "See your move-in costs", once a thread, while no reply is loading.
+  const facts = thread.state.facts
+  const payoffLabel = facts.intent && INTENT_NUDGE[facts.intent].payoff
+  const showPayoff = thread.state.flow === 'rent' && !!facts.range && payoffLabel && !facts.intentPayoff && !busy
+    ? () => {
+      track('ribbit_intent_payoff_tapped', { thread_id: thread.id, flow: 'rent', turn: thread.state.turn, intent: facts.intent, ...armProps('rent', thread.state.rentArm) })
+      answer({ chip: INTENT_PAYOFF_CHIP, label: payoffLabel })
+    }
+    : undefined
+
   // Unfolds the parked question's options; the question itself is already in the thread above.
   const backToPlan = () => {
     setThread((t) => ({ ...t, parked: undefined }))
@@ -309,6 +319,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
             onFinish={m.appAsk && thread.parked !== undefined && thread.state.flow ? backToPlan : undefined}
             onIntent={m.intent ? (intent) => chooseIntent(i, intent) : undefined}
             onCheckPlace={m.intent ? checkPlace : undefined}
+            onPayoff={m.intent ? showPayoff : undefined}
           />
         ))}
         {anotherPlace && !busy && (
@@ -419,12 +430,13 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
   )
 }
 
-function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace }: {
+function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff }: {
   m: ChatMessage; facts: ChatState['facts']; threadId: string; flow: Flow | null; route: AskRoute; rentArm?: RentArm
   signup?: { active: boolean; position: SignupPosition; onSignedIn: (method: SignInMethod, res: { isNew: boolean; emailed: boolean; uid: string; email?: string }) => void }
   onFinish?: () => void
   onIntent?: (intent: Intent) => void
   onCheckPlace?: () => void
+  onPayoff?: () => void
 }) {
   if (m.from === 'you') {
     return (
@@ -445,7 +457,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
     if (destination === 'web') markPlanSaved(flow)
     track('ribbit_app_link_clicked', {
       thread_id: threadId, flow: flow ?? 'picker', turn: m.turn, why: ask!.why, destination, surface,
-      ...(ask!.gap ? { gap: ask!.gap } : {}), ...armProps(flow, rentArm),
+      ...(ask!.gap ? { gap: ask!.gap } : {}), ...(ask!.source ? { source: ask!.source, intent: facts.intent } : {}), ...armProps(flow, rentArm),
     })
     if (surface === 'locked_card') track('ribbit_locked_card_tapped', { thread_id: threadId, flow: flow ?? 'picker', turn: m.turn, why: ask!.why, ...armProps(flow, rentArm) })
   }
@@ -526,15 +538,16 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
-      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} />}
+      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} />}
       {buttonFirst && card}
     </div>
   )
 }
 
 /** "What's this for?" under the answer's button: small outlined options, so the lime button stays the one to tap.
- *  After a pick, a line toward what fits that reason (INTENT_NUDGE), with "Check a place" for comparing. */
-function IntentPick({ chosen, onPick, onCheckPlace }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void }) {
+ *  After a pick, a line toward what fits that reason (INTENT_NUDGE), with "Check a place" for comparing and the
+ *  pick's card button for the others. */
+function IntentPick({ chosen, onPick, onCheckPlace, onPayoff }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void; onPayoff?: () => void }) {
   const picked = INTENTS.find((o) => o.value === chosen)
   const nudge = chosen && INTENT_NUDGE[chosen]
   return (
@@ -560,13 +573,13 @@ function IntentPick({ chosen, onPick, onCheckPlace }: { chosen?: Intent; onPick:
         </div>
       )}
       {nudge && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
-      {nudge?.place && onCheckPlace && (
+      {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) && (
         <button
           type="button"
-          onClick={onCheckPlace}
+          onClick={nudge!.place ? onCheckPlace : onPayoff}
           className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5"
         >
-          {CHECK_A_PLACE}
+          {nudge!.place ? CHECK_A_PLACE : nudge!.payoff}
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
         </button>
       )}
@@ -664,7 +677,8 @@ function PlanCard({ card, lockedHref, onLockedTap }: { card: NonNullable<ChatMes
       {card.known.map((row) => (
         <div key={row.label} className="flex items-baseline justify-between gap-3 border-t border-[#f0efec] py-2.5 text-[14px]">
           <span className="text-ink-soft">{row.label}</span>
-          <span className="text-right font-bold tabular-nums text-ink">{row.value}</span>
+          {/* A range stays on one line ("$1,375–$1,725"); the label wraps instead. */}
+          <span className="whitespace-nowrap text-right font-bold tabular-nums text-ink">{row.value}</span>
         </div>
       ))}
       {card.steps ? (
