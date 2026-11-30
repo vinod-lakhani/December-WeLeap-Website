@@ -1369,6 +1369,15 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(s[7].chips[0]).toEqual({ label: 'Save East Austin instead', value: 'pick_0' })
   })
 
+  it('the offer\'s city step too: only cities to tap, and the math is the take-home\'s link', async () => {
+    const s = await run('offer', [{ text: '130000' }, { chip: '__math__' }])
+    expect(s[1].state.turn).toBe('O2')
+    expect(s[1].chips.map((c) => c.value)).not.toContain('__math__')
+    expect(s[1].messages[0].mathLink).toBe(true)
+    expect(s[2].messages[0].math?.some((r) => r.label === 'Take-home a month')).toBe(true)
+    expect(s[2].chips).toEqual(s[1].chips)
+  })
+
   it('the range step: "Which city?" has only cities to tap, and the math is the range\'s link', async () => {
     const s = await run('rent', [{ text: '71500' }, { chip: '__math__' }])
     expect(s[1].state.turn).toBe('R2')

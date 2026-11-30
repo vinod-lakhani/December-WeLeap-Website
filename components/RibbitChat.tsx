@@ -274,8 +274,9 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     }
     : undefined
 
-  // "How I got this" under the rent range: while its city question is open and the math isn't in the thread yet.
-  const mathOpen = /^R2(_state|_metro)?$/.test(thread.state.turn) && !busy && !thread.messages.some((x) => x.math)
+  // "How I got this" under the rent range or the offer's take-home: while its city question is open and the math isn't
+  // in the thread yet.
+  const mathOpen = /^[RO]2(_state|_metro)?$/.test(thread.state.turn) && !busy && !thread.messages.some((x) => x.math)
 
   // Unfolds the parked question's options; the question itself is already in the thread above.
   const backToPlan = () => {
