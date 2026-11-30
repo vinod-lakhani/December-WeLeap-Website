@@ -12,9 +12,9 @@ async function json<T>(res: Response): Promise<T | null> {
 }
 
 export const browserServices: ChatServices = {
-  async tax(salaryAnnual, state) {
+  async tax(salaryAnnual, state, pretaxAnnual) {
     try {
-      const res = await fetch('/api/tax', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ salaryAnnual, state }) })
+      const res = await fetch('/api/tax', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ salaryAnnual, state, ...(pretaxAnnual ? { pretaxAnnual } : {}) }) })
       return await json(res)
     } catch {
       return null
@@ -55,8 +55,8 @@ export const browserServices: ChatServices = {
   },
   async ask({ flow: chatFlow, facts, message, step, history, thread }) {
     // The backend's reader knows rent, offer and money: a startup offer is asked as an offer, with its pay and its
-    // equity figures (startupPlanData).
-    const flow = chatFlow === 'startup' ? 'offer' : chatFlow
+    // equity figures (startupPlanData), and a first paycheck as an offer, with its pay, place and match.
+    const flow = chatFlow === 'startup' || chatFlow === 'paycheck' ? 'offer' : chatFlow
     try {
       const planData = chatFlow === 'startup' ? startupPlanData(facts) : flow === 'offer' ? offerPlanData(facts) : flow === 'money' ? null : rentPlanData(facts)
       const money = flow === 'money' ? moneyAskData(facts) : undefined

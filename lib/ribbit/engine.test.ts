@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { localTaxAnnual } from '@/lib/localTax'
 import { calculateMarketRentRange } from '@/lib/zoriClient'
 import { calculateRentRange, calculateUpfrontCash } from '@/lib/rent'
-import { STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
+import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
+import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
+import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, reply, start, type ChatServices, type ChatState, type Reply, type Step } from './engine'
+import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, moveInScore, monthsToClear, parseStartDate, reply, start, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -25,7 +27,7 @@ const svc = (over: Partial<ChatServices> = {}): ChatServices => ({
   ...over,
 })
 
-async function run(flow: 'rent' | 'offer' | 'money' | 'startup' | null, replies: Array<Reply>, s: ChatServices = svc()): Promise<Step[]> {
+async function run(flow: Flow | null, replies: Array<Reply>, s: ChatServices = svc()): Promise<Step[]> {
   const steps: Step[] = [start(flow)]
   for (const r of replies) steps.push(await reply(steps[steps.length - 1].state, r, s))
   return steps
@@ -1540,3 +1542,143 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     }
   })
 })
+
+describe('"Where should my first paycheck go?" (Nov 29)', () => {
+  // /api/tax as the tool page calls it: told the pre-tax money, it taxes the salary less it.
+  const calls: Array<{ salary: number; state: string; pretax?: number }> = []
+  const paySvc = (over: Partial<ChatServices> = {}) => svc({
+    tax: async (salary, state, pretax) => {
+      calls.push({ salary, state, pretax })
+      // As the route answers: income tax falls with the pre-tax money, FICA does not, and take-home is salary less tax.
+      const federal = 6_500 - (pretax ?? 0) * 0.12
+      const st = state === 'TX' ? 0 : 2_500 - (pretax ?? 0) * 0.044
+      return { netIncomeAnnual: salary - federal - st - 5_508, federalTaxAnnual: federal, stateTaxAnnual: st, ficaTaxAnnual: 5_508, taxSource: 'test' }
+    },
+    ...over,
+  })
+  const full: Reply[] = [{ text: '72000' }, { text: 'Colorado' }, { chip: 'biweekly' }, { text: '100% up to 5%' }, { chip: 'yes' }, { text: 'Jan 5 2027' }]
+
+  it('asks for the salary with no options, then the state, the pay cycle, the match, the HSA plan and the start', async () => {
+    const steps = await run('paycheck', full, paySvc())
+    expect(steps[0].state.turn).toBe('F1')
+    expect(steps[0].chips).toEqual([])
+    expect(steps[0].input).toBe('money')
+    expect(steps.map((s) => s.state.turn)).toEqual(['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7'])
+    expect(said(steps[2])).toBe('How often does it pay?')
+    expect(steps[2].chips.map((c) => c.label)).toEqual(['Every two weeks', 'Twice a month', 'Once a month', 'Every week', 'Not sure'])
+    expect(said(steps[4])).toMatch(/HSA/)
+  })
+
+  it('gives the tool page\'s numbers: computeFirstPaycheck on the same answers, with /api/tax told the pre-tax money', async () => {
+    calls.length = 0
+    const steps = await run('paycheck', full, paySvc())
+    const end = steps[steps.length - 1]
+    const pretax = 72_000 * 0.05 + HSA_RECOMMENDED_START
+    expect(calls[calls.length - 1]).toEqual({ salary: 72_000, state: 'CO', pretax })
+    const tool = computeFirstPaycheck({
+      salaryAnnual: 72_000, stateCode: 'CO', payFrequency: 'biweekly', matchRatePct: 100, matchCapPct: 5, hsaEligible: true,
+      startDate: '2027-01-05', takeHomeAnnualOverride: 72_000 - (6_500 - pretax * 0.12) - (2_500 - pretax * 0.044) - 5_508 - pretax,
+    })
+    const card = end.messages[0]
+    expect(card.figure).toBe(`$${Math.round(tool.takeHomePerCheck).toLocaleString('en-US')}`)
+    expect(card.math).toEqual([
+      { label: '401(k) contribution', value: '5%' },
+      { label: 'Roth or traditional', value: tool.rothOrTraditional },
+      { label: 'HSA contribution', value: `$${Math.round(tool.hsaPerCheck).toLocaleString('en-US')} per check` },
+      { label: 'W-4', value: 'Single, no extra withholding' },
+      { label: 'Enrollment likely closes', value: 'Feb 4, 2027' },
+    ])
+    expect(said(end)).toContain(`$${Math.round(tool.contributionPerCheck).toLocaleString('en-US')} a check before tax`)
+    expect(end.events.map((e) => e.name)).toEqual(expect.arrayContaining(['ribbit_win_shown', 'ribbit_paycheck_shown']))
+    expect(end.events.find((e) => e.name === 'ribbit_paycheck_shown')!.props).toEqual({ pay_frequency: 'biweekly', match: 'known', hsa: 'yes', start: 'date', tax_source: 'api' })
+    expect(end.chips.map((c) => c.value)).toEqual(['keep', '__math__'])
+  })
+
+  it('"not sure" of the match uses the example formula and says so; no match puts in nothing to hit', async () => {
+    const unsure = await run('paycheck', [full[0], full[1], full[2], { chip: 'unknown' }, { chip: 'no' }, { chip: 'unsure' }], paySvc())
+    const end = unsure[unsure.length - 1]
+    expect(end.messages[0].math![0]).toEqual({ label: '401(k) contribution', value: 'Your match cap' })
+    expect(said(end)).toMatch(new RegExp(`for example, put in ${EXAMPLE_MATCH_CAP_PCT}%`))
+    expect(said(end)).toMatch(/assumes the example/)
+    expect(end.messages[0].math!.map((r) => r.label)).not.toContain('HSA contribution')
+    expect(end.messages[0].math!.map((r) => r.label)).not.toContain('Enrollment likely closes')
+    const none = await run('paycheck', [full[0], full[1], full[2], { chip: 'none' }, { chip: 'unsure' }, { chip: 'working' }], paySvc())
+    const noneEnd = none[none.length - 1]
+    expect(noneEnd.messages[0].math![0]).toEqual({ label: '401(k) contribution', value: '0%' })
+    expect(said(noneEnd)).toMatch(/No match, so there is no amount you have to hit/)
+    expect(said(noneEnd)).toMatch(/If the plan you pick has an HSA/)
+  })
+
+  it('asks the pay cycle rather than guess it, and reads one typed', async () => {
+    const [, , atCycle] = await run('paycheck', [full[0], full[1]], paySvc())
+    const unsure = await reply(atCycle.state, { chip: 'unsure' }, paySvc())
+    expect(unsure.state.turn).toBe('F3')
+    expect(said(unsure)).toMatch(/26 paychecks a year and twice a month is 24/)
+    expect(unsure.chips.map((c) => c.value)).toEqual(['biweekly', 'semimonthly', 'monthly', 'weekly'])
+    for (const [typed, v] of [['every two weeks', 'biweekly'], ['semi-monthly', 'semimonthly'], ['1st and 15th', 'semimonthly'], ['monthly', 'monthly'], ['weekly', 'weekly']] as const) {
+      const r = await reply(atCycle.state, { text: typed }, paySvc())
+      expect([typed, r.state.facts.payFrequency]).toEqual([typed, v])
+    }
+  })
+
+  it('a small number is asked as a month, a bare one as an hour or a year, and "401k" is a question', async () => {
+    const [first] = await run('paycheck', [], paySvc())
+    const month = await reply(first.state, { text: '5000' }, paySvc())
+    expect(month.state.turn).toBe('F1')
+    expect(said(month)).toMatch(/Is \$5,000 a month\?/)
+    const bare = await reply(first.state, { text: '45' }, paySvc())
+    expect(bare.state.turn).toBe('F1_basis')
+    const hourly = await reply(bare.state, { chip: 'hourly' }, paySvc())
+    expect(hourly.state.facts.salary).toBe(45 * 40 * 52)
+    expect(hourly.state.turn).toBe('F2')
+    const q = await reply(first.state, { text: 'how much should I put in my 401k?' }, paySvc())
+    expect(q.state.facts.salary).toBeUndefined()
+    expect(said(q)).toBe('answer to: how much should I put in my 401k?')
+  })
+
+  it('reads a start date with or without a year', () => {
+    const now = new Date(2026, 10, 29)
+    expect(parseStartDate('Jan 5', now)).toBe('2027-01-05')
+    expect(parseStartDate('December 1st', now)).toBe('2026-12-01')
+    expect(parseStartDate('12/15', now)).toBe('2026-12-15')
+    expect(parseStartDate('1/5/27', now)).toBe('2027-01-05')
+    expect(parseStartDate('November 20', now)).toBe('2026-11-20')
+    expect(parseStartDate('next monday', now)).toBeNull()
+    expect(parseStartDate('soon', now)).toBeNull()
+  })
+
+  it('the math is one check from gross to what lands, and "Yes, keep it" is the plan card', async () => {
+    const steps = await run('paycheck', full, paySvc())
+    const end = steps[steps.length - 1]
+    const math = await reply(end.state, { chip: '__math__' }, paySvc())
+    const rows = math.messages[0].math!
+    const n = (v: string) => Number(v.replace(/[^0-9.]/g, '')) * (v.startsWith('−') ? -1 : 1)
+    const lands = rows.find((r) => r.strong)!
+    const sum = rows.slice(0, rows.indexOf(lands)).reduce((a, r) => a + n(r.value), 0)
+    expect(Math.abs(sum - n(lands.value))).toBeLessThanOrEqual(3)
+    expect(rows[0].label).toBe('Gross pay, 26 checks a year')
+    expect(math.chips.map((c) => c.value)).toEqual(['keep'])
+    const kept = await reply(end.state, { chip: 'keep' }, paySvc())
+    const plan = kept.messages[kept.messages.length - 1]
+    expect(kept.state.turn).toBe('F8')
+    expect(plan.appAsk?.why).toBe('plan_preview')
+    expect(plan.planCard!.known[0]).toEqual({ label: 'Take-home a paycheck', value: end.messages[0].figure })
+    expect(plan.planCard!.locked).toContain('Did the 5% actually come out?')
+    expect(ribbitPlanParams(kept.state.facts, 'paycheck', 'plan_preview', 't')).toEqual(expect.objectContaining({ flow: 'offer', salary: '72000', state: 'CO', match_rate: '100', match_cap: '5' }))
+  })
+
+  it('the picker sends a typed first-paycheck question here, and the copy has no em dash, "Leap" or "Ribbit"', async () => {
+    const picked = await run(null, [{ text: 'Where should my first paycheck go?' }], paySvc())
+    expect(picked[1].state.flow).toBe('paycheck')
+    expect(picked[1].state.turn).toBe('F1')
+    const runs = [
+      await run('paycheck', full, paySvc()),
+      await run('paycheck', [full[0], full[1], { chip: 'unsure' }, full[2], { chip: 'unknown' }, { chip: 'unsure' }, { chip: 'working' }], paySvc()),
+    ]
+    for (const steps of runs) {
+      const words = steps.flatMap((st) => st.messages.flatMap((m) => [m.text, ...(m.math ?? []).flatMap((r) => [r.label, r.value])])).join(' ')
+      expect(words).not.toMatch(/—|Leap|Ribbit/)
+    }
+  })
+})
+

@@ -1,6 +1,7 @@
 /**
  * The Ribbit chat: the rent and offer tools as a conversation (spec: "Ribbit Chat Tool — Rent and Offer Flows"),
- * and "Where should my money go?" for a general question (the order itself is lib/ribbit/moneyOrder.ts).
+ * "Where should my money go?" for a general question (the order itself is lib/ribbit/moneyOrder.ts), and "Where should
+ * my first paycheck go?", the first-paycheck tool as a conversation (lib/firstPaycheck).
  *
  * A pure state machine. Each reply produces the next Ribbit messages, the chips for the next answer and the
  * analytics to send; the state is plain JSON, so a refresh restores the thread from localStorage. Every figure
@@ -20,22 +21,22 @@ import { calculateRentRange, calculateUpfrontCash, marketRentVerdict, type RentR
 import { calculateMarketRentRange } from '@/lib/zoriClient'
 import { computeInvestingImpact } from '@/lib/networthImpact/math'
 import { REAL_RETURN_DEFAULT } from '@/lib/leapImpact/constants'
-import { STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
-import { federalTax, ficaTax, marginalFederalRate, taxableIncome } from '@/lib/firstPaycheck/calculation'
+import { EXAMPLE_MATCH_CAP_PCT, EXAMPLE_MATCH_RATE_PCT, FREQUENCY_LABELS, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
+import { computeFirstPaycheck, federalTax, ficaTax, marginalFederalRate, taxableIncome, type FirstPaycheckPlan } from '@/lib/firstPaycheck/calculation'
 import { computeOfferValue, MARKET_PTO_DAYS, type OfferInputs, type OfferValue, type TaxResult } from '@/lib/offer/calculate'
 import { DEFAULT_CLIFF_MONTHS, DEFAULT_VEST_YEARS, FUTURE_ROUNDS, afterDilution, atLastRound, breakEvenExit, companyValue, costToBuy, hasStrike, ownership, payoutAt, pct, type EquityType, type Grant } from '@/lib/offer/startupEquity'
-import type { ParsedOffer } from '@/lib/offer-parse/fields'
+import { PAY_FREQUENCIES, type ParsedOffer, type PayFrequency } from '@/lib/offer-parse/fields'
 import { US_STATES_NAMED } from '@/lib/states'
 import defaultMetroMappingData from '@/data/default_metro_mapping.json'
 import { DEFAULT_HOURS, splitCityState, hasLink, matchPresetCity, matchState, parseDebt, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, parseTwoNumbers, readPay, salaryOrTakeHome, type Pay } from './parse'
 import { ESSENTIALS_SHARE, moneyOrder, payoff, type MoneyDebt, type MoneyInputs, type MoneyStep } from './moneyOrder'
 import { computeCapitalRouting } from '@/lib/allocator/capitalRouting'
-import { EF_TARGET_MONTHS, IRA_LIMIT } from '@/lib/allocator/constants'
+import { EF_TARGET_MONTHS, HSA_RECOMMENDED_START, IRA_LIMIT } from '@/lib/allocator/constants'
 import type { AppReason } from './appLink'
 
 const metroMapping = defaultMetroMappingData as Record<string, { regionName: string; stateName: string }>
 
-export type Flow = 'rent' | 'offer' | 'money' | 'startup'
+export type Flow = 'rent' | 'offer' | 'money' | 'startup' | 'paycheck'
 /** `opensKeyboard`: the next turn asks for a typed answer, so the tap focuses the reply box while it's still a tap (a
  * phone opens its keypad only then, not after the reply comes back). */
 export interface Chip { label: string; value: string; opensKeyboard?: boolean }
@@ -225,6 +226,12 @@ export interface Facts {
   withoutLeaps?: number[]
   /** Signed up inside the chat (the plan is saved with the account). */
   signedUp?: boolean
+  // first paycheck ("Where should my first paycheck go?"); the start is `start`/`startDate`, as in the rent flow
+  payFrequency?: PayFrequency
+  /** Whether the health plan they're choosing comes with an HSA (the tool's HDHP question). */
+  hsa?: 'yes' | 'no' | 'unsure'
+  /** /api/tax for the salary less the pre-tax contributions, as the tool asks it: the paycheck's taxes. */
+  paycheckTax?: TaxResult
 }
 
 export interface ChatState {
@@ -262,7 +269,8 @@ export interface Step {
 
 /** The tool pages' own routes, and Ribbit for typed questions. Injected so the engine is testable. */
 export interface ChatServices {
-  tax(salaryAnnual: number, stateCode: string): Promise<(TaxResult & { taxSource?: string }) | null>
+  /** pretaxAnnual: 401(k) and HSA deferrals, which lower income tax and not FICA (the first-paycheck tool sends them). */
+  tax(salaryAnnual: number, stateCode: string, pretaxAnnual?: number): Promise<(TaxResult & { taxSource?: string }) | null>
   metros(stateCode: string): Promise<{ label: string; value: string }[]>
   medianRent(stateName: string, regionName: string): Promise<number | null>
   /** Metros for a typed city, narrowed by a typed state (/api/zori?find=). Optional: without it, presets and states only. */
@@ -349,12 +357,12 @@ function cityChips(): Chip[] {
 // ── Starting ──────────────────────────────────────────────────────────────────────────────────────────────
 
 export function start(flow: Flow | null): Step {
-  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : 'P0', facts: {}, history: [] }
+  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : flow === 'paycheck' ? 'F1' : 'P0', facts: {}, history: [] }
   if (!flow) {
     return say(state, [{ from: 'ribbit', text: 'What are we working out?', turn: 'P0' }],
       PICKER_CHIPS, 'text')
   }
-  return flow === 'rent' ? askSalary(state) : flow === 'offer' ? askOfferSalary(state) : flow === 'startup' ? askStartup(state) : askMoneySalary(state)
+  return flow === 'rent' ? askSalary(state) : flow === 'offer' ? askOfferSalary(state) : flow === 'startup' ? askStartup(state) : flow === 'paycheck' ? askPaycheckSalary(state) : askMoneySalary(state)
 }
 
 function say(state: ChatState, messages: ChatMessage[], chips: Chip[], input: Step['input'], events: ChatEvent[] = []): Step {
@@ -431,11 +439,12 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       // Ribbit as a question, a bare "yes" got a stray answer or, twice in three tries, none at all.
       const offerOpen = Boolean(f.moneyOffered && !f.moneyDeclined && state.ui?.chips?.some((c) => c.value === 'money'))
       const typedPick = offerOpen && YES.test(text) ? 'money' : offerOpen && NO.test(text) ? 'not_now' : ''
-      const pick = chip ?? (typedPick || (/where should my money go/i.test(text) ? 'money' : /startup|stock options?|equity/i.test(text) ? 'startup' : /offer|job/i.test(text) ? 'offer' : /rent/i.test(text) ? 'rent' : ''))
+      const pick = chip ?? (typedPick || (/where should my money go/i.test(text) ? 'money' : /startup|stock options?|equity/i.test(text) ? 'startup' : /first paycheck|paycheck|benefits? forms?|enrol/i.test(text) ? 'paycheck' : /offer|job/i.test(text) ? 'offer' : /rent/i.test(text) ? 'rent' : ''))
       if (pick === 'rent') return askSalary({ ...state, flow: 'rent', turn: 'R1' })
       if (pick === 'offer') return askOfferSalary({ ...state, flow: 'offer', turn: 'O1' })
       if (pick === 'money') return askMoneySalary({ ...state, flow: 'money', turn: 'M1' })
       if (pick === 'startup') return askStartup({ ...state, flow: 'startup', turn: 'S1' })
+      if (pick === 'paycheck') return askPaycheckSalary({ ...state, flow: 'paycheck', turn: 'F1' })
       if (pick === 'not_now') return say({ ...state, facts: { ...f, moneyDeclined: true } }, [{ from: 'ribbit', text: 'Sure. Ask me anything, or pick one to work out.' }], PICKER_CHIPS, 'text')
       return question(state, text, svc, 'which tool to use: rent or a job offer')
     }
@@ -659,10 +668,35 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     case 'M5':
     case 'M5_formula':
     case 'M5_rate':
-      return moneyMatch(state, chip, text, svc)
+      return matchTurn(state, chip, text, svc, 'M5', (s) => {
+        if (s.facts.match === 'known' && s.facts.salary) election(s.facts)
+        return moneyResult(s, svc)
+      })
     case 'M6':
+    case 'F7':
       if (chip === 'keep' || /^(y|yes|keep|save)/i.test(text)) return planEnding(state, [])
       return question(state, text, svc, 'whether to keep this as their plan')
+
+    // ── Where should my first paycheck go? ────────────────────────────────────────────────────────────────
+    case 'F1':
+    case 'F1_basis':
+      return paycheckSalary(state, chip, text, svc)
+    case 'F2':
+      return chooseLocation(state, chip, text, svc)
+    case 'F2_state':
+      return chooseState(state, chip, text, svc)
+    case 'F2_metro':
+      return chooseMetro(state, chip, text, svc)
+    case 'F3':
+      return paycheckFrequency(state, chip, text, svc)
+    case 'F4':
+    case 'F4_formula':
+    case 'F4_rate':
+      return matchTurn(state, chip, text, svc, 'F4', askHsa)
+    case 'F5':
+      return paycheckHsa(state, chip, text, svc)
+    case 'F6':
+      return paycheckStart(state, chip, text, svc)
 
     case 'O6': {
       // Past the 401k spending check: on to rent. Asking about rent directly works too.
@@ -724,6 +758,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     case 'O8':
     case 'M8':
     case 'S8':
+    case 'F8':
     case 'done':
       return question(state, text, svc, '')
   }
@@ -807,7 +842,8 @@ async function locate(state: ChatState, svc: ChatServices): Promise<void> {
   if (f.takeHomeFrom !== 'salary' || !f.salary || !f.stateCode) return
   const tax = await svc.tax(f.salary, f.stateCode)
   if (!tax) return
-  const localKey = state.flow === 'offer' ? f.region?.regionName : f.presetCity
+  // The first-paycheck page asks a state and no city: no city tax there, so none here.
+  const localKey = state.flow === 'offer' ? f.region?.regionName : state.flow === 'paycheck' ? undefined : f.presetCity
   const local = localKey ? localTaxAnnual(localKey, Math.max(0, f.salary - STANDARD_DEDUCTION_2026_SINGLE)) : 0
   f.tax = { ...tax, localTaxAnnual: local }
   f.takeHomeMonthly = Math.max(0, tax.netIncomeAnnual - local) / 12
@@ -827,7 +863,7 @@ function placeTaxLine(f: Facts): string {
 // ── Location ────────────────────────────────────────────────────────────────────────────────────────────────
 
 // The startup flow never asks where: its figures are before tax.
-const LOCATION_TURN: Partial<Record<Flow, string>> = { rent: 'R2', offer: 'O2', money: 'M2' }
+const LOCATION_TURN: Partial<Record<Flow, string>> = { rent: 'R2', offer: 'O2', money: 'M2', paycheck: 'F2' }
 
 async function chooseLocation(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
   const f = state.facts
@@ -927,7 +963,7 @@ async function chooseState(state: ChatState, chip: string | undefined, text: str
   if (!st) return question(state, text, svc, 'which US state')
   f.stateCode = st.code
   f.presetCity = undefined
-  if (state.flow === 'money') {
+  if (state.flow === 'money' || state.flow === 'paycheck') {
     // Only the state's tax matters here: no metro, no rents.
     f.region = undefined
     f.outsideMetro = true
@@ -1003,6 +1039,7 @@ async function afterLocation(state: ChatState, svc: ChatServices): Promise<Step>
   await locate(state, svc)
   if (state.flow === 'offer') return offerAfterLocation(state)
   if (state.flow === 'money') return askMoneyRent(state, placeTaxLine(state.facts))
+  if (state.flow === 'paycheck') return askFrequency(state)
   state.facts.range = calculateRentRange(state.facts.takeHomeMonthly ?? 0, state.facts.debtMonthly ?? 0)
   return marketTurn(state, svc)
 }
@@ -2849,40 +2886,42 @@ function askMoneyMatch(state: ChatState): Step {
   ], 'text')
 }
 
-/** The match, read as the offer flow reads it (parseMatch, a lone % confirmed as dollar for dollar). */
-async function moneyMatch(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
+/**
+ * The match, read as the offer flow reads it (parseMatch, a lone % confirmed as dollar for dollar). `pfx` is the flow's
+ * match turn ("Where should my money go?" M5, the first paycheck F4); `done` goes on once it is answered.
+ */
+async function matchTurn(state: ChatState, chip: string | undefined, text: string, svc: ChatServices, pfx: 'M5' | 'F4', done: (state: ChatState) => Step | Promise<Step>): Promise<Step> {
   const f = state.facts
-  if (state.turn === 'M5') {
+  if (state.turn === pfx) {
     const v = chip ?? (/^no\b/i.test(text) ? 'none' : /not sure|don'?t know/i.test(text) ? 'unknown' : parseMatch(text) ? 'known' : '')
-    if (v === 'none' || v === 'unknown') { f.match = v; return moneyResult(state, svc) }
+    if (v === 'none' || v === 'unknown') { f.match = v; return done(state) }
     if (v === 'known' && !parseMatch(text)) {
-      return say({ ...state, turn: 'M5_formula' }, [{ from: 'ribbit', text: "What's the formula? For example, 100% up to 4% of salary." }], [], 'text')
+      return say({ ...state, turn: `${pfx}_formula` }, [{ from: 'ribbit', text: "What's the formula? For example, 100% up to 4% of salary." }], [], 'text')
     }
     if (!v) return question(state, text, svc, 'whether their job matches 401(k) contributions')
   }
-  if (state.turn === 'M5_rate') {
+  if (state.turn === `${pfx}_rate`) {
     const m = parseMatch(text)
     const rate = chip === 'yes' ? 100 : m?.cap ?? null
     if (!rate) return question(state, text, svc, 'the match rate')
-    return applyMoneyMatch(state, rate, f.pendingMatchCap!, svc)
+    return knownMatch(state, rate, f.pendingMatchCap!, done)
   }
   const m = parseMatch(text)
   if (!m) return question(state, text, svc, 'the match formula')
   if (m.rate === undefined) {
     f.pendingMatchCap = m.cap
-    return say({ ...state, turn: 'M5_rate' }, [{ from: 'ribbit', text: `Is that dollar for dollar up to ${m.cap}% of salary?` }],
+    return say({ ...state, turn: `${pfx}_rate` }, [{ from: 'ribbit', text: `Is that dollar for dollar up to ${m.cap}% of salary?` }],
       [{ label: 'Yes', value: 'yes' }, { label: 'No, a different rate', value: 'rate' }], 'text')
   }
-  return applyMoneyMatch(state, m.rate, m.cap, svc)
+  return knownMatch(state, m.rate, m.cap, done)
 }
 
-function applyMoneyMatch(state: ChatState, rate: number, cap: number, svc: ChatServices): Promise<Step> {
+function knownMatch(state: ChatState, rate: number, cap: number, done: (state: ChatState) => Step | Promise<Step>): Step | Promise<Step> {
   const f = state.facts
   f.match = 'known'
   f.matchRatePct = rate
   f.matchUpToPct = cap
-  if (f.salary) election(f)
-  return moneyResult(state, svc)
+  return done(state)
 }
 
 export function moneyInputs(f: Facts): MoneyInputs {
@@ -2950,6 +2989,230 @@ function moneyCard(f: Facts): NonNullable<ChatMessage['planCard']> {
   }
 }
 
+// ── Where should my first paycheck go? ───────────────────────────────────────────────────────────────────
+
+/**
+ * The first-paycheck tool (/first-paycheck-setup) as a conversation: the same inputs (salary, state, pay cycle, the
+ * match, an HSA plan, the start date) and the same answer from the same code, computeFirstPaycheck with /api/tax told
+ * the pre-tax money. What to type into the benefits forms, per paycheck, because that is the unit the forms ask for.
+ */
+function askPaycheckSalary(state: ChatState): Step {
+  return say({ ...state, turn: 'F1' }, [
+    { from: 'ribbit', text: "Let's work out what to put on your benefits forms and what your first paycheck will be. What's the yearly salary, before tax?", turn: 'F1' },
+  ], [], 'money')
+}
+
+/** Below this, a number typed as the salary is more likely a month's pay: asked again, never taken as a year. */
+const PAYCHECK_MIN_SALARY = 12_000
+
+async function paycheckSalary(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
+  const f = state.facts
+  // "how much should I put in my 401k?" holds a number: it is a question, not a salary of $401,000.
+  if (!chip && /401\s*\(?k/i.test(text)) return question(state, text, svc, 'their yearly salary before tax')
+  const pay = (state.turn === 'F1_basis' ? hourOrYear(f, chip, text) : null) ?? readPay(text, 'salary')
+  if (pay?.kind === 'unsure') return askHourOrYear(state, pay.n, 'F1_basis')
+  if (!pay) return question(state, text, svc, 'their yearly salary before tax')
+  if (pay.kind === 'salary' && pay.annual < PAYCHECK_MIN_SALARY) {
+    return say({ ...state, turn: 'F1' }, [{ from: 'ribbit', text: `Is ${fc(pay.annual)} a month? I need the yearly salary before tax, the number on the offer letter.` }], [], 'money')
+  }
+  takePay(f, pay)
+  return say({ ...state, turn: 'F2' }, [{ from: 'ribbit', text: 'Which state is the job in?' }], cityChips(), 'location')
+}
+
+const FREQUENCY_ORDER: PayFrequency[] = ['biweekly', 'semimonthly', 'monthly', 'weekly']
+const frequencyChips = (): Chip[] => FREQUENCY_ORDER.map((v) => ({ label: FREQUENCY_LABELS[v], value: v }))
+
+function askFrequency(state: ChatState): Step {
+  return say({ ...state, turn: 'F3' }, [{ from: 'ribbit', text: 'How often does it pay?' }], [...frequencyChips(), { label: 'Not sure', value: 'unsure' }], 'text')
+}
+
+/** Every two weeks before twice a month: "every two weeks" says "week" and "semi-monthly" says "month". */
+function readFrequency(text: string): PayFrequency | null {
+  return /two weeks|2 weeks|bi-?weekly|every other/i.test(text) ? 'biweekly'
+    : /twice|semi-?monthly|1st and (the )?15th|15th/i.test(text) ? 'semimonthly'
+    : /month/i.test(text) ? 'monthly'
+    : /week/i.test(text) ? 'weekly'
+    : null
+}
+
+async function paycheckFrequency(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
+  const f = state.facts
+  // The tool asks rather than guesses (26 checks a year and 24 are different numbers): so does this.
+  if (chip === 'unsure' || (!chip && /not sure|don'?t know|no idea/i.test(text))) {
+    return say({ ...state, turn: 'F3' }, [{
+      from: 'ribbit', text: 'Your offer letter or first pay stub says which. Every two weeks is 26 paychecks a year and twice a month is 24, so the amounts come out different.',
+    }], frequencyChips(), 'text')
+  }
+  const v = chip && chip in PAY_FREQUENCIES ? (chip as PayFrequency) : readFrequency(text)
+  if (!v) return question(state, text, svc, 'how often the job pays')
+  f.payFrequency = v
+  return say({ ...state, turn: 'F4' }, [{ from: 'ribbit', text: 'Does the job match 401(k) contributions?', turn: 'F4' }], [
+    { label: 'Yes, I know the match', value: 'known' }, { label: 'Yes, not sure how much', value: 'unknown' }, { label: 'No match', value: 'none' },
+  ], 'text')
+}
+
+function askHsa(state: ChatState): Step {
+  return say({ ...state, turn: 'F5' }, [{ from: 'ribbit', text: "Does the health plan you're choosing come with an HSA? It's usually the high-deductible plan (HDHP)." }], [
+    { label: 'Yes, an HDHP with an HSA', value: 'yes' }, { label: 'No, a PPO or other', value: 'no' }, { label: 'Not sure', value: 'unsure' },
+  ], 'text')
+}
+
+async function paycheckHsa(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
+  const v = chip ?? (/not sure|don'?t know/i.test(text) ? 'unsure' : /^no\b|ppo|hmo|no hsa/i.test(text) ? 'no' : /^y|hsa|hdhp|high.?deductible/i.test(text) ? 'yes' : '')
+  if (v !== 'yes' && v !== 'no' && v !== 'unsure') return question(state, text, svc, 'whether their health plan comes with an HSA')
+  state.facts.hsa = v
+  return say({ ...state, turn: 'F6' }, [{ from: 'ribbit', text: 'Last one. When do you start? Month and day is fine.' }], [
+    { label: 'Already started', value: 'working' }, { label: 'Not sure yet', value: 'unsure' },
+  ], 'text')
+}
+
+const MONTHS = /jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i
+/**
+ * A start date as typed ("Jan 5", "1/5", "January 5, 2027"), as YYYY-MM-DD. With no year, this year, or next year when
+ * that date is more than two months gone (a start is soon, not last spring). Null when it isn't a date.
+ */
+export function parseStartDate(text: string, now = new Date()): string | null {
+  const t = text.trim()
+  if (!/\d/.test(t) || (!MONTHS.test(t) && !/^\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?$/.test(t))) return null
+  const slash = t.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$/)
+  const hasYear = slash ? Boolean(slash[3]) : /\b(19|20)\d{2}\b/.test(t)
+  const d = slash
+    ? new Date(slash[3] ? (slash[3].length === 2 ? 2000 + Number(slash[3]) : Number(slash[3])) : now.getFullYear(), Number(slash[1]) - 1, Number(slash[2]))
+    : new Date(hasYear ? t : `${t.replace(/(st|nd|rd|th)\b/i, '')} ${now.getFullYear()}`)
+  if (Number.isNaN(d.getTime())) return null
+  if (!hasYear && now.getTime() - d.getTime() > 61 * 24 * 60 * 60 * 1000) d.setFullYear(d.getFullYear() + 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+async function paycheckStart(state: ChatState, chip: string | undefined, text: string, svc: ChatServices): Promise<Step> {
+  const f = state.facts
+  if (chip === 'working' || (!chip && /already|started|working/i.test(text))) {
+    f.start = 'working'
+    f.startDate = undefined
+  } else if (chip === 'unsure' || (!chip && /not sure|don'?t know|no idea|tbd/i.test(text))) {
+    f.start = undefined
+    f.startDate = undefined
+  } else {
+    const iso = parseStartDate(text)
+    if (!iso) return question(state, text, svc, 'their start date')
+    f.start = 'date'
+    f.startDate = iso
+  }
+  return paycheckResult(state, svc)
+}
+
+/** The match the plan is worked out on: the one given, the example when they aren't sure (said as an example), or none. */
+function paycheckMatch(f: Facts): { ratePct: number; capPct: number } {
+  if (f.match === 'known') return { ratePct: f.matchRatePct ?? 0, capPct: f.matchUpToPct ?? 0 }
+  if (f.match === 'unknown') return { ratePct: EXAMPLE_MATCH_RATE_PCT, capPct: EXAMPLE_MATCH_CAP_PCT }
+  return { ratePct: 0, capPct: 0 }
+}
+
+/** The tool's pre-tax money for /api/tax: the deferral at the match cap and the HSA starting amount. */
+function paycheckPretax(f: Facts): number {
+  return ((f.salary ?? 0) * paycheckMatch(f).capPct) / 100 + (f.hsa === 'yes' ? HSA_RECOMMENDED_START : 0)
+}
+
+/** The plan, as the tool page computes it, from the thread's answers and the taxes /api/tax gave (when it did). */
+export function paycheckPlan(f: Facts): FirstPaycheckPlan {
+  const m = paycheckMatch(f)
+  return computeFirstPaycheck({
+    salaryAnnual: f.salary ?? 0,
+    stateCode: f.stateCode ?? '',
+    payFrequency: f.payFrequency ?? 'biweekly',
+    matchRatePct: m.ratePct,
+    matchCapPct: m.capPct,
+    hsaEligible: f.hsa === 'yes',
+    startDate: f.start === 'date' ? f.startDate ?? null : null,
+    takeHomeAnnualOverride: f.paycheckTax ? f.paycheckTax.netIncomeAnnual - paycheckPretax(f) : undefined,
+  })
+}
+
+const dateLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+const PERIOD_WORD: Record<PayFrequency, string> = { weekly: 'week', biweekly: 'two weeks', semimonthly: 'paycheck, twice a month', monthly: 'month' }
+
+async function paycheckResult(state: ChatState, svc: ChatServices): Promise<Step> {
+  const f = state.facts
+  const tax = f.salary && f.stateCode ? await svc.tax(f.salary, f.stateCode, paycheckPretax(f)) : null
+  f.paycheckTax = tax ?? undefined
+  const p = paycheckPlan(f)
+  const pct = Number(p.contributionPct.toFixed(2))
+  const matchPerCheck = p.employerMatchAnnual / p.periodsPerYear
+  const rows: MathRow[] = [
+    { label: '401(k) contribution', value: f.match === 'unknown' ? 'Your match cap' : `${pct}%` },
+    { label: 'Roth or traditional', value: p.rothOrTraditional },
+    ...(f.hsa === 'yes' ? [{ label: 'HSA contribution', value: `${fc(p.hsaPerCheck)} per check` }] : []),
+    { label: 'W-4', value: 'Single, no extra withholding' },
+    ...(p.enrollmentDeadline ? [{ label: 'Enrollment likely closes', value: dateLabel(p.enrollmentDeadline) }] : []),
+  ]
+  const k401 = f.match === 'unknown'
+    ? `If your plan matches ${EXAMPLE_MATCH_RATE_PCT}% up to ${EXAMPLE_MATCH_CAP_PCT}%, for example, put in ${EXAMPLE_MATCH_CAP_PCT}%: that's ${fc(matchPerCheck)} a check and ${fc(p.employerMatchAnnual)} a year you'd leave behind by not enrolling. Your benefits guide has the real formula, and this paycheck assumes the example.`
+    : pct > 0
+      ? `${pct}% captures the full match: ${fc(p.contributionPerCheck)} a check before tax, about ${fc(p.contributionCostPerCheck)} out of take-home.`
+      : 'No match, so there is no amount you have to hit. What to put in is a bigger question about debt and savings.'
+  const bracket = Math.round(p.marginalRate * 100)
+  const roth = p.rothOrTraditional === 'Traditional'
+    ? `Traditional: after your contributions you land in the ${bracket}% bracket, where the deduction today is usually worth more than tax-free growth later.`
+    : `Roth: after your contributions you land in the ${bracket}% bracket, likely the lowest rate you will ever pay, so paying it now and never again is usually the stronger side.`
+  const hsa = f.hsa === 'yes'
+    ? `HSA: ${fc(p.hsaAnnualTarget)} a year is a starting point, not the ${fc(p.hsaCeilingAnnual)} limit. The deductible is what the HSA is for, so build a cash buffer before you fill it. It's pre-tax and FICA-free, so it costs about ${fc(p.hsaCostPerCheck)} a check out of take-home.`
+    : f.hsa === 'unsure' ? "If the plan you pick has an HSA, tell me and I'll add what to put in." : ''
+  const enroll = p.enrollmentDeadline
+    ? `Enrollment likely closes ${dateLabel(p.enrollmentDeadline)}, 30 days after you start. That's the common default, not a rule: check your benefits email for the real date.`
+    : 'Benefits enrollment usually closes about 30 days after the start date. Check your benefits email for the real date.'
+  const w4 = 'W-4: single with no extra withholding is the standard answer for one job and no dependents. A second job, a working spouse or dependents change it: use the IRS withholding estimator.'
+  return say({ ...state, turn: 'F7' }, [
+    {
+      from: 'ribbit', text: `Here's what to put on your benefits forms. About ${fc(p.takeHomePerCheck)} lands every ${PERIOD_WORD[f.payFrequency ?? 'biweekly']}, after taxes and the contributions below. Starting mid-period makes the very first one smaller.`,
+      figure: fc(p.takeHomePerCheck), figureLabel: 'Your first full paycheck, about', math: rows, turn: 'F7',
+    },
+    { from: 'ribbit', text: `${k401} ${roth}` },
+    { from: 'ribbit', text: [hsa, enroll].filter(Boolean).join(' ') },
+    { from: 'ribbit', text: w4 },
+    { from: 'ribbit', text: 'Want me to keep this as your plan?' },
+  ], [{ label: 'Yes, keep it', value: 'keep' }, { label: 'Show me the math', value: '__math__' }], 'text', [win('F7'), {
+    name: 'ribbit_paycheck_shown', props: { pay_frequency: f.payFrequency, match: f.match, hsa: f.hsa, start: f.start ?? 'unsure', tax_source: tax ? 'api' : 'local' },
+  }])
+}
+
+function paycheckCard(f: Facts): NonNullable<ChatMessage['planCard']> {
+  const p = paycheckPlan(f)
+  const pct = Number(p.contributionPct.toFixed(2))
+  return {
+    known: [
+      { label: 'Take-home a paycheck', value: fc(p.takeHomePerCheck) },
+      ...(f.match === 'known' && pct > 0 ? [{ label: `401(k) at ${pct}%, the full match`, value: `${fc(p.contributionPerCheck)} a check` }] : []),
+      ...(f.hsa === 'yes' ? [{ label: 'HSA', value: `${fc(p.hsaPerCheck)} a check` }] : []),
+      ...(p.enrollmentDeadline ? [{ label: 'Enroll by (likely)', value: dateLabel(p.enrollmentDeadline) }] : []),
+    ],
+    locked: [
+      'Your first paycheck, checked against this',
+      ...(f.match === 'known' && pct > 0 ? [`Did the ${pct}% actually come out?`] : []),
+      'Is this month on pace?',
+    ],
+  }
+}
+
+/** "Show me the math" for a paycheck: one check, from gross to what lands. */
+function paycheckMath(f: Facts): MathRow[] {
+  const p = paycheckPlan(f)
+  const n = p.periodsPerYear
+  const rows: MathRow[] = [{ label: `Gross pay, ${n} checks a year`, value: fc(p.grossPerCheck) }]
+  if (p.contributionPerCheck > 0) rows.push({ label: `401(k) at ${Number(p.contributionPct.toFixed(2))}%`, value: `−${fc(p.contributionPerCheck)}` })
+  if (p.hsaPerCheck > 0) rows.push({ label: 'HSA', value: `−${fc(p.hsaPerCheck)}` })
+  const t = f.paycheckTax
+  if (t) {
+    rows.push({ label: 'Federal income tax', value: `−${fc(t.federalTaxAnnual / n)}` })
+    if (t.stateTaxAnnual > 0) rows.push({ label: 'State income tax', value: `−${fc(t.stateTaxAnnual / n)}` })
+    rows.push({ label: 'FICA', value: `−${fc(t.ficaTaxAnnual / n)}` })
+  } else {
+    rows.push({ label: 'Federal, state and FICA (estimate)', value: `−${fc(p.grossPerCheck - p.contributionPerCheck - p.hsaPerCheck - p.takeHomePerCheck)}` })
+  }
+  rows.push({ label: 'Take-home a paycheck', value: fc(p.takeHomePerCheck), strong: true })
+  if (p.employerMatchAnnual > 0) rows.push({ label: 'Employer match, on top', value: `+${fc(p.employerMatchAnnual / n)}` })
+  return rows
+}
+
 // ── Ending, math, questions ─────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -2960,8 +3223,8 @@ function moneyCard(f: Facts): NonNullable<ChatMessage['planCard']> {
 export const PLAN_PREVIEW_TEXT = "Want to keep this? Here's your plan as WeLeap would show it. The rest fills in when you connect your bank."
 function planEnding(state: ChatState, lead: ChatMessage[], events: ChatEvent[] = []): Step {
   const flow: Flow = state.flow ?? 'rent'
-  const turn = flow === 'offer' ? 'O8' : flow === 'money' ? 'M8' : flow === 'startup' ? 'S8' : 'R8'
-  const card = flow === 'offer' ? offerCard(state.facts) : flow === 'money' ? moneyCard(state.facts) : flow === 'startup' ? startupCard(state.facts) : rentCard(state.facts)
+  const turn = flow === 'offer' ? 'O8' : flow === 'money' ? 'M8' : flow === 'startup' ? 'S8' : flow === 'paycheck' ? 'F8' : 'R8'
+  const card = flow === 'offer' ? offerCard(state.facts) : flow === 'money' ? moneyCard(state.facts) : flow === 'startup' ? startupCard(state.facts) : flow === 'paycheck' ? paycheckCard(state.facts) : rentCard(state.facts)
   return say({ ...state, turn, invited: true }, [...lead, {
     from: 'ribbit', text: PLAN_PREVIEW_TEXT, turn, planCard: card,
     appAsk: { label: 'Save my plan and unlock the rest', why: 'plan_preview', note: `No forms: the rows above come with you. Connecting your bank takes about 2 minutes.` },
@@ -3011,6 +3274,10 @@ function showMath(state: ChatState): Step {
   if (state.turn === 'R3_scored' && f.score) {
     const chips = (state.ui?.chips ?? []).filter((c) => c.value !== '__math__')
     return { state, messages: [{ from: 'ribbit', text: "How the score is worked out, by WeLeap's own rule of thumb:", math: scoreMath(f) }], chips, input: state.ui?.input ?? 'money', events: [{ name: 'ribbit_math_opened', props: { turn: state.turn } }] }
+  }
+  if (state.flow === 'paycheck' && f.payFrequency && state.turn.startsWith('F7')) {
+    const chips = (state.ui?.chips ?? []).filter((c) => c.value !== '__math__')
+    return { state, messages: [{ from: 'ribbit', text: 'Here is the math for one paycheck:', math: paycheckMath(f) }], chips, input: state.ui?.input ?? 'text', events: [{ name: 'ribbit_math_opened', props: { turn: state.turn } }] }
   }
   const rows: MathRow[] = []
   if (f.salary) rows.push({ label: f.payBasis === 'hourly' && f.hourlyRate ? `${payLine(f)}, 52 weeks` : 'Salary', value: fc(f.salary) })

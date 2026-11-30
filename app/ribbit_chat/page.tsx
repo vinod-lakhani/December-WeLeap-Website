@@ -49,7 +49,15 @@ const STARTUP_META = {
     'See what your startup stock options are worth today next to the number your recruiter quoted, and what the company has to sell for to beat another offer.',
   url: '/ribbit_chat?flow=startup',
 }
-const FLOW_META: Partial<Record<Flow, typeof GENERIC_META>> = { rent: RENT_META, offer: OFFER_META, startup: STARTUP_META }
+const PAYCHECK_META = {
+  title: 'Where should my first paycheck go? Work it out with Ribbit',
+  description:
+    "Starting a new job? Get what to put on your benefits forms: the 401(k) percentage that gets the full match, Roth or traditional, an HSA amount per check and your first paycheck after tax. Free, no login.",
+  ogDescription:
+    'What to put on your benefits forms, per paycheck: the 401(k) percentage, Roth or traditional, an HSA amount and your first paycheck after tax.',
+  url: '/ribbit_chat?flow=paycheck',
+}
+const FLOW_META: Partial<Record<Flow, typeof GENERIC_META>> = { rent: RENT_META, offer: OFFER_META, startup: STARTUP_META, paycheck: PAYCHECK_META }
 
 export function generateMetadata({ searchParams }: { searchParams?: SearchParams }): Metadata {
   const flow = readFlow(searchParams).flow
@@ -67,11 +75,12 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 
 function readFlow(sp: SearchParams | undefined): { flow: Flow | null; entry: 'flow_param' | 'utm' | 'picker' } {
   const flow = one(sp?.flow)
-  if (flow === 'rent' || flow === 'offer' || flow === 'money' || flow === 'startup') return { flow, entry: 'flow_param' }
+  if (flow === 'rent' || flow === 'offer' || flow === 'money' || flow === 'startup' || flow === 'paycheck') return { flow, entry: 'flow_param' }
   const content = one(sp?.utm_content) ?? ''
   if (content.startsWith('rent-')) return { flow: 'rent', entry: 'utm' }
   if (content.startsWith('offer-')) return { flow: 'offer', entry: 'utm' }
   if (content.startsWith('startup-')) return { flow: 'startup', entry: 'utm' }
+  if (content.startsWith('paycheck-')) return { flow: 'paycheck', entry: 'utm' }
   return { flow: null, entry: 'picker' }
 }
 
@@ -80,6 +89,7 @@ const HEADER: Record<Flow | 'picker', string> = {
   offer: 'What is my job offer really worth?',
   money: 'Where should my money go?',
   startup: 'What is my startup offer really worth?',
+  paycheck: 'Where should my first paycheck go?',
   picker: 'Work it out with Ribbit',
 }
 
@@ -107,6 +117,7 @@ export default function Page({ searchParams }: { searchParams?: SearchParams }) 
       {flow === 'rent' && <RentExplainer />}
       {flow === 'offer' && <OfferExplainer />}
       {flow === 'startup' && <StartupExplainer />}
+      {flow === 'paycheck' && <PaycheckExplainer />}
     </PageShell>
   )
 }
@@ -198,6 +209,37 @@ function StartupExplainer() {
           <p>
             Ribbit works these out from your own numbers: the offer letter or what you type in. General answers from your
             numbers, not personal financial or investment advice.
+          </p>
+        </article>
+      </Container>
+    </Section>
+  )
+}
+
+/** As the offer explainer: server-rendered below the chat, so the first-paycheck page's content is in its source. */
+function PaycheckExplainer() {
+  return (
+    <Section variant="canvas" className="!pt-0">
+      <Container maxWidth="narrow">
+        <article className="mx-auto max-w-[480px] space-y-3 border-t border-hairline pt-8 text-[15px] leading-relaxed text-subtle">
+          <h2 className="text-[1.25rem] font-bold leading-snug tracking-[-0.01em] text-ink">What should you put on your benefits forms?</h2>
+          <p>
+            The first week of a new job comes with forms that ask for a 401(k) percentage, Roth or traditional, an HSA
+            amount and a W-4. The one move that is clear for nearly everyone is to put in at least what the employer
+            matches: a match of 100% up to 4% of salary is 4% of salary a year, and you only collect it if you put in 4%.
+          </p>
+          <p>
+            Payroll asks per paycheck, not per year. Every two weeks is 26 paychecks a year and twice a month is 24, so the
+            same yearly amount comes out different per check. Pre-tax contributions lower income tax; an HSA through payroll
+            also skips FICA, so a dollar there costs a little less out of take-home than a dollar in the 401(k).
+          </p>
+          <p>
+            Enrollment windows are short. Thirty days from the start date is a common default, but plans set their own, so
+            the date in your benefits email is the one to go by.
+          </p>
+          <p>
+            Ribbit works these out from your own numbers: the salary, the state, how often you are paid, the match and the
+            health plan. General answers from your numbers, not personal financial or tax advice.
           </p>
         </article>
       </Container>

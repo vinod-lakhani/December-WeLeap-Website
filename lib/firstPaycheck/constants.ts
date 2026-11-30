@@ -6,6 +6,8 @@
  * rather than silent.
  */
 
+import type { PayFrequency } from '@/lib/offer-parse/fields'
+
 /** The tax year these figures describe. Rendered on the page. */
 export const TAX_YEAR_FIRST_PAYCHECK = 2026
 
@@ -69,6 +71,18 @@ export const SS_WAGE_BASE_2026 = 184_500
  * here costs somebody a year of coverage.
  */
 export const TYPICAL_ENROLLMENT_WINDOW_DAYS = 30
+
+/** Each pay cycle as the tool's select and the chat's options name it. */
+export const FREQUENCY_LABELS: Record<PayFrequency, string> = {
+  weekly: 'Every week',
+  biweekly: 'Every two weeks',
+  semimonthly: 'Twice a month',
+  monthly: 'Once a month',
+}
+
+/** The example match formula (100% up to 4%): named only where the match is not known yet, and said to be one. */
+export const EXAMPLE_MATCH_RATE_PCT = 100
+export const EXAMPLE_MATCH_CAP_PCT = 4
 
 /**
  * Copy variants for paid search (`?v=` on the ad's final URL; see readVariant). `match` is the open-enrollment ad
