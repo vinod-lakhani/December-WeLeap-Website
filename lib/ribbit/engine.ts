@@ -75,6 +75,8 @@ export interface ChatMessage {
   places?: Place[]
   /** "Show me the math": the breakdown, rendered as rows under the text. */
   math?: MathRow[]
+  /** The rent range: "How I got this" under it opens the math while its city question is open (the page's link). */
+  mathLink?: boolean
   /** The turn that produced it, for analytics. */
   turn?: string
   /** "Where should my money go?": the next-dollar order, as numbered steps (lib/ribbit/moneyOrder.ts). */
@@ -205,8 +207,9 @@ export interface Facts {
   placeSaved?: string
   /** A place's rent given before the savings band was: checked once the band is in. */
   pendingPlace?: { rent: number; name: string; short: string }
-  /** The places came from "Check another place" on a reopened chat or the "Comparing places" pick: checked
-   * against the range, with no score. */
+  /** The places came from the "Comparing places" pick's "Check a place": checked against the range, with no score.
+   * 'restored' was a reopened chat's "Check another place" (Nov 23 to Nov 29; 1 tap in 29 showings), kept for threads
+   * stored then. */
   placeFrom?: 'restored' | 'intent'
   /** That check asked for the rent again once; a second answer that isn't one goes to Ribbit as a question. */
   placeRentAskedAgain?: boolean
@@ -448,10 +451,10 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
   const chip = r.chip
 
   if (chip === '__math__') return showMath(state)
-  // A reopened chat's "Check another place", or "Check a place" under the Comparing places pick (Nov 23): B's place
-  // check from their range, without its savings question.
-  if ((chip === ANOTHER_PLACE_CHIP || chip === CHECK_PLACE_CHIP) && state.flow === 'rent' && f.range) {
-    f.placeFrom = chip === CHECK_PLACE_CHIP ? 'intent' : 'restored'
+  // "Check a place" under the Comparing places pick (Nov 23): B's place check from their range, without its savings
+  // question.
+  if (chip === CHECK_PLACE_CHIP && state.flow === 'rent' && f.range) {
+    f.placeFrom = 'intent'
     f.placeRentAskedAgain = undefined
     return placeTurn({ ...state, turn: 'R2b' }, 'type_rent', '', svc)
   }
@@ -507,12 +510,13 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [win('R2')])
       f.rangeSpendingCheckShown = true
       // The thread's first app offer, as the city-answer invite was: later turns don't invite again. "What's this
-      // for?" sits under its button, so the city question keeps the chips.
+      // for?" sits under its button, so the city question keeps the chips. The math is a link on the range
+      // (mathLink), not a chip among the cities: the row is answers to "Which city?" only (Nov 29).
       return say({ ...state, turn: 'R2', invited: true }, [
-        fits,
+        { ...fits, mathLink: true },
         { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', intent: true },
         { from: 'ribbit', text: 'Which city?' },
-      ], [...cityChips(), { label: 'Show me the math', value: '__math__' }], 'location', [
+      ], cityChips(), 'location', [
         win('R2'), { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, { name: 'ribbit_intent_shown', props: { turn: 'R2' } },
       ])
     }
@@ -1337,9 +1341,6 @@ export const PLACE_ASK_NOTE = 'Free account. No bank needed.'
 const PLACE_FINE = 'A WeLeap check from your answers, not a credit score. Debt payments are not in it yet.'
 const MAX_PLACES = 3
 const ANOTHER_PLACE: Chip = { label: 'Add another place', value: 'another', opensKeyboard: true }
-/** A reopened rent chat's button (the page shows it at the end of a restored thread with a range), and its chip. */
-export const CHECK_ANOTHER_PLACE = 'Check another place'
-export const ANOTHER_PLACE_CHIP = '__another_place__'
 export const PLACE_NEXT_TEXT = 'Looking at another one? Give me its rent.'
 /** "Check a place" asked for a rent and got something else: the same question, once more. */
 export const PLACE_RENT_AGAIN_TEXT = "What's the listing's monthly rent? A number like $1,450 is all I need."
@@ -1471,7 +1472,7 @@ async function placeTurn(state: ChatState, chip: string | undefined, text: strin
   const places = f.places ?? []
   if (chip === 'looking') {
     return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: 'No problem. Which city?' }],
-      [...cityChips(), { label: 'Show me the math', value: '__math__' }], 'location', [{ name: 'ribbit_place_skipped', props: { turn: 'R2' } }])
+      cityChips(), 'location', [{ name: 'ribbit_place_skipped', props: { turn: 'R2' } }])
   }
   if (chip === 'type_rent' || chip === 'another') {
     return say(state, [{ from: 'ribbit', text: places.length ? "What's the next place's rent?" : "What's the monthly rent?" }], [], 'money')

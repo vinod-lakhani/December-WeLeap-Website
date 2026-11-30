@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track as trackEvent } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute, type ChatSurface } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -251,20 +251,11 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     track('ribbit_intent_answered', { intent, turn: m.turn, thread_id: thread.id, flow: thread.state.flow ?? 'picker', ...armProps(thread.state.flow, thread.state.rentArm) })
   }
 
-  // A reopened rent chat with a range (Nov 23 replays: most came back to the same tab and left without a tap):
-  // a button to check another place's rent, until they are checking places.
-  const anotherPlace = restored && thread.state.flow === 'rent' && !!thread.state.facts.range && !thread.state.turn.startsWith('R2b')
-  const restoredShown = useRef(false)
-  useEffect(() => {
-    if (!anotherPlace || restoredShown.current) return
-    restoredShown.current = true
-    track('ribbit_restored_shown', { thread_id: thread.id, flow: 'rent', turn: thread.state.turn, ...armProps('rent', thread.state.rentArm) })
-  }, [anotherPlace, thread.id, thread.state.turn, thread.state.rentArm, track])
-
-  // "Check a place" under the Comparing places pick: the same check, until a place is checked (or the reopened
-  // chat's own button is there).
+  // A reopened rent chat's own "Check another place" button (Nov 23) is gone (Nov 29): 1 tap in 29 showings, under a
+  // "Which city?" it competed with. "Check a place" under the Comparing places pick runs the same check, until a
+  // place is checked.
   const checkPlace = thread.state.flow === 'rent' && !!thread.state.facts.range && !thread.state.facts.places?.length
-    && !thread.state.turn.startsWith('R2b') && !anotherPlace && !busy
+    && !thread.state.turn.startsWith('R2b') && !busy
     ? () => {
       // `source` as ribbit_place_checked has it; `from` stays for the rows before Nov 25.
       track('ribbit_another_place_tapped', { thread_id: thread.id, flow: 'rent', turn: thread.state.turn, from: 'intent', source: 'intent', ...armProps('rent', thread.state.rentArm) })
@@ -282,6 +273,9 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
       answer({ chip: INTENT_PAYOFF_CHIP, label: payoffLabel })
     }
     : undefined
+
+  // "How I got this" under the rent range: while its city question is open and the math isn't in the thread yet.
+  const mathOpen = /^R2(_state|_metro)?$/.test(thread.state.turn) && !busy && !thread.messages.some((x) => x.math)
 
   // Unfolds the parked question's options; the question itself is already in the thread above.
   const backToPlan = () => {
@@ -382,23 +376,9 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
             onIntent={m.intent ? (intent) => chooseIntent(i, intent) : undefined}
             onCheckPlace={m.intent ? checkPlace : undefined}
             onPayoff={m.intent ? showPayoff : undefined}
+            onMath={m.mathLink && mathOpen ? () => answer({ chip: '__math__', label: 'Show me the math' }) : undefined}
           />
         ))}
-        {anotherPlace && !busy && (
-          <button
-            type="button"
-            onClick={() => {
-              track('ribbit_another_place_tapped', { thread_id: thread.id, flow: 'rent', turn: thread.state.turn, from: 'restored', source: 'restored', ...armProps('rent', thread.state.rentArm) })
-              // Focused in the tap: the next turn asks for a rent, and a phone opens its keypad only for a tap's focus.
-              inputRef.current?.focus()
-              answer({ chip: ANOTHER_PLACE_CHIP, label: CHECK_ANOTHER_PLACE })
-            }}
-            className="mt-1 inline-flex min-h-11 items-center gap-2 self-start rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5"
-          >
-            {CHECK_ANOTHER_PLACE}
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-          </button>
-        )}
         {thread.messages.length === first.current.messages.length && initialFlow && TOOL_PAGE[initialFlow] && !restored && (
           <a
             href={TOOL_PAGE[initialFlow]}
@@ -494,13 +474,14 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   )
 }
 
-function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff }: {
+function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff, onMath }: {
   m: ChatMessage; facts: ChatState['facts']; threadId: string; flow: Flow | null; route: AskRoute; rentArm?: RentArm
   signup?: { active: boolean; position: SignupPosition; onSignedIn: (method: SignInMethod, res: { isNew: boolean; emailed: boolean; uid: string; email?: string }) => void }
   onFinish?: () => void
   onIntent?: (intent: Intent) => void
   onCheckPlace?: () => void
   onPayoff?: () => void
+  onMath?: () => void
 }) {
   const track = useTrack()
   const surface = useContext(SurfaceContext)
@@ -560,6 +541,15 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           </dl>
         )}
       </div>
+      {onMath && (
+        <button
+          type="button"
+          onClick={onMath}
+          className="mt-1.5 pl-1 text-[13px] font-semibold text-subtle underline underline-offset-2 hover:text-ink"
+        >
+          How I got this
+        </button>
+      )}
       {m.growth && <GrowthCard growth={m.growth} threadId={threadId} />}
       {m.signup && signup && <SignupCard facts={facts} threadId={threadId} rentArm={rentArm} {...signup} />}
       {m.order && <OrderCard steps={m.order} label="Your next-dollar order" />}
