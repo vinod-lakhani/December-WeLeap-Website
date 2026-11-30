@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { ANOTHER_PLACE_CHIP, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1672,6 +1672,30 @@ describe('"Where should my first paycheck go?" (Nov 29)', () => {
     expect(parseStartDate('November 20', now)).toBe('2026-11-20')
     expect(parseStartDate('next monday', now)).toBeNull()
     expect(parseStartDate('soon', now)).toBeNull()
+  })
+
+  it('reads a month alone as its 1st (mid the 15th, late or end the last day)', () => {
+    const now = new Date(2026, 10, 29)
+    expect(parseStartDate('May', now)).toBe('2027-05-01')
+    expect(parseStartDate('in June', now)).toBe('2027-06-01')
+    expect(parseStartDate('mid-July', now)).toBe('2027-07-15')
+    expect(parseStartDate('end of February', now)).toBe('2027-02-28')
+    expect(parseStartDate('December', now)).toBe('2026-12-01')
+    expect(parseStartDate('Sept 2027', now)).toBe('2027-09-01')
+    expect(parseStartDate('maybe', now)).toBeNull()
+  })
+
+  it('"May" at the start date goes on to the plan; a few words that are not a date get an example, not Ribbit', async () => {
+    const atStart = await run('paycheck', full.slice(0, -1), paySvc())
+    const f6 = atStart[atStart.length - 1].state
+    expect(f6.turn).toBe('F6')
+    const may = await reply(f6, { text: 'May' }, paySvc())
+    expect(may.state.facts.startDate).toMatch(/^\d{4}-05-01$/)
+    expect(may.state.turn).toBe('F7')
+    const miss = await reply(f6, { text: 'after graduation' }, paySvc())
+    expect(said(miss)).toBe(START_AGAIN_TEXT)
+    expect(miss.state.turn).toBe('F6')
+    expect(miss.chips.map((c) => c.value)).toEqual(['working', 'unsure'])
   })
 
   it('the math is one check from gross to what lands, and "Yes, keep it" is the plan card', async () => {
