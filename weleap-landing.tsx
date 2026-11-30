@@ -11,12 +11,8 @@ import { PRESENT_DAY_TOOLS, TOOL_COUNT_WORD } from "@/lib/tools"
 import { ToolCard } from "@/components/ToolCard"
 import { CategoryComparison } from "@/components/CategoryComparison"
 import { HOME_FAQS } from "@/lib/home-faqs"
-import { track } from "@/lib/analytics"
-import { appLink } from "@/lib/app-link"
 import { AppDownloadCta } from "@/components/AppDownloadCta"
-import { bucketSalary } from "@/lib/buckets"
-import { formatCurrency } from "@/lib/rounding"
-import { computeMatchLeap, MATCH_ASSUMPTION } from "@/lib/hero/matchLeap"
+import { RibbitChat } from "@/components/RibbitChat"
 
 /* ============================================================================
    Shared bits
@@ -46,22 +42,7 @@ const NUM = "tabular-nums tracking-[-0.02em]"
  */
 const APP_CTA_LABEL = "Get my full plan \u2192"
 
-/**
- * The order the engine actually builds Leaps in — match, HSA, emergency fund,
- * debt — from lib/allocator/buildLeaps.ts.
- *
- * Each locked step names the data the calculator is missing, not a feature it
- * is withholding. That distinction is the whole argument for connecting
- * accounts: these are moves a salary alone genuinely cannot rank.
- */
-const LEAP_SEQUENCE = [
-  { label: "Capture your full 401(k) match", needs: "" },
-  { label: "Fund your HSA", needs: "needs your health plan" },
-  { label: "Build your emergency fund", needs: "needs your spending" },
-  { label: "Clear high-interest debt", needs: "needs your balances" },
-] as const
-
-/** Short form for the big projections. Used by the hero and the counter. */
+/** Short form for the big projections. Used by the counter. */
 const compact = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`)
 
 function Eyebrow({ children, tone = "dark" }: { children: React.ReactNode; tone?: "dark" | "light" }) {
@@ -105,61 +86,26 @@ function SectionHead({
 }
 
 /* ============================================================================
-   Hero — the Leap card cycles through three real moves
+   Hero — Ribbit, in the page
    ========================================================================== */
 
 /**
- * The hero is the tool.
+ * The hero is the chat (Nov 29 2026).
  *
- * It used to be eight elements: a pill, a three-line headline, a 40-word
- * paragraph, two buttons, a trust line, and a carousel of three example Leaps
- * on a 5.2-second timer. Nothing was dramatically larger than anything else,
- * so a two-second glance resolved a paragraph-shaped blur — and the one
- * genuinely arresting thing on the page, a real Leap with a dollar value, was
- * rotating away before it could be read. Motion wins the eye, so attention
- * landed on the element engineered to change.
+ * It was a one-question salary calculator (the 401(k) match on a typed
+ * salary), and in the 30 days to Nov 29 4 of 213 home visitors used it (2%).
+ * The bet stays the same, that people answer a question before they read a
+ * page, but the question is now the visitor's own. Four starters in order of
+ * life (the offer, the rent, the first paycheck, the plan), each a full flow
+ * with the tool pages' math, and a box for anything else. The chat is
+ * components/RibbitChat with surface="home": its own stored thread, never in
+ * the rent test, chat_surface: 'home' on its events.
  *
- * This asks one question and answers it. The bet is the strongest pattern in
- * the tool data: people will not read a homepage, and they will answer a
- * question — the seven calculators see 78–99% completion once started. The
- * homepage now behaves like one of them instead of arguing for them.
- *
- * What it claims is bounded by what one input can support. It does NOT say
- * "you're leaving $X on the table", because it cannot know what anyone
- * currently defers. It reports the size of the prize at a stated assumption,
- * printed under the number. See lib/hero/matchLeap.ts.
+ * The h1 and the line under it stay as they were, for the page's search
+ * signal and because the promise still comes first. Read it against the 2%
+ * in two to three weeks: home traffic is too low for an A/B.
  */
 function Hero() {
-  const [salary, setSalary] = useState("")
-  const [leap, setLeap] = useState<ReturnType<typeof computeMatchLeap>>(null)
-  const [touched, setTouched] = useState(false)
-  const engagedRef = useRef(false)
-  const resultRef = useRef<HTMLDivElement>(null)
-
-  const salaryNum = parseFloat(salary.replace(/[^0-9.]/g, "")) || 0
-  const canCompute = computeMatchLeap(salaryNum) !== null
-
-  const onChange = (raw: string) => {
-    setSalary(raw)
-    if (!engagedRef.current && raw.trim()) {
-      engagedRef.current = true
-      track("hero_leap_engaged", {})
-    }
-  }
-
-  const compute = () => {
-    setTouched(true)
-    const next = computeMatchLeap(salaryNum)
-    setLeap(next)
-    if (next) {
-      // Bucketed, never the raw figure — same rule as every other tool here.
-      track("hero_leap_calculated", {
-        salary_bucket: bucketSalary(salaryNum),
-        leap_value_usd: Math.round(next.monthly),
-      })
-    }
-  }
-
   return (
     <Section variant="canvas" isHero className="relative overflow-hidden">
       <div
@@ -167,221 +113,56 @@ function Hero() {
         className="pointer-events-none absolute -right-[8%] -top-32 h-[620px] w-[620px] rounded-full"
         style={{ background: "radial-gradient(circle at 35% 35%, rgba(167,201,87,.20), transparent 68%)" }}
       />
-      <Container maxWidth="narrow">
-        <div className="relative mx-auto max-w-[680px] text-center">
-          {/* The promise is the biggest thing, and the question is second.
-              This read "What's your salary?" at display size, which put a
-              DEMAND where the offer should be: the largest element on a
-              homepage should say what the visitor gets, not what they have to
-              hand over. It also fought the product's own positioning — salary
-              is the one number people will not disclose, which is the entire
-              reason the share cards report a ratio instead — and it left the
-              h1, the strongest on-page signal there is, carrying no product or
-              category term at all.
-
-              The interaction was right; the order was wrong. */}
-          {/* Big and light, not small and heavy.
-              This was 57.6px at weight 800, which is the typographic signature
-              of a page trying to be heard: near-maximum weight compensating for
-              a size that never claimed the space in the first place. Display
-              type earns emphasis from SCALE, and once it has scale the extra
-              weight reads as shouting. 84px at 600 is the same four words
-              taking up the room they deserve.
-
-              The cap is reached at ~1273px, so a laptop gets the full size and
-              narrower viewports scale down rather than wrapping to three lines.
-              The floor rose too (36.8px -> 45.6px): the argument holds on a
-              phone, where the headline is most of what is on screen. */}
-          <h1 className="text-balance text-[clamp(2.85rem,6.6vw,5.25rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
-            Your money&rsquo;s next move.
-          </h1>
-
-          {/* The differentiator, not one Leap's benefit.
-              This read "Find the free money in your paycheck", which sells the
-              401(k) match — a thing Fidelity, an HR portal and every finance
-              blog also say. It positioned the product as a match calculator.
-              What nobody else does is the ORDER: one action at a time, ranked
-              across accounts that don't talk to each other. */}
-          <p className="mx-auto mt-6 max-w-[48ch] text-[17px] leading-relaxed text-subtle">
-            Not a budget. Not a dashboard. One specific action at a time, in the order that
-            pays most — across every account you own.
-          </p>
-
-          {/* WHO IT IS FOR, in the hero.
-              The clearest statement of the audience was on a tool page, below
-              the fold — so a visitor could read the whole offer without ever
-              confirming it was built for someone in their position, and the
-              default assumption when that happens is "someone more established
-              than me". This is the sentence from
-              /how-should-i-split-my-paycheck, moved to where the decision is
-              actually made. Deliberately states the CONDITION (pay covers the
-              month, something left over) rather than an age or an income, both
-              of which would exclude readers this is genuinely built for. */}
-          <p className="mx-auto mt-3 max-w-[48ch] text-[15px] leading-relaxed text-faint">
-            For people whose pay covers the month with something left over, and whose real
-            question is not how much to save but which account the next dollar goes into.
-          </p>
-
-          <form
-            className="mt-8 flex flex-wrap items-center justify-center gap-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              compute()
-            }}
-          >
-            {/* Visible, not sr-only. The headline used to BE the question, so
-                the field could stand alone; now that the headline is a promise,
-                an unlabelled box with a dollar sign is a guess. */}
-            <label
-              htmlFor="hero-salary"
-              className="w-full text-[12.5px] font-bold uppercase tracking-[0.1em] text-subtle"
-            >
-              Your annual salary
-            </label>
-            {/* The whole pill focuses the field, the way a label would.
-                The input is w-[7.5ch] so the "$" sits against the number, which
-                left the homepage's primary interaction as a 90x39 target
-                floating inside a 69px-tall pill of dead space. */}
-            <div
-              onClick={() => document.getElementById("hero-salary")?.focus()}
-              className="flex cursor-text items-center gap-1.5 rounded-full border-[1.5px] border-hairline bg-white px-6 py-3.5 shadow-sm focus-within:border-brand-700"
-            >
-              <span aria-hidden className="text-[22px] font-semibold text-faint">$</span>
-              <input
-                id="hero-salary"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="72,000"
-                value={salary}
-                onChange={(e) => onChange(e.target.value)}
-                className={cn(
-                  "w-[7.5ch] bg-transparent text-[26px] font-extrabold text-ink outline-none placeholder:font-bold placeholder:text-faint",
-                  NUM,
-                )}
-              />
+      {/* One column on a phone, with the chat right under the promise so its
+          options are above the fold; two on a laptop, the chat on the right
+          spanning both rows of copy. */}
+      <Container maxWidth="wide">
+        <div className="relative grid gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:items-center lg:gap-x-16 lg:gap-y-0">
+          <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
+            {/* A laptop only: on a phone its line is worth more to the chat's
+                options, which should clear the cookie notice above the fold. */}
+            <div className="hidden lg:block">
+              <Eyebrow>Your AI financial sidekick</Eyebrow>
             </div>
-            {/* Deliberately NOT APP_CTA_LABEL. This one computes in place and
-                stays on the page; that is a different action from leaving for
-                the product, so it keeps its own verb. The page has exactly two
-                CTA voices — this one, and the app's. */}
-            <Button
-              type="submit"
-              className="rounded-full bg-brand-700 px-8 py-[18px] text-[16.5px] font-bold text-white shadow-pill transition hover:-translate-y-px hover:bg-brand-800"
-            >
-              {/* Was "Find my Leap". This is the first interactive element on
-                  the site, and "What a Leap looks like" — the section that
-                  introduces the word — is nearly four hundred lines below it.
-                  A visitor is asked to press a button naming a concept the
-                  page has not defined yet. Echoes the h1 instead, which is the
-                  outcome they came for. */}
-              Find my next move →
-            </Button>
-          </form>
-
-          {touched && !canCompute && (
-            <p className="mt-4 text-[14px] text-subtle" role="alert">
-              Enter a yearly salary — anything from $12,000 to $2,000,000.
+            {/* Big and light, not small and heavy: display type earns emphasis
+                from scale, and at weight 800 it reads as shouting. Smaller than
+                the centered hero's 84px, because it now shares the row. */}
+            <h1 className="text-balance text-[clamp(2.75rem,5.4vw,4.75rem)] lg:mt-4 font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
+              Your money&rsquo;s next move.
+            </h1>
+            {/* The differentiator, not one Leap's benefit: what nobody else
+                does is the ORDER, one action at a time, ranked across accounts
+                that don't talk to each other. */}
+            <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-subtle">
+              Not a budget. Not a dashboard. One specific action at a time, in the order that
+              pays most, across every account you own.
             </p>
-          )}
+          </div>
 
-          {leap && (
-            <div
-              ref={resultRef}
-              className="mt-9 rounded-card border border-hairline bg-white p-6 text-left shadow-card md:p-8"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-                <div className="min-w-[220px] flex-1">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">
-                    Your first move
-                  </span>
-                  <h2 className="mt-2 text-[19px] font-extrabold tracking-[-0.02em] text-ink">
-                    Capture your full 401(k) match
-                  </h2>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-subtle">
-                    Contribute {leap.contributionPct}% and a typical employer adds the same
-                    again. It is the only guaranteed return in personal finance.
-                  </p>
-                </div>
-                <div className="text-right">
-                  <div className={cn("text-[44px] font-extrabold leading-none text-brand-700", NUM)}>
-                    +{formatCurrency(leap.monthly)}
-                    <span className="text-[19px] font-bold text-subtle">/mo</span>
-                  </div>
-                  <div className="mt-1.5 text-[13px] text-faint">
-                    ≈ {compact(leap.thirtyYear)} by 60
-                  </div>
-                </div>
-              </div>
-
-              {/* The sequence, which is the actual differentiator.
-                  A single computed Leap demonstrates that WeLeap is specific;
-                  it does not demonstrate that it ORDERS. These rows do both —
-                  and each locked one names the data it is missing rather than
-                  teasing a feature, so the reason to connect accounts is a
-                  thing the calculator genuinely cannot know rather than a
-                  paywall. Order is the engine's own: match, HSA, emergency
-                  fund, debt (lib/allocator/buildLeaps.ts). */}
-              <ol className="mt-6 space-y-px border-t border-hairline pt-5">
-                {LEAP_SEQUENCE.map((step, idx) => (
-                  <li
-                    key={step.label}
-                    className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px]",
-                      idx === 0 ? "bg-brand-50" : "opacity-55",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-                        idx === 0 ? "bg-brand-700 text-white" : "bg-hairline text-subtle",
-                      )}
-                    >
-                      {idx + 1}
-                    </span>
-                    <span className={cn("flex-1", idx === 0 ? "font-bold text-ink" : "text-subtle")}>
-                      {step.label}
-                    </span>
-                    <span className="shrink-0 text-[12.5px] text-faint">
-                      {idx === 0 ? `+${formatCurrency(leap.monthly)}/mo` : step.needs}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-hairline pt-5">
-                <Button
-                  onClick={() => {
-                    track("hero_leap_cta_clicked", { salary_bucket: bucketSalary(salaryNum) })
-                    window.location.href = appLink("", { src: "home_hero" })
-                  }}
-                  className="rounded-full bg-brand-700 px-7 py-[15px] text-[15.5px] font-bold text-white shadow-pill transition hover:-translate-y-px hover:bg-brand-800"
-                >
-                  {APP_CTA_LABEL}
-                </Button>
-                <Link
-                  href="/tools"
-                  onClick={() => track("hero_tools_link_clicked", {})}
-                  className="text-[14.5px] font-bold text-brand-700 underline underline-offset-4 hover:text-brand-800"
-                >
-                  Or try the other {TOOL_COUNT_WORD} calculators
-                </Link>
-              </div>
-
-              <p className="mt-4 text-[12.5px] leading-relaxed text-faint">{MATCH_ASSUMPTION}</p>
-            </div>
-          )}
-
-          {!leap && (
-            <p className="mt-5 text-[13.5px] text-faint">
-              Free · No account · Nothing to connect
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <RibbitChat initialFlow={null} entry="picker" surface="home" />
+            <p className="mt-3 text-[12.5px] leading-relaxed text-faint">
+              General answers from your numbers, not personal financial advice.
             </p>
-          )}
+          </div>
 
-          {/* Downloading the app is the primary goal. Device-aware: tappable
-              badges on mobile, badges + QR on desktop (where a store link is a
-              dead end). Always visible, not gated on the salary calculation. */}
-          <AppDownloadCta className="mt-9 flex flex-col items-center" />
+          <div className="lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-4">
+            {/* WHO IT IS FOR, in the hero. A condition rather than an age or an
+                income, both of which would exclude readers this is built for;
+                broad enough now for all four starters, the first paycheck as
+                much as the next dollar. */}
+            <p className="max-w-[46ch] text-[15px] leading-relaxed text-faint">
+              For anyone with a paycheck and a question about where it should go.
+            </p>
+            <p className="mt-5 flex items-center gap-2.5 text-[14px] text-subtle">
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 text-brand-700" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              Real take-home math for your state. Free, no login.
+            </p>
+            {/* Downloading the app is the primary goal. Device-aware: tappable
+                badges on mobile, badges + QR on desktop (where a store link is a
+                dead end). */}
+            <AppDownloadCta className="mt-8 flex flex-col items-start" />
+          </div>
         </div>
       </Container>
     </Section>
@@ -726,102 +507,6 @@ function Leaps() {
               <p className="text-[14.5px] leading-relaxed text-subtle">{l.d}</p>
             </div>
           ))}
-        </div>
-      </Container>
-    </Section>
-  )
-}
-
-/* ============================================================================
-   Ask Ribbit
-   ========================================================================== */
-
-const QA = [
-  {
-    q: "Can I afford $2,400 rent?",
-    a: "On $78k, $2,400 is 44% of your take-home — past the point where saving usually stalls. At $2,050 you’d stay on track for your emergency fund and still bank about $180 a month. Want me to lay both out side by side?",
-  },
-  {
-    q: "Roth or 401(k) first?",
-    a: "401(k) up to your 6% match first — that’s an instant 100% return, and nothing else on the board beats it. After that, Roth makes sense for you: you’re likely in a lower tax bracket now than you’ll be later.",
-  },
-  {
-    q: "Pay off my car or invest?",
-    a: "Your car loan is at 4.1% — low enough that investing probably wins over time. But your emergency fund only covers 1.2 months right now. I’d get that to three months first, then put the rest to work.",
-  },
-  {
-    q: "Am I saving enough?",
-    a: "You’re at 12% of gross. Going to 15% — about $170 a month — fully funds your emergency fund by next March instead of next October. That’s the single biggest thing you could change right now.",
-  },
-]
-
-function AskRibbit() {
-  const [i, setI] = useState(0)
-  const [fading, setFading] = useState(false)
-
-  const pick = (n: number) => {
-    if (n === i) return
-    setFading(true)
-    setTimeout(() => {
-      setI(n)
-      setFading(false)
-    }, 180)
-  }
-
-  return (
-    <Section variant="white" className="border-y border-hairline">
-      <Container maxWidth="wide">
-        <SectionHead
-          eyebrow="Ask Ribbit"
-          title="Or just ask, in plain English."
-          sub="No jargon, no lecture about your coffee. Ribbit answers using your actual numbers."
-        />
-
-        <div className="mx-auto mt-12 max-w-[780px]">
-          <div className="mb-6 flex flex-wrap justify-center gap-2.5">
-            {QA.map((item, n) => (
-              <button
-                key={item.q}
-                onClick={() => pick(n)}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-[18px] py-2.5 text-sm font-semibold transition",
-                  n === i
-                    ? "border-brand-700 bg-brand-700 text-white"
-                    : "border-hairline bg-canvas text-ink-soft hover:border-brand-200",
-                )}
-              >
-                {item.q}
-              </button>
-            ))}
-          </div>
-
-          <div className="rounded-card border border-hairline bg-canvas p-6 shadow-card">
-            <div className="mb-5 flex justify-end">
-              <div className="max-w-[80%] rounded-[18px] rounded-br-[4px] bg-brand-700 px-[18px] py-3 text-[15.5px] font-semibold text-white">
-                {QA[i].q}
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <Image
-                src="/images/ribbit.png"
-                alt=""
-                width={40}
-                height={40}
-                className="h-10 w-10 shrink-0 rounded-full bg-brand-50 p-[3px] object-contain"
-              />
-              <div
-                className="min-h-[96px] rounded-[18px] rounded-bl-[4px] border border-hairline bg-white px-[18px] py-3.5 text-[15.5px] leading-relaxed text-ink-soft transition-opacity duration-200"
-                style={{ opacity: fading ? 0 : 1 }}
-              >
-                {QA[i].a}
-              </div>
-            </div>
-
-            <p className="mt-4 text-center text-[11.5px] text-faint">
-              Illustrative answers. Ribbit uses your real numbers once your accounts are connected.
-            </p>
-          </div>
         </div>
       </Container>
     </Section>
@@ -1294,7 +979,6 @@ export default function Component() {
       <Voices />
       <How />
       <Leaps />
-      <AskRibbit />
       <NetWorthReveal />
       <Tools />
       <Trust />

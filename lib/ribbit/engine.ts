@@ -320,11 +320,13 @@ const SOMEWHERE_ELSE = '__elsewhere__'
 const OUTSIDE_METRO = '__OTHER__'
 const STATE_NAME = (code?: string) => US_STATES_NAMED.find((s) => s.code === code)?.name ?? code ?? ''
 
-// The two tools, named as tasks: after a side question they sit under "Or work out with Ribbit", where a bare
-// "Rent" read as an answer to a question nobody asked.
+// The tools, named as tasks: after a side question they sit under "Or work out with Ribbit", where a bare "Rent" read
+// as an answer to a question nobody asked. Four moments in order of life (Nov 29, for the home page's chat): the
+// offer, the rent, the first paycheck, then the plan. A startup offer is the offer chip's O3 ("Public company stock
+// or startup options?"), so it has no chip of its own.
 const PICKER_CHIPS: Chip[] = [
-  { label: 'Rent I can afford', value: 'rent' }, { label: 'What an offer is worth', value: 'offer' },
-  { label: 'Where should my money go?', value: 'money' }, { label: 'What my startup offer is worth', value: 'startup' },
+  { label: "What's my job offer worth?", value: 'offer' }, { label: 'Rent I can afford', value: 'rent' },
+  { label: 'Where should my first paycheck go?', value: 'paycheck' }, { label: 'Where should my money go?', value: 'money' },
 ]
 
 /**
@@ -3041,7 +3043,7 @@ async function paycheckSalary(state: ChatState, chip: string | undefined, text: 
     return say({ ...state, turn: 'F1' }, [{ from: 'ribbit', text: `Is ${fc(pay.annual)} a month? I need the yearly salary before tax, the number on the offer letter.` }], [], 'money')
   }
   takePay(f, pay)
-  return say({ ...state, turn: 'F2' }, [{ from: 'ribbit', text: 'Which state is the job in?' }], cityChips(), 'location')
+  return say({ ...state, turn: 'F2' }, [{ from: 'ribbit', text: 'Which city or state is the job in?' }], cityChips(), 'location')
 }
 
 const FREQUENCY_ORDER: PayFrequency[] = ['biweekly', 'semimonthly', 'monthly', 'weekly']

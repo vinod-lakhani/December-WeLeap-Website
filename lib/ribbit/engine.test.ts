@@ -314,7 +314,7 @@ describe('rent flow', () => {
   it('before a tool is picked, a question leaves the four choices up', async () => {
     const s = await run(null, [{ text: 'should I put money into a Roth IRA' }])
     expect(s[1].parked).toBeUndefined()
-    expect(s[1].chips.map((c) => c.value)).toEqual(['rent', 'offer', 'money', 'startup'])
+    expect(s[1].chips.map((c) => c.value)).toEqual(['offer', 'rent', 'paycheck', 'money'])
   })
 
   it('parks the question the turn asked, even when the turn goes on after it', async () => {
@@ -579,7 +579,7 @@ describe('prompts to use WeLeap (the text thread\'s rules)', () => {
     expect(s[1].messages.some((m) => m.appAsk || m.planCard)).toBe(false)
     expect(facts(s[1]).mentionedSaving).toBe(1000)
     // Not now: back to the three choices; a later planning question is just answered.
-    expect(s[2].chips.map((c) => c.value)).toEqual(['rent', 'offer', 'money', 'startup'])
+    expect(s[2].chips.map((c) => c.value)).toEqual(['offer', 'rent', 'paycheck', 'money'])
     expect(s[3].messages.map((m) => m.text)).toEqual(['answer to: should I pay off my card or invest'])
   })
 
@@ -732,7 +732,7 @@ describe('prompts to use WeLeap (the text thread\'s rules)', () => {
   it('at the picker the four choices stay up, captioned as tasks', async () => {
     const s = await run(null, [{ text: 'what is a roth ira' }])
     expect(s[1].chipsLabel).toBe('Or work out with Ribbit:')
-    expect(s[1].chips.map((c) => c.label)).toEqual(['Rent I can afford', 'What an offer is worth', 'Where should my money go?', 'What my startup offer is worth'])
+    expect(s[1].chips.map((c) => c.label)).toEqual(["What's my job offer worth?", 'Rent I can afford', 'Where should my first paycheck go?', 'Where should my money go?'])
   })
 })
 
@@ -1061,8 +1061,8 @@ describe('startup flow', () => {
     expect(facts(pub[5]).rsuAnnual).toBe(20_000)
   })
 
-  it('the picker offers it, tapped or typed', async () => {
-    expect(start(null).chips.map((c) => c.value)).toContain('startup')
+  it("typed at the picker, it opens; its chip is the offer's (O3), not the picker's", async () => {
+    expect(start(null).chips.map((c) => c.value)).toEqual(['offer', 'rent', 'paycheck', 'money'])
     const s = await run(null, [{ text: 'my startup offer' }])
     expect(s[1].state.flow).toBe('startup')
     expect(s[1].state.turn).toBe('S1')
