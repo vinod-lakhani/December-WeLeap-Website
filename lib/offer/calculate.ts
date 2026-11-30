@@ -221,7 +221,6 @@ export function computeOfferValue(inputs: OfferInputs, tax: TaxResult | null): O
    * employee deferral up to 60% of salary." Read faithfully — and it is
    * faithful, those are the document's words — that is 18% of pay in employer
    * match, $27,000 on a $150,000 salary against a true maximum of $7,350.
-   * The same guard already exists in lib/hero/matchLeap.ts for the homepage.
    */
   const matchedDeferral = Math.min(salary * (matchUpToPct / 100), K401_EMPLOYEE_CAP)
   const annual401kMatch = matchedDeferral * (matchRatePct / 100)

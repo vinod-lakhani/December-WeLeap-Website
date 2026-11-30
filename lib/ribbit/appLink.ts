@@ -41,6 +41,7 @@
  *   ef_months         rent arm D: the safety net's months of needs
  *   saved             rent arm D: what they have saved today
  *   places            rent arm B: the rents of the places checked, in order ("1450,1300"); never their names
+ *   source            home: the chat in the weleap.ai home page's hero (ChatSurface); absent from /ribbit_chat
  */
 import { appLinkAt } from '@/lib/app-link'
 import { APPLE_PROVIDER_TOKEN, PRODUCT_PAGES, appStoreUrl, playStoreUrl } from '@/lib/stores'
@@ -49,12 +50,15 @@ import { moneyOrder } from './moneyOrder'
 
 export const RIBBIT_APP_URL = process.env.NEXT_PUBLIC_RIBBIT_APP_URL ?? 'https://dev3.weleap.app'
 
+/** Where the chat is, when it is not /ribbit_chat: the box in the home page's hero (Nov 29). */
+export type ChatSurface = 'home'
+
 export type AppReason = 'plan_preview' | 'spending_check' | 'shares_savings' | 'plan_invite' | 'account' | 'benefit' | 'rent_answer' | 'score_gap' | 'place_check' | 'move_plan' | 'inline_signup' | 'saved_plan'
 
 const round = (n: number | undefined) => (n === undefined || !Number.isFinite(n) ? undefined : String(Math.round(n)))
 
 /** The plan's numbers as link parameters. Absent facts are left out, never guessed. */
-export function ribbitPlanParams(f: Facts, flow: Flow | null, why: AppReason, threadId: string, arm?: RentArm): Record<string, string> {
+export function ribbitPlanParams(f: Facts, flow: Flow | null, why: AppReason, threadId: string, arm?: RentArm, surface?: ChatSurface): Record<string, string> {
   const money = flow === 'money' ? moneyOrder(moneyInputs(f)) : undefined
   // Rent arm D, once the leaps are answered: the plan as the account would save it (dAccountPlan).
   const d = flow === 'rent' && arm === 'd' && f.savedToday !== undefined ? dAccountPlan(f).answers : undefined
@@ -97,13 +101,14 @@ export function ribbitPlanParams(f: Facts, flow: Flow | null, why: AppReason, th
     split: split ? Object.entries(split).map(([k, v]) => `${k}:${Math.round(v)}`).join(',') : undefined,
     ef_months: d ? String(d.efTargetMonths) : undefined,
     saved: d ? round(f.savedToday) : undefined,
+    source: surface,
   }
   return Object.fromEntries(Object.entries(p).filter((e): e is [string, string] => e[1] !== undefined && e[1] !== ''))
 }
 
 /** The full link into the app, with attribution. Client-side (attribution reads storage and PostHog). */
-export function ribbitAppLink(f: Facts, flow: Flow | null, why: AppReason, threadId: string, arm?: RentArm): string {
-  return appLinkAt(RIBBIT_APP_URL, '/react/', ribbitPlanParams(f, flow, why, threadId, arm))
+export function ribbitAppLink(f: Facts, flow: Flow | null, why: AppReason, threadId: string, arm?: RentArm, surface?: ChatSurface): string {
+  return appLinkAt(RIBBIT_APP_URL, '/react/', ribbitPlanParams(f, flow, why, threadId, arm, surface))
 }
 
 /**
@@ -112,7 +117,8 @@ export function ribbitAppLink(f: Facts, flow: Flow | null, why: AppReason, threa
  * installs sign up at about 41%. The plan does not carry over through an install yet, so on phones every ask says
  * the app, not the plan. Desktop keeps the web app and the plan link above.
  *
- * Campaign = ribbit_<flow> (ribbit_rent, ribbit_offer, ribbit_money, ribbit_general for the picker): the App Store
+ * Campaign = ribbit_<flow> (ribbit_rent, ribbit_offer, ribbit_money, ribbit_general for the picker; ribbit_home_<flow> from
+ * the home page's chat): the App Store
  * `ct` alone, so the token reads exactly that, and utm_source=ribbit_chat on Play, which the app reads from the
  * Install Referrer into app_installed. The App Store link shows the "Meta paycheck" product page by name, not by
  * productPageFor's Meta rule: it has the preview video and screenshots, the default listing has neither.
@@ -157,8 +163,8 @@ export function appDestination(platform: 'ios' | 'android' | null): AppDestinati
   return platform === 'ios' ? 'app_store' : platform === 'android' ? 'google_play' : 'web'
 }
 
-export function ribbitStoreLink(flow: Flow | null, destination: Exclude<AppDestination, 'web'>): string {
-  const campaign = `ribbit_${flow ?? 'general'}`
+export function ribbitStoreLink(flow: Flow | null, destination: Exclude<AppDestination, 'web'>, surface?: ChatSurface): string {
+  const campaign = `ribbit_${surface ? `${surface}_` : ''}${flow ?? 'general'}`
   return destination === 'app_store'
     ? appStoreUrl({ utm_campaign: campaign }, APPLE_PROVIDER_TOKEN, PRODUCT_PAGES.metaPaycheck)
     : playStoreUrl({ utm_source: 'ribbit_chat', utm_campaign: campaign })

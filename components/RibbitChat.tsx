@@ -1,12 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
-import { track } from '@/lib/analytics'
+import { track as trackEvent } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
 import { ANOTHER_PLACE_CHIP, BENEFITS_CHIP, CHECK_ANOTHER_PLACE, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
-import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute } from '@/lib/ribbit/appLink'
+import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute, type ChatSurface } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
 import { getPostHog } from '@/lib/posthog-lazy'
@@ -16,9 +17,21 @@ import { getPostHog } from '@/lib/posthog-lazy'
  * column, Ribbit on the left in brand green, the person on the right in linen, the options for the current turn
  * above a text field that is always there. The engine (lib/ribbit/engine.ts) decides every turn; this renders it,
  * keeps the thread in localStorage, and sends the events with the thread id and flow on each.
+ *
+ * surface="home" is the same chat in a box in the home page's hero (Nov 29): a header with Start over and Full screen,
+ * the thread scrolling inside the box, its own stored thread, always the rent test's control chat, and
+ * chat_surface: 'home' on every event and source=home on its app links.
  */
 
 const STORE_KEY = 'ribbit_chat_thread_v1'
+
+/** The chat's events on a surface carry it (chat_surface: 'home'); /ribbit_chat's carry none, as before. */
+function useChatTrack(surface?: ChatSurface) {
+  return useCallback((name: string, props: Record<string, unknown> = {}) => trackEvent(name, surface ? { ...props, chat_surface: surface } : props), [surface])
+}
+// The cards in a bubble read the surface here, not through Bubble's props.
+const SurfaceContext = createContext<ChatSurface | undefined>(undefined)
+const useTrack = () => useChatTrack(useContext(SurfaceContext))
 // The tool page each flow mirrors; "Where should my money go?" has none.
 const TOOL_PAGE: Partial<Record<Flow, string>> = { rent: '/how-much-rent-can-i-afford', offer: '/what-is-my-job-offer-worth', paycheck: '/first-paycheck-setup' }
 
@@ -82,9 +95,9 @@ function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `t${Date.now().toString(36)}`
 }
 
-function load(flow: Flow | null): Saved | null {
+function load(flow: Flow | null, key: string): Saved | null {
   try {
-    const raw = localStorage.getItem(STORE_KEY)
+    const raw = localStorage.getItem(key)
     if (!raw) return null
     const saved = JSON.parse(raw) as Saved
     // An explicit flow (an ad's ?flow=, or its utm_content) opens that flow: a stored thread comes back only when it
@@ -96,7 +109,9 @@ function load(flow: Flow | null): Saved | null {
   }
 }
 
-export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; entry: 'flow_param' | 'utm' | 'picker' }) {
+export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow | null; entry: 'flow_param' | 'utm' | 'picker'; surface?: ChatSurface }) {
+  const track = useChatTrack(surface)
+  const storeKey = surface ? `ribbit_chat_thread_${surface}_v1` : STORE_KEY
   // The first message is computed synchronously, so it is in the page's HTML at load: no spinner before it.
   const first = useRef(start(initialFlow))
   const [thread, setThread] = useState<Saved>(() => ({
@@ -115,6 +130,8 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
   const [text, setText] = useState('')
   const lastAt = useRef<number>(Date.now())
   const endRef = useRef<HTMLDivElement>(null)
+  // The home page's box: the thread scrolls in here.
+  const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   // The document picker: the offer letter's chip or the benefits guide's (O4) opens it, and the read goes to the
   // engine as a reply (Reply.letter or Reply.benefits). `fileKind` is which one the open picker is for.
@@ -132,33 +149,40 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
       // same Google Ads conversion (lib/google-ads.ts), Meta and GA events, once per tool per tab as on the page
       // (claimToolCompletion). source tells the chat's apart in PostHog.
       if (e.name === 'ribbit_win_shown' && flow && claimToolCompletion(flow)) {
-        track('tool_completed', { tool: flow, source: 'ribbit_chat', thread_id: id, turn: e.props.turn })
+        track('tool_completed', { tool: flow, source: surface ? `${surface}_chat` : 'ribbit_chat', thread_id: id, turn: e.props.turn })
       }
     }
-  }, [])
+  }, [track, surface])
 
   // Restore a thread in progress, or start a new one with an id.
   useEffect(() => {
-    const saved = load(initialFlow)
+    const saved = load(initialFlow, storeKey)
+    // The home page's chat never joins the rent test: its traffic is not the test's.
     if (saved) {
-      setThread({ ...saved, state: { ...saved.state, rentArm: threadArm(saved.state) } })
-      setRestored(true)
+      setThread({ ...saved, state: { ...saved.state, rentArm: surface ? 'control' : threadArm(saved.state) } })
+      // Only a thread with an answer in it is one coming back: a stored greeting alone (a visit that tapped nothing,
+      // most of the home page's) would show "Check another place" on the first rent answer.
+      setRestored(saved.messages.length > first.current.messages.length)
       return
     }
     const id = newId()
     // Every thread gets an arm, desktop and phone: a picker thread may go on to rent.
-    const rentArm = forcedArm() ?? assignRentArm()
+    const forced = surface ? undefined : forcedArm()
+    const rentArm = surface ? 'control' : forced ?? assignRentArm()
     setThread((t) => ({ ...t, id, state: { ...t.state, rentArm } }))
-    track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, ...armProps(initialFlow, rentArm), ...(forcedArm() ? { rent_arm_forced: true } : {}) })
-  }, [initialFlow, entry])
+    track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, ...armProps(initialFlow, rentArm), ...(forced ? { rent_arm_forced: true } : {}) })
+  }, [initialFlow, entry, surface, storeKey, track])
 
   useEffect(() => {
     if (!thread.id) return
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(thread)) } catch { /* private mode: the thread just won't survive a refresh */ }
-  }, [thread])
+    try { localStorage.setItem(storeKey, JSON.stringify(thread)) } catch { /* private mode: the thread just won't survive a refresh */ }
+  }, [thread, storeKey])
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    // In the home page's box, only the box scrolls: scrollIntoView would move the page too, on load as well.
+    const box = scrollRef.current
+    if (box) box.scrollTop = box.scrollHeight
+    else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [thread.messages.length, busy])
 
   const answer = useCallback(async (r: { chip?: string; label?: string; text?: string; typed?: string; file?: File; kind?: DocKind; signedIn?: { emailed: boolean } }) => {
@@ -197,7 +221,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
     setBusy(false)
     setThread((t) => ({ ...t, messages: withReplies(t.messages, step.messages), state: step.state, chips: step.chips, input: step.input, parked: step.parked, chipsLabel: step.chipsLabel }))
     send(step.events.map((e) => (e.name === 'ribbit_turn' ? { ...e, props: { ...e.props, seconds_since_last: seconds } } : e)), thread.id, step.state.flow, step.state.rentArm)
-  }, [busy, thread.state, thread.id, send])
+  }, [busy, thread.state, thread.id, send, track])
 
   // Rent arm D's sign-up card finished: the plan is saved with the account. user_signed_up is sent here, not in the
   // app: the account was made on this page, so the app's first sign-in is not a new one.
@@ -209,7 +233,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
     markPlanSaved('rent')
     setSaved(true)
     answer({ chip: '__signed_in__', label: method === 'apple' ? 'Continue with Apple' : 'Continue with Google', signedIn: { emailed: res.emailed } })
-  }, [thread.id, thread.state.rentArm, answer])
+  }, [thread.id, thread.state.rentArm, answer, track])
 
   const lastSignup = thread.messages.reduce((last, m, i) => (m.signup ? i : last), -1)
   const signupLive = thread.state.turn === 'R2d' || thread.state.turn === 'R2d_signup'
@@ -235,7 +259,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
     if (!anotherPlace || restoredShown.current) return
     restoredShown.current = true
     track('ribbit_restored_shown', { thread_id: thread.id, flow: 'rent', turn: thread.state.turn, ...armProps('rent', thread.state.rentArm) })
-  }, [anotherPlace, thread.id, thread.state.turn, thread.state.rentArm])
+  }, [anotherPlace, thread.id, thread.state.turn, thread.state.rentArm, track])
 
   // "Check a place" under the Comparing places pick: the same check, until a place is checked (or the reopened
   // chat's own button is there).
@@ -266,7 +290,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
   }
 
   const startOver = () => {
-    try { localStorage.removeItem(STORE_KEY) } catch { /* nothing stored */ }
+    try { localStorage.removeItem(storeKey) } catch { /* nothing stored */ }
     const s = start(initialFlow)
     const id = newId()
     const rentArm = thread.state.rentArm
@@ -275,31 +299,69 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
     track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, restart: true, ...armProps(initialFlow, rentArm) })
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col">
-      {/* Always there: a thread can need a restart before any reload (it used to show only on a restored one).
-          "Open my plan" joins it once this browser has tapped a Save my plan link. */}
-      <div className="mb-3 flex items-center justify-end gap-4">
-        {saved && (
-          <a
-            href={ribbitOpenPlanLink()}
-            onClick={() => track('ribbit_open_plan_clicked', { thread_id: thread.id, flow: thread.state.flow ?? 'picker', turn: thread.state.turn })}
-            className="mr-auto inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-[13px] font-extrabold text-ink shadow-sm ring-1 ring-black/5 transition hover:brightness-95"
-          >
-            Open my plan
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
-          </a>
-        )}
-        <button
-          type="button"
-          onClick={startOver}
-          disabled={busy}
-          className="text-[13px] font-semibold text-brand-700 underline underline-offset-2 disabled:opacity-50"
-        >
-          Start over
-        </button>
-      </div>
+  const home = surface === 'home'
+  const begun = thread.messages.length > first.current.messages.length
+  const openPlan = saved && (
+    <a
+      href={ribbitOpenPlanLink()}
+      onClick={() => track('ribbit_open_plan_clicked', { thread_id: thread.id, flow: thread.state.flow ?? 'picker', turn: thread.state.turn })}
+      className="mr-auto inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-[13px] font-extrabold text-ink shadow-sm ring-1 ring-black/5 transition hover:brightness-95"
+    >
+      Open my plan
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+    </a>
+  )
+  const startOverButton = (
+    <button
+      type="button"
+      onClick={startOver}
+      disabled={busy}
+      className="text-[13px] font-semibold text-brand-700 underline underline-offset-2 disabled:opacity-50"
+    >
+      Start over
+    </button>
+  )
 
+  return (
+    <SurfaceContext.Provider value={surface}>
+    {/* The home page's box is 600px on a laptop. On a phone it fits its content until the first answer, so the
+        options and the box are above the fold, then takes most of the screen and scrolls inside. */}
+    <div className={home
+      ? `flex w-full flex-col overflow-hidden rounded-card border border-hairline bg-white text-left shadow-card lg:h-[600px] ${begun ? 'h-[min(640px,82svh)]' : ''}`
+      : 'mx-auto flex w-full max-w-[480px] flex-col'}
+    >
+      {home ? (
+        <div className="flex items-center gap-2.5 border-b border-hairline py-2 pl-4 pr-2">
+          <Image src="/images/ribbit.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full bg-brand-50 object-contain p-[3px]" />
+          <div className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="text-[15px] font-extrabold text-ink">Ribbit</span>
+            <span className="text-[12.5px] text-subtle">Free, no login</span>
+          </div>
+          {openPlan}
+          {begun && startOverButton}
+          {/* The same thread, full screen: copied to /ribbit_chat's stored thread, which opens it for the same flow. */}
+          <a
+            href={thread.state.flow ? `/ribbit_chat?flow=${thread.state.flow}` : '/ribbit_chat'}
+            onClick={() => {
+              try { localStorage.setItem(STORE_KEY, JSON.stringify(thread)) } catch { /* storage off: it opens a new chat */ }
+              track('ribbit_full_screen_opened', { thread_id: thread.id, flow: thread.state.flow ?? 'picker', turn: thread.state.turn })
+            }}
+            aria-label="Open the chat full screen"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-700 transition hover:bg-brand-50"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6" /><path d="M20 4l-8 8" /><path d="M10 20H4v-6" /></svg>
+          </a>
+        </div>
+      ) : (
+      // Always there: a thread can need a restart before any reload (it used to show only on a restored one).
+      // "Open my plan" joins it once this browser has tapped a Save my plan link.
+      <div className="mb-3 flex items-center justify-end gap-4">
+        {openPlan}
+        {startOverButton}
+      </div>
+      )}
+
+      <div ref={home ? scrollRef : undefined} className={home ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas px-4 py-4' : undefined}>
       <div className="flex flex-col gap-2.5" aria-live="polite">
         {thread.messages.map((m, i) => (
           <Bubble
@@ -357,6 +419,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
         )}
         <div ref={endRef} />
       </div>
+      </div>
 
       <input
         ref={fileRef}
@@ -373,7 +436,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
       />
 
       {thread.input !== 'none' && (
-        <div className="sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
+        <div className={home ? 'border-t border-hairline bg-canvas px-4 pb-4 pt-3' : 'sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3'}>
           {thread.parked !== undefined ? (
             <button
               type="button"
@@ -427,6 +490,7 @@ export function RibbitChat({ initialFlow, entry }: { initialFlow: Flow | null; e
         </div>
       )}
     </div>
+    </SurfaceContext.Provider>
   )
 }
 
@@ -438,6 +502,8 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   onCheckPlace?: () => void
   onPayoff?: () => void
 }) {
+  const track = useTrack()
+  const surface = useContext(SurfaceContext)
   if (m.from === 'you') {
     return (
       <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#EFE9DD] px-4 py-2.5 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
@@ -451,7 +517,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   const ask = m.appAsk && (view === 'web' ? m.appAsk : phoneAsk(m.appAsk, destination as Exclude<AppDestination, 'web'>))
   const text = (view !== 'web' && m.appAsk && STORE_ASK.texts[m.appAsk.why]) || m.text
   // After a chat sign-up the account holds the plan, so the link carries none (saved_plan).
-  const askHref = ask && (ask.why === 'saved_plan' ? ribbitOpenPlanLink() : destination === 'web' ? ribbitAppLink(facts, flow, ask.why, threadId, rentArm) : ribbitStoreLink(flow, destination))
+  const askHref = ask && (ask.why === 'saved_plan' ? ribbitOpenPlanLink() : destination === 'web' ? ribbitAppLink(facts, flow, ask.why, threadId, rentArm, surface) : ribbitStoreLink(flow, destination, surface))
   // surface: the button (or quiet link), or C's locked rows, which open the same sign-up.
   const onAskTap = (surface: 'button' | 'locked_card' = 'button') => {
     if (destination === 'web') markPlanSaved(flow)
@@ -630,6 +696,7 @@ function OrderCard({ steps, label, lead = 2 }: { steps: { key: string; title: st
 
 /** The startup ending's questions for the recruiter: the order's numbered card, and a copy button for an email. */
 function RecruiterQuestions({ questions, threadId }: { questions: NonNullable<ChatMessage['questions']>; threadId: string }) {
+  const track = useTrack()
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     const body = questions.map((q, i) => `${i + 1}. ${q.title}`).join('\n')
@@ -750,6 +817,7 @@ const fc100 = (n: number) => fc(Math.round(n / 100) * 100)
  * line, the same money parked in checking, the first $100K and the first million, and what compounding added.
  */
 function GrowthCard({ growth, threadId }: { growth: NonNullable<ChatMessage['growth']>; threadId: string }) {
+  const track = useTrack()
   const last = growth.values.length - 1
   const [years, setYears] = useState(Math.min(40, last))
   const shown = growth.values.slice(0, years + 1)
@@ -818,6 +886,7 @@ function SignupCard({ facts, threadId, rentArm, active, position, onSignedIn }: 
   facts: ChatState['facts']; threadId: string; rentArm?: RentArm; active: boolean; position: SignupPosition
   onSignedIn: (method: SignInMethod, res: { isNew: boolean; emailed: boolean; uid: string; email?: string }) => void
 }) {
+  const track = useTrack()
   const [busy, setBusy] = useState<SignInMethod | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
