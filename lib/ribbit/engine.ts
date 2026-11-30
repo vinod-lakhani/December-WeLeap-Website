@@ -56,7 +56,7 @@ export interface ChatMessage {
    */
   /** quiet: a small text link instead of the lime button (the benefit line after the one invite). gap: the move-in
    * score's gap the button is labelled by, sent with the tap. */
-  appAsk?: { label: string; why: AppReason; note?: string; quiet?: boolean; gap?: ScoreGap }
+  appAsk?: { label: string; why: AppReason; note?: string; quiet?: boolean; gap?: ScoreGap; source?: 'intent_payoff' }
   /** Small print under the text, in the bubble ("A WeLeap check from your answers, not a credit score."). */
   fine?: string
   /**
@@ -211,6 +211,8 @@ export interface Facts {
   placeRentAskedAgain?: boolean
   /** The "What's this for?" pick (the page sets it), carried on the app link. */
   intent?: Intent
+  /** The pick's card has been shown (once a thread): which pick it was for. */
+  intentPayoff?: Intent
   // rent arm D: the answers the leaps are worked out from, and the backend's net worth for them
   /** What they have saved today (a band's middle, or as typed). */
   savedToday?: number
@@ -398,7 +400,10 @@ export async function reply(prev: ChatState, r: Reply, svc: ChatServices): Promi
   const step = await route(state, r, svc)
   // Each app button as it is shown, once: the denominator of the button's tap rate (ribbit_win_shown is not it).
   const asks: ChatEvent[] = step.messages.filter((m) => m.appAsk).map((m) => ({
-    name: 'ribbit_app_ask_shown', props: { turn: m.turn ?? step.state.turn, why: m.appAsk!.why, ...(m.appAsk!.gap ? { gap: m.appAsk!.gap } : {}) },
+    name: 'ribbit_app_ask_shown', props: {
+      turn: m.turn ?? step.state.turn, why: m.appAsk!.why, ...(m.appAsk!.gap ? { gap: m.appAsk!.gap } : {}),
+      ...(m.appAsk!.source ? { source: m.appAsk!.source, intent: step.state.facts.intent } : {}),
+    },
   }))
   return { ...step, events: [turnEvent, ...step.events, ...asks] }
 }
@@ -416,6 +421,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     f.placeRentAskedAgain = undefined
     return placeTurn({ ...state, turn: 'R2b' }, 'type_rent', '', svc)
   }
+  if (chip === INTENT_PAYOFF_CHIP) return intentPayoff(state)
   if (r.letter) return readLetter(state, r.letter)
   if (r.benefits) return readBenefits(state, r.benefits)
 
@@ -1289,13 +1295,83 @@ export const INTENTS = [
 export type Intent = (typeof INTENTS)[number]['value']
 
 /**
- * A line under the pick, toward what fits that reason (Nov 23): the app's button above for a lease or a new job (the
- * first paycheck is when a plan is easiest to start), a place check for comparing, nothing for just curious.
+ * A line under the pick, toward what fits that reason (Nov 23): a place check for comparing. Nov 29: each of the
+ * other picks gets a card of its own behind a button (intentPayoff), then the app button: the month at this rent for
+ * just curious (the most common pick, which had nothing), the cash to move in for a lease or a new job.
  */
-export const INTENT_NUDGE: Partial<Record<Intent, { text: string; place?: true }>> = {
-  lease_soon: { text: "Before you sign, see your month at the rent you pick: what's left after bills, and what to set aside to move in. The button above checks it against what you really spend." },
+export const INTENT_NUDGE: Record<Intent, { text: string; place?: true; payoff?: string }> = {
+  lease_soon: { text: "Before you sign, see the cash to have ready for the move and your month at this rent.", payoff: 'See your move-in costs' },
   comparing: { text: 'Got a listing? Check its rent against your range.', place: true },
-  new_job: { text: 'Your first paycheck is the easiest time to set up a plan. The button above starts one from your real numbers.' },
+  new_job: { text: 'A move for a new job takes cash before the first paycheck lands. See how much.', payoff: 'See your move-in costs' },
+  curious: { text: 'Curious where the rest of your paycheck goes?', payoff: 'See my month' },
+}
+export const INTENT_PAYOFF_CHIP = '__intent_payoff__'
+export const MONTH_PAYOFF_ASK = 'Keep this plan in the app'
+export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
+export const PAYOFF_NOTE = 'Free. No bank needed to save it.'
+
+/**
+ * The pick's card (Nov 29), once a thread, on the range they were just given. It adds what the answer didn't show:
+ * the month after rent, or the cash before the keys. Assumed figures say "estimate", and the 50/30/20 rows say they
+ * are that split, not their spending. The turn, its chips and its open question stay as they were, so "Which city?"
+ * still takes its answer. why: the app's landing words for that promise (move_plan: "Your move plan is ready";
+ * plan_preview: "Save it to keep everything you worked out").
+ */
+function intentPayoff(state: ChatState): Step {
+  const f = state.facts
+  const intent = f.intent
+  const ui = state.ui ?? { chips: [], input: 'text' as const }
+  if (state.flow !== 'rent' || !f.range || !intent || !INTENT_NUDGE[intent].payoff || f.intentPayoff) {
+    return { state, messages: [], chips: ui.chips, input: ui.input, events: [] }
+  }
+  f.intentPayoff = intent
+  const take = Math.round(f.takeHomeMonthly ?? 0)
+  const { low, high } = f.range
+  let message: ChatMessage
+  if (intent === 'curious') {
+    const m = dMonth(f)
+    const rent = Math.round((low + high) / 2 / 25) * 25
+    const debt = Math.round(f.debtMonthly ?? 0)
+    message = {
+      from: 'ribbit', turn: state.turn,
+      text: `At ${fc(rent)}, the middle of your range, ${fc(take - rent)} is left each month after rent. Here it is on the 50/30/20 split: half for needs with rent in it, 30% for wants, 20% to save.`,
+      planCard: {
+        title: `Your month at ${fc(rent)} rent`, locked: [],
+        known: [
+          { label: 'Take-home', value: `${fc(take)}/mo` },
+          { label: 'Rent', value: fc(rent) },
+          ...(debt ? [{ label: 'Debt payments', value: fc(debt) }] : []),
+          { label: 'Other needs (50% in all)', value: fc(Math.max(0, m.needs - rent - debt)) },
+          { label: 'Wants (30%)', value: fc(m.wants) },
+          { label: 'Savings (20%)', value: fc(m.savings) },
+        ],
+      },
+      appAsk: { label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
+    }
+  } else {
+    const up = calculateUpfrontCash(f.range, take)
+    f.upfront = { low: up.low, high: up.high }
+    const range = (a: number, b: number) => (a === b ? fc(a) : `${fc(a)}–${fc(b)}`)
+    message = {
+      from: 'ribbit', turn: state.turn,
+      text: "Before the keys: a deposit and the first month's rent, living costs until the first paycheck, and the move itself. These are estimates from your range.",
+      planCard: {
+        title: 'Your move-in costs', locked: [],
+        known: [
+          { label: 'Deposit, one month (estimate)', value: range(low, high) },
+          { label: "First month's rent", value: range(low, high) },
+          { label: 'Living until the first paycheck (estimate)', value: fc(up.gapLiving) },
+          { label: 'Moving and setup (estimate)', value: fc(up.movingSetup) },
+          { label: 'Cash to have ready, rounded', value: range(up.low, up.high) },
+          { label: 'Left each month after rent', value: range(take - high, take - low) },
+        ],
+      },
+      appAsk: { label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', note: PAYOFF_NOTE, source: 'intent_payoff' },
+    }
+  }
+  const step = say(state, [message], ui.chips, ui.input, [{ name: 'ribbit_intent_payoff_shown', props: { turn: state.turn, intent, card: intent === 'curious' ? 'month' : 'move_in' } }])
+  step.state.ui = { ...step.state.ui!, ask: ui.ask }
+  return step
 }
 export const CHECK_A_PLACE = 'Check a place'
 export const CHECK_PLACE_CHIP = '__check_place__'
