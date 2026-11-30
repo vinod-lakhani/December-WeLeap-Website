@@ -34,7 +34,7 @@ import { claimToolCompletion, useResultShown } from '@/lib/tool-funnel'
 import { TermQuestion, TermSummary } from '@/components/TermQuestion'
 import { FirstPaycheckCampaignHero } from '@/components/FirstPaycheckCampaignHero'
 import { PAYCHECK_EXAMPLE } from '@/lib/firstPaycheck/example'
-import { TAX_YEAR_FIRST_PAYCHECK, TYPICAL_ENROLLMENT_WINDOW_DAYS , type PaycheckVariant } from '@/lib/firstPaycheck/constants'
+import { EXAMPLE_MATCH_CAP_PCT, EXAMPLE_MATCH_RATE_PCT, FREQUENCY_LABELS, TAX_YEAR_FIRST_PAYCHECK, TYPICAL_ENROLLMENT_WINDOW_DAYS , type PaycheckVariant } from '@/lib/firstPaycheck/constants'
 import { PAY_FREQUENCIES, type PayFrequency, type ParsedOffer } from '@/lib/offer-parse/fields'
 import { trackDocFieldEdited, stampFirstDocClass } from '@/lib/offer-parse/doc-analytics'
 
@@ -42,13 +42,6 @@ const PAGE = '/first-paycheck-setup'
 const TOOL = 'first_paycheck'
 
 const SELECT = 'mt-1 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-sm text-[#111827]'
-
-const FREQUENCY_LABELS: Record<PayFrequency, string> = {
-  weekly: 'Every week',
-  biweekly: 'Every two weeks',
-  semimonthly: 'Twice a month',
-  monthly: 'Once a month',
-}
 
 const money = (n: number) =>
   `$${Math.round(n).toLocaleString('en-US')}`
@@ -71,8 +64,8 @@ export interface FirstPaycheckToolProps {
 }
 
 /** The example formula the match fields open with. Named in the question and in the conditional result line only. */
-const EXAMPLE_MATCH_RATE = '100'
-const EXAMPLE_MATCH_CAP = '4'
+const EXAMPLE_MATCH_RATE = String(EXAMPLE_MATCH_RATE_PCT)
+const EXAMPLE_MATCH_CAP = String(EXAMPLE_MATCH_CAP_PCT)
 
 export function FirstPaycheckTool({ campaign = false, variant = 'default' }: FirstPaycheckToolProps = {}) {
   const [startDate, setStartDate] = useState('')

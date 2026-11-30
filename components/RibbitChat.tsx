@@ -20,7 +20,7 @@ import { getPostHog } from '@/lib/posthog-lazy'
 
 const STORE_KEY = 'ribbit_chat_thread_v1'
 // The tool page each flow mirrors; "Where should my money go?" has none.
-const TOOL_PAGE: Partial<Record<Flow, string>> = { rent: '/how-much-rent-can-i-afford', offer: '/what-is-my-job-offer-worth' }
+const TOOL_PAGE: Partial<Record<Flow, string>> = { rent: '/how-much-rent-can-i-afford', offer: '/what-is-my-job-offer-worth', paycheck: '/first-paycheck-setup' }
 
 interface Saved {
   id: string
@@ -34,7 +34,7 @@ interface Saved {
   chipsLabel?: string
 }
 
-const FINISH_LABEL: Record<Flow, string> = { rent: 'Finish my rent numbers', offer: 'Finish my offer numbers', money: 'Finish my plan', startup: 'Finish my offer numbers' }
+const FINISH_LABEL: Record<Flow, string> = { rent: 'Finish my rent numbers', offer: 'Finish my offer numbers', money: 'Finish my plan', startup: 'Finish my offer numbers', paycheck: 'Finish my paycheck numbers' }
 
 /** "When does the job start?" → "when does the job start?", for after "Back to your plan:". Keeps "NYC". */
 const inSentence = (q: string) => (/^[A-Z][a-z]/.test(q) ? q[0].toLowerCase() + q.slice(1) : q)

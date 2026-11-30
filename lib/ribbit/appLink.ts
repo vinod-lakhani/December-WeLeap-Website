@@ -16,7 +16,7 @@
  *                     link then carries no plan, the account has it) (which ask was tapped; the app shows plan_preview's
  *                     words for any it doesn't name)
  *   rt                the chat thread id, to stitch the web events to the app
- *   flow              rent | offer | money | general (the startup flow sends offer)
+ *   flow              rent | offer | money | general (the startup and first-paycheck flows send offer)
  *   salary            yearly salary, dollars (when given)
  *   takehome          monthly take-home, dollars (net of federal, FICA, state and city tax where known)
  *   state, city       two-letter state; the city or metro as the chat named it
@@ -63,8 +63,8 @@ export function ribbitPlanParams(f: Facts, flow: Flow | null, why: AppReason, th
     src: 'ribbit_chat',
     why,
     rt: threadId || undefined,
-    // The app reads rent | offer | money | general: a startup offer opens as an offer, with its pay.
-    flow: flow === 'startup' ? 'offer' : flow ?? 'general',
+    // The app reads rent | offer | money | general: a startup offer and a first paycheck open as an offer, with the pay.
+    flow: flow === 'startup' || flow === 'paycheck' ? 'offer' : flow ?? 'general',
     salary: f.takeHomeFrom === 'salary' ? round(f.salary) : undefined,
     takehome: round(f.takeHomeMonthly),
     state: f.stateCode,
