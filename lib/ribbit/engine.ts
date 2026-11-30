@@ -75,7 +75,8 @@ export interface ChatMessage {
   places?: Place[]
   /** "Show me the math": the breakdown, rendered as rows under the text. */
   math?: MathRow[]
-  /** The rent range: "How I got this" under it opens the math while its city question is open (the page's link). */
+  /** The rent range or the offer's take-home: "How I got this" under it opens the math while its city question is open
+   * (the page's link). */
   mathLink?: boolean
   /** The turn that produced it, for analytics. */
   turn?: string
@@ -2224,10 +2225,11 @@ async function offerPay(state: ChatState, chip: string | undefined, text: string
   const lead = pay.kind === 'hourly'
     ? `At ${payLine(f)}, that's about ${fc(pay.annual)} a year. Take-home before state tax and any 401k is about ${fc(takeHome)} a month.`
     : `On ${fc(pay.annual)}, take-home before state tax and any 401k is about ${fc(takeHome)} a month.`
+  // The math is a link on the take-home (mathLink), not a chip among the cities, as on the rent range (Nov 29).
   return say({ ...state, turn: 'O2' }, [
-    { from: 'ribbit', text: lead, figure: `${fc(takeHome)}/mo`, figureLabel: 'Take-home before state tax', turn: 'O2' },
+    { from: 'ribbit', text: lead, figure: `${fc(takeHome)}/mo`, figureLabel: 'Take-home before state tax', turn: 'O2', mathLink: true },
     { from: 'ribbit', text: 'Which city is the job in?' },
-  ], [...cityChips(), { label: 'Show me the math', value: '__math__' }], 'location', [win('O2')])
+  ], cityChips(), 'location', [win('O2')])
 }
 
 /**
