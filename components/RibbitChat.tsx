@@ -156,7 +156,11 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
 
   // Restore a thread in progress, or start a new one with an id.
   useEffect(() => {
-    const saved = load(initialFlow, storeKey)
+    // A forced test link (?rent_arm=) for another arm than the stored thread's starts that arm fresh: relabelling the
+    // stored thread kept the other arm's messages.
+    const forcedNow = surface ? undefined : forcedArm()
+    const stored = load(initialFlow, storeKey)
+    const saved = stored && (!forcedNow || stored.state.rentArm === forcedNow) ? stored : null
     // The home page's chat never joins the rent test: its traffic is not the test's.
     if (saved) {
       setThread({ ...saved, state: { ...saved.state, rentArm: surface ? 'control' : threadArm(saved.state) } })
