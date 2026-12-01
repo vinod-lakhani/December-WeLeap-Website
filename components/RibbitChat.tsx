@@ -641,16 +641,18 @@ function IntentPick({ chosen, onPick, onCheckPlace, onPayoff, buttonOnly }: { ch
         </div>
       )}
       {nudge && !buttonOnly && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
-      {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) && (
+      {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) || (buttonOnly && (nudge?.place || nudge?.payoff)) ? (
+        // Arm E keeps its one button once tapped (greyed): removing it pulled "Which city?" up under the finger.
         <button
           type="button"
           onClick={nudge!.place ? onCheckPlace : onPayoff}
-          className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5"
+          disabled={!(nudge!.place ? onCheckPlace : onPayoff)}
+          className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5 disabled:opacity-40 disabled:hover:bg-white"
         >
           {nudge!.place ? CHECK_A_PLACE : nudge!.payoff}
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
         </button>
-      )}
+      ) : null}
     </div>
   )
 }
