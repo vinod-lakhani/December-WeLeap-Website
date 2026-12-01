@@ -91,6 +91,9 @@ function threadArm(state: ChatState): RentArm {
   return state.flow === 'rent' && !/^R[01]/.test(state.turn) ? 'control' : assignRentArm()
 }
 
+/** Room above the newest message when the page scrolls to the reply box: the floating site header and a gap. */
+const SCROLL_HEADER_ROOM = 96
+
 function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `t${Date.now().toString(36)}`
 }
@@ -133,6 +136,8 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   // The home page's box: the thread scrolls in here.
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // The reply box with its options, kept in view after each turn (the scroll effect below).
+  const barRef = useRef<HTMLDivElement>(null)
   // The document picker: the offer letter's chip or the benefits guide's (O4) opens it, and the read goes to the
   // engine as a reply (Reply.letter or Reply.benefits). `fileKind` is which one the open picker is for.
   const fileRef = useRef<HTMLInputElement>(null)
@@ -191,8 +196,27 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   useEffect(() => {
     // In the home page's box, only the box scrolls: scrollIntoView would move the page too, on load as well.
     const box = scrollRef.current
-    if (box) box.scrollTop = box.scrollHeight
-    else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (box) {
+      box.scrollTop = box.scrollHeight
+      return
+    }
+    const end = endRef.current
+    const bar = barRef.current
+    // Before the first answer: the end of the opening, as it always was (no scrolling past the page's headline).
+    if (!end || !bar || thread.messages.length <= first.current.messages.length) {
+      end?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      return
+    }
+    // The reply box is `sticky`, but the page wrapper's overflow-x-hidden makes the wrapper its scroll container, so
+    // it never sticks: after "Check a place" the new question and the box sat below the screen (Dec 1). Scroll to
+    // show the box, but never so far that their last answer (and so all of Ribbit's reply under it) goes under the
+    // page header.
+    const answers = end.parentElement?.querySelectorAll('[data-reply="you"]')
+    const lastAnswer = answers?.[answers.length - 1]
+    const showBar = bar.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 8
+    const keepReply = lastAnswer ? lastAnswer.getBoundingClientRect().top + window.scrollY - SCROLL_HEADER_ROOM : showBar
+    const target = Math.min(showBar, keepReply)
+    if (target > window.scrollY + 1) window.scrollTo({ top: target, behavior: 'smooth' })
   }, [thread.messages.length, busy])
 
   const answer = useCallback(async (r: { chip?: string; label?: string; text?: string; typed?: string; file?: File; kind?: DocKind; signedIn?: { emailed: boolean } }) => {
@@ -428,7 +452,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
       />
 
       {thread.input !== 'none' && (
-        <div className={home ? 'border-t border-hairline bg-canvas px-4 pb-4 pt-3' : 'sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3'}>
+        <div ref={barRef} className={home ? 'border-t border-hairline bg-canvas px-4 pb-4 pt-3' : 'sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3'}>
           {thread.parked !== undefined ? (
             <button
               type="button"
@@ -499,7 +523,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   const surface = useContext(SurfaceContext)
   if (m.from === 'you') {
     return (
-      <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#EFE9DD] px-4 py-2.5 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
+      <div data-reply="you" className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#EFE9DD] px-4 py-2.5 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
         {m.text}
       </div>
     )
