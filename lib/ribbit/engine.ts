@@ -386,13 +386,14 @@ export function amountHint(state: ChatState): string | undefined {
 
 // ── Starting ──────────────────────────────────────────────────────────────────────────────────────────────
 
-export function start(flow: Flow | null): Step {
-  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : flow === 'paycheck' ? 'F1' : 'P0', facts: {}, history: [] }
+/** `arm`: the thread's rent arm, when the page knows it (arm E opens on "What's it for?" instead of the salary). */
+export function start(flow: Flow | null, arm?: RentArm): Step {
+  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : flow === 'paycheck' ? 'F1' : 'P0', facts: {}, history: [], ...(arm ? { rentArm: arm } : {}) }
   if (!flow) {
     return say(state, [{ from: 'ribbit', text: 'What are we working out?', turn: 'P0' }],
       PICKER_CHIPS, 'text')
   }
-  return flow === 'rent' ? askSalary(state) : flow === 'offer' ? askOfferSalary(state) : flow === 'startup' ? askStartup(state) : flow === 'paycheck' ? askPaycheckSalary(state) : askMoneySalary(state)
+  return flow === 'rent' ? askRent(state) : flow === 'offer' ? askOfferSalary(state) : flow === 'startup' ? askStartup(state) : flow === 'paycheck' ? askPaycheckSalary(state) : askMoneySalary(state)
 }
 
 function say(state: ChatState, messages: ChatMessage[], chips: Chip[], input: Step['input'], events: ChatEvent[] = []): Step {
@@ -470,7 +471,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       const offerOpen = Boolean(f.moneyOffered && !f.moneyDeclined && state.ui?.chips?.some((c) => c.value === 'money'))
       const typedPick = offerOpen && YES.test(text) ? 'money' : offerOpen && NO.test(text) ? 'not_now' : ''
       const pick = chip ?? (typedPick || (/where should my money go/i.test(text) ? 'money' : /startup|stock options?|equity/i.test(text) ? 'startup' : /first paycheck|paycheck|benefits? forms?|enrol/i.test(text) ? 'paycheck' : /offer|job/i.test(text) ? 'offer' : /rent/i.test(text) ? 'rent' : ''))
-      if (pick === 'rent') return askSalary({ ...state, flow: 'rent', turn: 'R1' })
+      if (pick === 'rent') return askRent({ ...state, flow: 'rent', turn: 'R1' })
       if (pick === 'offer') return askOfferSalary({ ...state, flow: 'offer', turn: 'O1' })
       if (pick === 'money') return askMoneySalary({ ...state, flow: 'money', turn: 'M1' })
       if (pick === 'startup') return askStartup({ ...state, flow: 'startup', turn: 'S1' })
@@ -480,6 +481,17 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     }
 
     // ── Rent ──────────────────────────────────────────────────────────────────────────────────────────────
+    case 'R0': {
+      // Arm E's first question. A pick is the reason, then the salary; an amount alone typed first is the salary with no
+      // reason given (the range step falls back to control's, which asks again); anything else goes to Ribbit.
+      const pick = INTENTS.find((o) => o.value === chip)?.value
+      if (pick) {
+        const step = askSalary({ ...state, facts: { ...f, intent: pick } }, 'Got it.')
+        return { ...step, events: [...step.events, { name: 'ribbit_intent_answered', props: { intent: pick, turn: 'R0' } }] }
+      }
+      if (ONLY_AMOUNT.test(text)) return route({ ...state, turn: 'R1' }, r, svc)
+      return question(state, text, svc, 'what the rent is for: signing a lease soon, comparing places, moving for a new job, or just curious')
+    }
     case 'R1':
     case 'R1_amount':
     case 'R1_basis': {
@@ -509,6 +521,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       if (state.rentArm === 'c') return movePlan(state, fits)
       // D asks nothing of the app until the plan is built (dSplit after the city).
       if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [win('R2')])
+      if (state.rentArm === 'e' && f.intent) return intentNext(state, fits)
       f.rangeSpendingCheckShown = true
       // The thread's first app offer, as the city-answer invite was: later turns don't invite again. "What's this
       // for?" sits under its button, so the city question keeps the chips. The math is a link on the range
@@ -1081,11 +1094,16 @@ async function afterLocation(state: ChatState, svc: ChatServices): Promise<Step>
 
 // ── Rent turns ──────────────────────────────────────────────────────────────────────────────────────────────
 
-function askSalary(state: ChatState): Step {
+/** The rent chat's first question: the salary, or in arm E the reason first (askIntentFirst). */
+function askRent(state: ChatState): Step {
+  return state.rentArm === 'e' ? askIntentFirst(state) : askSalary(state)
+}
+
+function askSalary(state: ChatState, lead = "Let's work out what rent fits."): Step {
   return say({ ...state, turn: 'R1' }, [
     // Each option names its period: "salary, or take-home per month" read as both monthly, then "Salary" asked
     // for a yearly figure.
-    { from: 'ribbit', text: "Let's work out what rent fits. What's your yearly salary, or your monthly take-home? Either works.", turn: 'R1' },
+    { from: 'ribbit', text: `${lead} What's your yearly salary, or your monthly take-home? Either works.`, turn: 'R1' },
   ], INCOME_CHIPS, 'money')
 }
 
@@ -1322,12 +1340,19 @@ function scoreMath(f: Facts): MathRow[] {
  * the rent or the range, and the month split into needs, wants and savings. C's "Cash to have before you move" row
  * needs the app to show `upfront` on a rent plan.
  */
-export type RentArm = 'control' | 'b' | 'c' | 'd'
+export type RentArm = 'control' | 'b' | 'c' | 'd' | 'e'
 /** Every arm a stored thread can carry. */
-export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd']
-/** The arms a new thread is drawn from, evenly. B and C retired Nov 16 2026 and D on Nov 19 2026; a thread already
- *  on one keeps it. D's code stays for a later revisit. */
-export const LIVE_RENT_ARMS: RentArm[] = ['control']
+export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd', 'e']
+/**
+ * The arms a new thread is drawn from, evenly. B and C retired Nov 16 2026 and D on Nov 19 2026; a thread already
+ * on one keeps it. D's code stays for a later revisit.
+ *
+ * E (Dec 2026), half of new rent chats: "What's it for?" first, then the salary, then the range with one next step
+ * for that reason (intentNext) in place of control's spending-check button and "What's this for?" row. Control
+ * stays exactly as it is. Read: starts that reach the range (stop if E is 15+ points under control after 60+
+ * starts each), starts that act after the range, app taps per start, and E's intent mix. Ends Dec 21 2026 either way.
+ */
+export const LIVE_RENT_ARMS: RentArm[] = ['control', 'e']
 
 export function assignRentArm(random: () => number = Math.random): RentArm {
   return LIVE_RENT_ARMS[Math.min(LIVE_RENT_ARMS.length - 1, Math.floor(random() * LIVE_RENT_ARMS.length))]
@@ -1375,6 +1400,27 @@ export const INTENT_NUDGE: Record<Intent, { text: string; place?: true; payoff?:
   curious: { text: 'Curious where the rest of your paycheck goes?', payoff: 'See my month' },
 }
 export const INTENT_PAYOFF_CHIP = '__intent_payoff__'
+/** Arm E's opening question: the reason, before the salary. */
+export const INTENT_FIRST_TEXT = "Let's work out what rent fits. What's it for?"
+
+function askIntentFirst(state: ChatState): Step {
+  return say({ ...state, turn: 'R0' }, [{ from: 'ribbit', text: INTENT_FIRST_TEXT, turn: 'R0' }],
+    INTENTS.map((o) => ({ label: o.label, value: o.value })), 'text', [{ name: 'ribbit_intent_shown', props: { turn: 'R0' } }])
+}
+
+/**
+ * Arm E's range step: the range, then the one next step for the reason they gave (the pick's nudge with its button:
+ * "Check a place", "See your move-in costs" or "See my month", the same cards as control's picks), then "Which city?".
+ * No spending-check button and no "What's this for?" row: the app ask comes with the card.
+ */
+function intentNext(state: ChatState, fits: ChatMessage): Step {
+  const intent = state.facts.intent!
+  return say({ ...state, turn: 'R2', invited: true }, [
+    { ...fits, mathLink: true },
+    { from: 'ribbit', text: INTENT_NUDGE[intent].text, turn: 'R2', intent: true, intentChosen: intent },
+    { from: 'ribbit', text: 'Which city?' },
+  ], cityChips(), 'location', [win('R2'), { name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
+}
 export const MONTH_PAYOFF_ASK = 'Keep this plan in the app'
 export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
 export const PAYOFF_NOTE = 'Free. No bank needed to save it.'

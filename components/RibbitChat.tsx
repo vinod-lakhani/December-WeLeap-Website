@@ -88,8 +88,11 @@ function threadArm(state: ChatState): RentArm {
   const forced = forcedArm()
   if (forced) return forced
   if (state.rentArm && RENT_ARMS.includes(state.rentArm)) return state.rentArm
-  return state.flow === 'rent' && !state.turn.startsWith('R1') ? 'control' : assignRentArm()
+  return state.flow === 'rent' && !/^R[01]/.test(state.turn) ? 'control' : assignRentArm()
 }
+
+/** Room above the newest message when the page scrolls to the reply box: the floating site header and a gap. */
+const SCROLL_HEADER_ROOM = 96
 
 function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `t${Date.now().toString(36)}`
@@ -133,6 +136,8 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   // The home page's box: the thread scrolls in here.
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // The reply box with its options, kept in view after each turn (the scroll effect below).
+  const barRef = useRef<HTMLDivElement>(null)
   // The document picker: the offer letter's chip or the benefits guide's (O4) opens it, and the read goes to the
   // engine as a reply (Reply.letter or Reply.benefits). `fileKind` is which one the open picker is for.
   const fileRef = useRef<HTMLInputElement>(null)
@@ -156,7 +161,11 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
 
   // Restore a thread in progress, or start a new one with an id.
   useEffect(() => {
-    const saved = load(initialFlow, storeKey)
+    // A forced test link (?rent_arm=) for another arm than the stored thread's starts that arm fresh: relabelling the
+    // stored thread kept the other arm's messages.
+    const forcedNow = surface ? undefined : forcedArm()
+    const stored = load(initialFlow, storeKey)
+    const saved = stored && (!forcedNow || stored.state.rentArm === forcedNow) ? stored : null
     // The home page's chat never joins the rent test: its traffic is not the test's.
     if (saved) {
       setThread({ ...saved, state: { ...saved.state, rentArm: surface ? 'control' : threadArm(saved.state) } })
@@ -169,9 +178,15 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     // Every thread gets an arm, desktop and phone: a picker thread may go on to rent.
     const forced = surface ? undefined : forcedArm()
     const rentArm = surface ? 'control' : forced ?? assignRentArm()
-    setThread((t) => ({ ...t, id, state: { ...t.state, rentArm } }))
+    // Arm E opens on "What's it for?": the arm is drawn here, after the first paint, so its opening replaces the
+    // salary question the page rendered.
+    const opening = initialFlow === 'rent' && rentArm === 'e' ? start(initialFlow, rentArm) : null
+    setThread((t) => (opening
+      ? { ...t, id, messages: opening.messages, state: opening.state, chips: opening.chips, input: opening.input }
+      : { ...t, id, state: { ...t.state, rentArm } }))
     track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, ...armProps(initialFlow, rentArm), ...(forced ? { rent_arm_forced: true } : {}) })
-  }, [initialFlow, entry, surface, storeKey, track])
+    if (opening) send(opening.events, id, initialFlow, rentArm)
+  }, [initialFlow, entry, surface, storeKey, track, send])
 
   useEffect(() => {
     if (!thread.id) return
@@ -181,8 +196,27 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   useEffect(() => {
     // In the home page's box, only the box scrolls: scrollIntoView would move the page too, on load as well.
     const box = scrollRef.current
-    if (box) box.scrollTop = box.scrollHeight
-    else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (box) {
+      box.scrollTop = box.scrollHeight
+      return
+    }
+    const end = endRef.current
+    const bar = barRef.current
+    // Before the first answer: the end of the opening, as it always was (no scrolling past the page's headline).
+    if (!end || !bar || thread.messages.length <= first.current.messages.length) {
+      end?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+      return
+    }
+    // The reply box is `sticky`, but the page wrapper's overflow-x-hidden makes the wrapper its scroll container, so
+    // it never sticks: after "Check a place" the new question and the box sat below the screen (Dec 1). Scroll to
+    // show the box, but never so far that their last answer (and so all of Ribbit's reply under it) goes under the
+    // page header.
+    const answers = end.parentElement?.querySelectorAll('[data-reply="you"]')
+    const lastAnswer = answers?.[answers.length - 1]
+    const showBar = bar.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 8
+    const keepReply = lastAnswer ? lastAnswer.getBoundingClientRect().top + window.scrollY - SCROLL_HEADER_ROOM : showBar
+    const target = Math.min(showBar, keepReply)
+    if (target > window.scrollY + 1) window.scrollTo({ top: target, behavior: 'smooth' })
   }, [thread.messages.length, busy])
 
   const answer = useCallback(async (r: { chip?: string; label?: string; text?: string; typed?: string; file?: File; kind?: DocKind; signedIn?: { emailed: boolean } }) => {
@@ -286,12 +320,13 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
 
   const startOver = () => {
     try { localStorage.removeItem(storeKey) } catch { /* nothing stored */ }
-    const s = start(initialFlow)
-    const id = newId()
     const rentArm = thread.state.rentArm
+    const s = start(initialFlow, rentArm)
+    const id = newId()
     setThread({ id, messages: s.messages, state: { ...s.state, rentArm }, chips: s.chips, input: s.input })
     setRestored(false)
     track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, restart: true, ...armProps(initialFlow, rentArm) })
+    send(s.events, id, initialFlow, rentArm)
   }
 
   const home = surface === 'home'
@@ -417,7 +452,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
       />
 
       {thread.input !== 'none' && (
-        <div className={home ? 'border-t border-hairline bg-canvas px-4 pb-4 pt-3' : 'sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3'}>
+        <div ref={barRef} className={home ? 'border-t border-hairline bg-canvas px-4 pb-4 pt-3' : 'sticky bottom-0 mt-4 border-t border-hairline bg-canvas pb-[max(12px,env(safe-area-inset-bottom))] pt-3'}>
           {thread.parked !== undefined ? (
             <button
               type="button"
@@ -488,7 +523,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   const surface = useContext(SurfaceContext)
   if (m.from === 'you') {
     return (
-      <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#EFE9DD] px-4 py-2.5 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
+      <div data-reply="you" className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-[#EFE9DD] px-4 py-2.5 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
         {m.text}
       </div>
     )
@@ -595,7 +630,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
-      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} />}
+      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={rentArm === 'e' && !!m.intentChosen} />}
       {buttonFirst && card}
     </div>
   )
@@ -603,14 +638,14 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
 
 /** "What's this for?" under the answer's button: small outlined options, so the lime button stays the one to tap.
  *  After a pick, a line toward what fits that reason (INTENT_NUDGE), with "Check a place" for comparing and the
- *  pick's card button for the others. */
-function IntentPick({ chosen, onPick, onCheckPlace, onPayoff }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void; onPayoff?: () => void }) {
+ *  pick's card button for the others. `buttonOnly`: arm E's range step, whose message is the nudge (asked first). */
+function IntentPick({ chosen, onPick, onCheckPlace, onPayoff, buttonOnly }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void; onPayoff?: () => void; buttonOnly?: boolean }) {
   const picked = INTENTS.find((o) => o.value === chosen)
   const nudge = chosen && INTENT_NUDGE[chosen]
   return (
     <div className="mt-3 flex flex-col items-start gap-1.5">
-      <span className="text-[13px] font-semibold text-subtle">{INTENT_QUESTION}</span>
-      {picked ? (
+      {!buttonOnly && <span className="text-[13px] font-semibold text-subtle">{INTENT_QUESTION}</span>}
+      {buttonOnly ? null : picked ? (
         <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#386641] px-3 text-[13.5px] font-semibold text-white">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           {picked.label}
@@ -629,17 +664,19 @@ function IntentPick({ chosen, onPick, onCheckPlace, onPayoff }: { chosen?: Inten
           ))}
         </div>
       )}
-      {nudge && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
-      {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) && (
+      {nudge && !buttonOnly && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
+      {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) || (buttonOnly && (nudge?.place || nudge?.payoff)) ? (
+        // Arm E keeps its one button once tapped (greyed): removing it pulled "Which city?" up under the finger.
         <button
           type="button"
           onClick={nudge!.place ? onCheckPlace : onPayoff}
-          className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5"
+          disabled={!(nudge!.place ? onCheckPlace : onPayoff)}
+          className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5 disabled:opacity-40 disabled:hover:bg-white"
         >
           {nudge!.place ? CHECK_A_PLACE : nudge!.payoff}
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
         </button>
-      )}
+      ) : null}
     </div>
   )
 }
