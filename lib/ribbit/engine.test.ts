@@ -1189,11 +1189,13 @@ describe('the rent test arms (Nov 12): control, B (check a place), C (the move p
   const asks = (step: Step) => step.messages.filter((m) => m.appAsk).map((m) => m.appAsk!)
   const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
 
-  it('assigns every new thread control (B, C and D retired), and keeps an arm through every turn', async () => {
-    expect([0, 0.33, 0.49, 0.5, 0.67, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['control', 'control', 'control', 'control', 'control', 'control'])
-    const n = { control: 0, b: 0, c: 0, d: 0 }
+  it('assigns new threads control or E, half each (B, C and D retired), and keeps an arm through every turn', async () => {
+    expect([0, 0.33, 0.49, 0.5, 0.67, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['control', 'control', 'control', 'e', 'e', 'e'])
+    const n = { control: 0, b: 0, c: 0, d: 0, e: 0 }
     for (let i = 0; i < 3000; i++) n[assignRentArm()]++
-    expect(n.control).toBe(3000)
+    expect(n.b + n.c + n.d).toBe(0)
+    expect(n.control).toBeGreaterThan(1350)
+    expect(n.e).toBeGreaterThan(1350)
     const s = await runArm('b', [{ text: '71500' }, { chip: 'looking' }, { chip: 'Austin' }, { chip: 'no' }])
     for (const step of s) expect(step.state.rentArm).toBe('b')
   })
@@ -1482,6 +1484,84 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(placeName('$1,200 in Shreveport', 1)).toEqual({ name: 'Shreveport', short: 'Shreveport' })
     expect(placeName('Rent is 1,200 a month', 1).name).toBe('Place 1')
     expect(placeName('$1,450, a 1-bed in East Austin', 1)).toEqual({ name: '1-bed in East Austin', short: 'East Austin' })
+  })
+})
+
+describe('rent arm E (Dec 2026): "What\'s it for?" first, one next step after the range', () => {
+  async function runE(replies: Reply[], s: ChatServices = svc()): Promise<Step[]> {
+    const steps: Step[] = [start('rent', 'e')]
+    for (const r of replies) steps.push(await reply(steps[steps.length - 1].state, r, s))
+    return steps
+  }
+  const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
+
+  it('opens on the reason, with the four picks, before any salary', () => {
+    const [first] = [start('rent', 'e')]
+    expect(first.state.turn).toBe('R0')
+    expect(first.state.rentArm).toBe('e')
+    expect(said(first)).toBe("Let's work out what rent fits. What's it for?")
+    expect(first.chips.map((c) => c.value)).toEqual(INTENTS.map((o) => o.value))
+    expect(named(first, 'ribbit_intent_shown')).toEqual([{ name: 'ribbit_intent_shown', props: { turn: 'R0' } }])
+    // Control and a thread with no arm still open on the salary.
+    for (const arm of ['control', undefined] as const) expect(start('rent', arm).state.turn).toBe('R1')
+  })
+
+  it('a pick is kept, answered once, then the salary is asked as control asks it', async () => {
+    const s = await runE([{ chip: 'lease_soon' }])
+    expect(facts(s[1]).intent).toBe('lease_soon')
+    expect(s[1].state.turn).toBe('R1')
+    expect(said(s[1])).toBe("Got it. What's your yearly salary, or your monthly take-home? Either works.")
+    expect(named(s[1], 'ribbit_intent_answered')).toEqual([{ name: 'ribbit_intent_answered', props: { intent: 'lease_soon', turn: 'R0' } }])
+    expect(named(s[1], 'ribbit_turn')[0].props).toMatchObject({ turn: 'R0', reply_kind: 'chip' })
+  })
+
+  it.each(INTENTS.map((o) => o.value))('the range step for %s: the nudge and its one button, then "Which city?", no spending check', async (intent) => {
+    const s = await runE([{ chip: intent }, { text: '71500' }])
+    const r2 = s[2]
+    expect(r2.state.turn).toBe('R2')
+    expect(r2.state.rentArm).toBe('e')
+    expect(r2.messages.map((m) => m.text)).toEqual([r2.messages[0].text, INTENT_NUDGE[intent as Intent].text, 'Which city?'])
+    expect(r2.messages[0].mathLink).toBe(true)
+    expect(r2.messages[1]).toMatchObject({ intent: true, intentChosen: intent })
+    expect(r2.messages.some((m) => m.appAsk)).toBe(false)
+    expect(named(r2, 'ribbit_intent_shown')).toEqual([])
+    expect(named(r2, 'ribbit_spending_check_shown')).toEqual([])
+    expect(named(r2, 'ribbit_intent_next_shown')).toEqual([{ name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
+    // The range is control's.
+    const [, c1] = await run('rent', [{ text: '71500' }])
+    expect(r2.messages[0].text).toBe(c1.messages[0].text)
+  })
+
+  it('the button opens the same card as control\'s pick, with its app ask, and "Which city?" still takes its answer', async () => {
+    const s = await runE([{ chip: 'new_job' }, { text: '71500' }, { chip: INTENT_PAYOFF_CHIP }, { chip: 'Austin' }])
+    expect(s[3].messages[0].planCard?.title).toBe('Your move-in costs')
+    expect(s[3].messages[0].appAsk).toMatchObject({ label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', source: 'intent_payoff' })
+    expect(s[3].state.turn).toBe('R2')
+    expect(s[4].state.turn).not.toBe('R2')
+    const cmp = await runE([{ chip: 'comparing' }, { text: '71500' }, { chip: CHECK_PLACE_CHIP }])
+    expect(cmp[3].state.turn).toBe('R2b')
+  })
+
+  it('a salary typed at the first question is the salary; no reason means control\'s range step', async () => {
+    const s = await runE([{ text: '71500' }])
+    expect(s[1].state.turn).toBe('R2')
+    expect(facts(s[1]).intent).toBeUndefined()
+    expect(s[1].messages.map((m) => m.appAsk?.why).filter(Boolean)).toEqual(['spending_check'])
+    expect(named(s[1], 'ribbit_intent_shown')).toEqual([{ name: 'ribbit_intent_shown', props: { turn: 'R2' } }])
+  })
+
+  it('words at the first question go to Ribbit, and the question stays open', async () => {
+    const s = await runE([{ text: 'is 30% of income the rule?' }])
+    expect(s[1].state.turn).toBe('R0')
+    expect(said(s[1])).toContain('answer to:')
+    for (const text of ['$71,500', '71k']) expect((await runE([{ text }]))[1].state.turn).toBe('R2')
+  })
+
+  it('the picker\'s "Rent I can afford" asks the reason first in E only', async () => {
+    const pickE = await reply({ ...start(null).state, rentArm: 'e' }, { chip: 'rent' }, svc())
+    expect(pickE.state.turn).toBe('R0')
+    const pickC = await reply({ ...start(null).state, rentArm: 'control' }, { chip: 'rent' }, svc())
+    expect(pickC.state.turn).toBe('R1')
   })
 })
 

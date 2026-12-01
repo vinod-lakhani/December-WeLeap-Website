@@ -88,7 +88,7 @@ function threadArm(state: ChatState): RentArm {
   const forced = forcedArm()
   if (forced) return forced
   if (state.rentArm && RENT_ARMS.includes(state.rentArm)) return state.rentArm
-  return state.flow === 'rent' && !state.turn.startsWith('R1') ? 'control' : assignRentArm()
+  return state.flow === 'rent' && !/^R[01]/.test(state.turn) ? 'control' : assignRentArm()
 }
 
 function newId(): string {
@@ -169,9 +169,15 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     // Every thread gets an arm, desktop and phone: a picker thread may go on to rent.
     const forced = surface ? undefined : forcedArm()
     const rentArm = surface ? 'control' : forced ?? assignRentArm()
-    setThread((t) => ({ ...t, id, state: { ...t.state, rentArm } }))
+    // Arm E opens on "What's it for?": the arm is drawn here, after the first paint, so its opening replaces the
+    // salary question the page rendered.
+    const opening = initialFlow === 'rent' && rentArm === 'e' ? start(initialFlow, rentArm) : null
+    setThread((t) => (opening
+      ? { ...t, id, messages: opening.messages, state: opening.state, chips: opening.chips, input: opening.input }
+      : { ...t, id, state: { ...t.state, rentArm } }))
     track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, ...armProps(initialFlow, rentArm), ...(forced ? { rent_arm_forced: true } : {}) })
-  }, [initialFlow, entry, surface, storeKey, track])
+    if (opening) send(opening.events, id, initialFlow, rentArm)
+  }, [initialFlow, entry, surface, storeKey, track, send])
 
   useEffect(() => {
     if (!thread.id) return
@@ -286,12 +292,13 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
 
   const startOver = () => {
     try { localStorage.removeItem(storeKey) } catch { /* nothing stored */ }
-    const s = start(initialFlow)
-    const id = newId()
     const rentArm = thread.state.rentArm
+    const s = start(initialFlow, rentArm)
+    const id = newId()
     setThread({ id, messages: s.messages, state: { ...s.state, rentArm }, chips: s.chips, input: s.input })
     setRestored(false)
     track('ribbit_thread_started', { thread_id: id, flow: initialFlow ?? 'picker', entry, restart: true, ...armProps(initialFlow, rentArm) })
+    send(s.events, id, initialFlow, rentArm)
   }
 
   const home = surface === 'home'
@@ -595,7 +602,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
-      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} />}
+      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={rentArm === 'e' && !!m.intentChosen} />}
       {buttonFirst && card}
     </div>
   )
@@ -603,14 +610,14 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
 
 /** "What's this for?" under the answer's button: small outlined options, so the lime button stays the one to tap.
  *  After a pick, a line toward what fits that reason (INTENT_NUDGE), with "Check a place" for comparing and the
- *  pick's card button for the others. */
-function IntentPick({ chosen, onPick, onCheckPlace, onPayoff }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void; onPayoff?: () => void }) {
+ *  pick's card button for the others. `buttonOnly`: arm E's range step, whose message is the nudge (asked first). */
+function IntentPick({ chosen, onPick, onCheckPlace, onPayoff, buttonOnly }: { chosen?: Intent; onPick: (intent: Intent) => void; onCheckPlace?: () => void; onPayoff?: () => void; buttonOnly?: boolean }) {
   const picked = INTENTS.find((o) => o.value === chosen)
   const nudge = chosen && INTENT_NUDGE[chosen]
   return (
     <div className="mt-3 flex flex-col items-start gap-1.5">
-      <span className="text-[13px] font-semibold text-subtle">{INTENT_QUESTION}</span>
-      {picked ? (
+      {!buttonOnly && <span className="text-[13px] font-semibold text-subtle">{INTENT_QUESTION}</span>}
+      {buttonOnly ? null : picked ? (
         <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#386641] px-3 text-[13.5px] font-semibold text-white">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
           {picked.label}
@@ -629,7 +636,7 @@ function IntentPick({ chosen, onPick, onCheckPlace, onPayoff }: { chosen?: Inten
           ))}
         </div>
       )}
-      {nudge && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
+      {nudge && !buttonOnly && <p className="mt-1 text-[14px] leading-snug text-ink-soft">{nudge.text}</p>}
       {(nudge?.place ? onCheckPlace : nudge?.payoff ? onPayoff : undefined) && (
         <button
           type="button"
