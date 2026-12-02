@@ -144,7 +144,86 @@ describe('rent flow', () => {
     // Unchanged: a take-home by size, a salary by size, and a take-home after Monthly take-home.
     expect(facts((await run('rent', [{ text: '4,200' }]))[1])).toMatchObject({ takeHomeMonthly: 4_200, takeHomeFrom: 'typed' })
     expect(facts((await run('rent', [{ text: '62k' }]))[1]).payBasis).toBeUndefined()
-    expect(facts((await run('rent', [{ chip: 'take_home' }, { text: '150' }]))[2])).toMatchObject({ takeHomeMonthly: 150, takeHomeFrom: 'typed' })
+    expect(facts((await run('rent', [{ chip: 'take_home' }, { text: '150' }, { chip: 'monthly' }]))[3])).toMatchObject({ takeHomeMonthly: 150, takeHomeFrom: 'typed' })
+  })
+
+  // Dec 1: "$733.11" gave $200 to $250, and about $1,900 gave $525 to $675; "no my take home a month is 3900" then
+  // went to Ribbit and the range stayed.
+  describe('a paycheck-sized take-home, and a take-home typed again later (Dec 1)', () => {
+    it('asks whether a small take-home is one paycheck or the month, and works the month out from the answer', async () => {
+      const s = await run('rent', [{ chip: 'take_home' }, { text: '733.11' }])
+      expect(said(s[2])).toBe('Is $733 one paycheck, or the whole month?')
+      expect(s[2].state.turn).toBe('R1_period')
+      expect(s[2].chips.map((c) => c.label)).toEqual(['The whole month', 'Every two weeks', 'Twice a month', 'Every week'])
+      expect(s[2].events.map((e) => e.name)).toContain('ribbit_pay_period_asked')
+      expect(facts(s[2]).range).toBeUndefined()
+
+      const biweekly = await reply(s[2].state, { chip: 'biweekly' }, svc())
+      expect(facts(biweekly)).toMatchObject({ takeHomeMonthly: 1_588, takeHomeFrom: 'typed', takeHomePer: { amount: 733, frequency: 'biweekly' } })
+      expect(facts(biweekly).range).toEqual(calculateRentRange(1_588, 0))
+      expect(said(biweekly)).toMatch(/^On \$1,588 a month take-home \(\$733 every two weeks\), rent that fits is/)
+      expect(biweekly.state.turn).toBe('R2')
+      expect(biweekly.events.find((e) => e.name === 'ribbit_pay_period_answered')?.props).toEqual({ turn: 'R1', period: 'biweekly' })
+      expect(biweekly.events.map((e) => e.name)).toContain('ribbit_win_shown')
+
+      const month = await reply(s[2].state, { chip: 'monthly' }, svc())
+      expect(facts(month)).toMatchObject({ takeHomeMonthly: 733 })
+      expect(facts(month).takeHomePer).toBeUndefined()
+      expect(said(month)).toMatch(/^On \$733 a month take-home, rent that fits is/)
+
+      expect(facts(await reply(s[2].state, { text: 'twice a month' }, svc()))).toMatchObject({ takeHomeMonthly: 1_466 })
+      // A new amount there is a new first answer.
+      const again = await reply(s[2].state, { text: '3900' }, svc())
+      expect(facts(again)).toMatchObject({ takeHomeMonthly: 3_900 })
+      expect(facts(again).pendingTakeHome).toBeUndefined()
+    })
+
+    it('asks with no option tapped too, and not when the period is typed or the take-home is month-sized', async () => {
+      expect(said((await run('rent', [{ text: '1900' }]))[1])).toBe('Is $1,900 one paycheck, or the whole month?')
+      expect(facts((await run('rent', [{ text: '1900 every two weeks' }]))[1])).toMatchObject({ takeHomeMonthly: 4_117, takeHomePer: { amount: 1_900, frequency: 'biweekly' } })
+      expect(facts((await run('rent', [{ text: '2000 a month' }]))[1])).toMatchObject({ takeHomeMonthly: 2_000 })
+      expect(facts((await run('rent', [{ text: '4,200' }]))[1])).toMatchObject({ takeHomeMonthly: 4_200 })
+      // A salary is never asked about.
+      expect(facts((await run('rent', [{ text: '62k' }]))[1]).salary).toBe(62_000)
+    })
+
+    it('arm E asks it after the reason, then shows the reason\'s next step', async () => {
+      const s0 = start('rent', 'e')
+      const why = await reply(s0.state, { chip: 'lease_soon' }, svc())
+      const asked = await reply(why.state, { text: '1900' }, svc())
+      expect(asked.state.turn).toBe('R1_period')
+      const done = await reply(asked.state, { chip: 'semimonthly' }, svc())
+      expect(facts(done)).toMatchObject({ takeHomeMonthly: 3_800, intent: 'lease_soon' })
+      expect(done.events.map((e) => e.name)).toContain('ribbit_intent_next_shown')
+    })
+
+    it('a take-home or salary typed after the range works the range out again, without Ribbit', async () => {
+      let asked = 0
+      const quiet = svc({ ask: async () => { asked++; return { kind: 'question' as const, reply: 'general answer' } } })
+      const s = await run('rent', [{ text: '1900' }, { chip: 'monthly' }, { text: 'no my take home a month is 3900' }], quiet)
+      expect(asked).toBe(0)
+      expect(facts(s[3])).toMatchObject({ takeHomeMonthly: 3_900 })
+      expect(facts(s[3]).range).toEqual(calculateRentRange(3_900, 0))
+      expect(said(s[3])).toMatch(/^On \$3,900 a month take-home, rent that fits is/)
+      expect(s[3].events[0]).toEqual({ name: 'ribbit_turn', props: { turn: 'R2', reply_kind: 'typed' } })
+      expect(s[3].events[1]).toEqual({ name: 'ribbit_income_corrected', props: { turn: 'R2' } })
+      // No second app button or reason row: just the range and the city.
+      expect(s[3].messages.map((m) => m.text).slice(1)).toEqual(['Which city?'])
+      expect(s[3].events.map((e) => e.name)).not.toContain('ribbit_app_ask_shown')
+      expect(s[3].events.map((e) => e.name)).not.toContain('ribbit_intent_shown')
+      expect(s[3].chips.map((c) => c.value)).toContain('Austin')
+
+      // After the city too, and a salary.
+      const later = await run('rent', [{ text: '1900' }, { chip: 'monthly' }, { chip: 'Austin' }, { text: 'actually my salary is 72k' }], quiet)
+      expect(facts(later[4])).toMatchObject({ salary: 72_000, takeHomeFrom: 'salary' })
+      expect(later[4].state.turn).toBe('R2')
+      expect(asked).toBe(0)
+
+      // A rent or a question with a number is not pay.
+      const q = await run('rent', [{ text: '4200' }, { text: 'is 1800 too much for rent?' }], quiet)
+      expect(asked).toBe(1)
+      expect(facts(q[2]).takeHomeMonthly).toBe(4_200)
+    })
   })
 
   it('the purpose question says where the money comes from, and typed answers land on the right option', async () => {

@@ -147,6 +147,10 @@ export interface Facts {
   hoursPerWeek?: number
   /** A bare number at the first question that could be an hourly rate or a yearly salary ($95 or $95,000): asked. */
   pendingPay?: number
+  /** A rent take-home small enough to be one paycheck ($733, $1,900): asked whether it is the paycheck or the month. */
+  pendingTakeHome?: number
+  /** The paycheck the monthly take-home was worked out from, said back with the range. */
+  takeHomePer?: { amount: number; frequency: PayFrequency }
   // offer
   // startup (lib/offer/startupEquity.ts): the grant, what it's priced at, and the company's size
   /** Options or shares granted, the strike (0 for RSUs), and the vesting, from the letter or typed. */
@@ -463,6 +467,13 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
   if (chip === INTENT_PAYOFF_CHIP) return intentPayoff(state)
   if (r.letter) return readLetter(state, r.letter)
   if (r.benefits) return readBenefits(state, r.benefits)
+  // A new take-home or salary typed after the range is the first answer again, and the range is worked out from it
+  // (rentRange: just the range and the city this time).
+  // Dec 1: "no my take home a month is 3900" under a $525 to $675 range went to Ribbit, and the range stayed.
+  if (state.flow === 'rent' && f.range && !chip && !state.turn.startsWith('R1') && INCOME_TYPED.test(text) && parseMoney(text)) {
+    const step = await route({ ...state, turn: 'R1' }, { text }, svc)
+    return { ...step, events: [{ name: 'ribbit_income_corrected', props: { turn: state.turn } }, ...step.events] }
+  }
 
   switch (state.turn) {
     case 'P0': {
@@ -492,6 +503,17 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       if (ONLY_AMOUNT.test(text)) return route({ ...state, turn: 'R1' }, r, svc)
       return question(state, text, svc, 'what the rent is for: signing a lease soon, comparing places, moving for a new job, or just curious')
     }
+    case 'R1_period': {
+      const n = f.pendingTakeHome
+      const v = chip && chip in PAY_FREQUENCIES ? (chip as PayFrequency) : readFrequency(text)
+      if (n && v) {
+        takePaycheck(f, n, v)
+        return rentRange(state, [{ name: 'ribbit_pay_period_answered', props: { turn: 'R1', period: v } }])
+      }
+      // A new amount is a new first answer ("oh it's 3900 a month").
+      if (parseMoney(text)) return route({ ...state, turn: 'R1', facts: { ...f, pendingTakeHome: undefined } }, r, svc)
+      return question(state, text, svc, 'whether the amount is one paycheck or the whole month')
+    }
     case 'R1':
     case 'R1_amount':
     case 'R1_basis': {
@@ -507,32 +529,14 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       else {
         const n = parseMoney(text)
         if (!n) return question(state, text, svc, 'their salary or monthly take-home')
-        takeIncome(f, n, state.turn === 'R1_amount' ? (f.takeHomeFrom === 'typed' ? 'take_home' : 'salary') : salaryOrTakeHome(n))
+        const kind = state.turn === 'R1_amount' ? (f.takeHomeFrom === 'typed' ? 'take_home' : 'salary') : salaryOrTakeHome(n)
+        if (kind === 'take_home' && n < PAYCHECK_SIZED) {
+          const v = readFrequency(text)
+          if (!v) return askPaycheckOrMonth(state, n)
+          takePaycheck(f, n, v)
+        } else takeIncome(f, n, kind)
       }
-      const takeHome = f.takeHomeMonthly ?? 0
-      f.range = calculateRentRange(takeHome, 0)
-      const basis = f.takeHomeFrom === 'salary'
-        ? `${incomeLead(f)} take-home before state tax is about ${fc(takeHome)} a month.`
-        : `On ${fc(takeHome)} a month take-home,`
-      const line = f.takeHomeFrom === 'salary' ? `${basis} Rent that fits is ${f.range.formatted}.` : `${basis} rent that fits is ${f.range.formatted}.`
-      const fits: ChatMessage = { from: 'ribbit', text: line, figure: span(f.range.low, f.range.high), figureLabel: 'Rent that fits', turn: 'R2' }
-      // The rent test's arms part here, after the same range (RentArm below).
-      if (state.rentArm === 'b') return askPlace(state, [fits], [win('R2')])
-      if (state.rentArm === 'c') return movePlan(state, fits)
-      // D asks nothing of the app until the plan is built (dSplit after the city).
-      if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [win('R2')])
-      if (state.rentArm === 'e' && f.intent) return intentNext(state, fits)
-      f.rangeSpendingCheckShown = true
-      // The thread's first app offer, as the city-answer invite was: later turns don't invite again. "What's this
-      // for?" sits under its button, so the city question keeps the chips. The math is a link on the range
-      // (mathLink), not a chip among the cities: the row is answers to "Which city?" only (Nov 29).
-      return say({ ...state, turn: 'R2', invited: true }, [
-        { ...fits, mathLink: true },
-        { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', intent: true },
-        { from: 'ribbit', text: 'Which city?' },
-      ], cityChips(), 'location', [
-        win('R2'), { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, { name: 'ribbit_intent_shown', props: { turn: 'R2' } },
-      ])
+      return rentRange(state)
     }
     case 'R2':
     case 'O2':
@@ -868,6 +872,7 @@ const incomeLead = (f: Facts) =>
   f.payBasis === 'hourly' && f.hourlyRate ? `At ${payLine(f)}, that's about ${fc(f.salary ?? 0)} a year, and` : `On ${fc(f.salary ?? 0)} a year,`
 
 function takeIncome(f: Facts, n: number, kind: 'salary' | 'take_home'): void {
+  f.takeHomePer = undefined
   if (kind === 'salary') {
     f.salary = n
     f.takeHomeFrom = 'salary'
@@ -878,6 +883,65 @@ function takeIncome(f: Facts, n: number, kind: 'salary' | 'take_home'): void {
     f.takeHomeFrom = 'typed'
     f.takeHomeBeforeState = false
   }
+}
+
+/**
+ * A rent take-home under this is asked about: one paycheck, or the month? Dec 1: "$733.11" (a pay stub's figure) gave
+ * $200 to $250, and about $1,900 gave $525 to $675 before they typed "my take home a month is 3900". A paycheck on a
+ * $50k to $70k salary is $1,600 to $2,300; a month on full-time minimum wage is about $1,100.
+ */
+const PAYCHECK_SIZED = 2_500
+
+/** Words that say a typed amount is their pay, not a rent or a debt: "my take home is 3900", "I make 60k". */
+const INCOME_TYPED = /take[- ]?home|salary|\bincome\b|paycheck|\b(i|we) (make|earn|get paid|bring home)\b|\bi'?m paid\b/i
+
+const MONTH_CHIP: Chip = { label: 'The whole month', value: 'monthly' }
+
+function askPaycheckOrMonth(state: ChatState, n: number): Step {
+  state.facts.pendingTakeHome = n
+  return say({ ...state, turn: 'R1_period' }, [{ from: 'ribbit', text: `Is ${fc(n)} one paycheck, or the whole month?`, turn: 'R1' }],
+    [MONTH_CHIP, ...frequencyChips().filter((c) => c.value !== 'monthly')], 'text', [{ name: 'ribbit_pay_period_asked', props: { turn: 'R1' } }])
+}
+
+/** A take-home as typed, per `frequency`: the month it comes to, and the paycheck said back with the range. */
+function takePaycheck(f: Facts, n: number, frequency: PayFrequency): void {
+  takeIncome(f, Math.round((n * PAY_FREQUENCIES[frequency]) / 12), 'take_home')
+  f.pendingTakeHome = undefined
+  if (frequency !== 'monthly') f.takeHomePer = { amount: n, frequency }
+}
+
+/** The first answer's range, said back with what it was worked out from, then each arm's next step. */
+function rentRange(state: ChatState, events: ChatEvent[] = []): Step {
+  const f = state.facts
+  const again = Boolean(f.range)
+  const takeHome = f.takeHomeMonthly ?? 0
+  f.range = calculateRentRange(takeHome, 0)
+  const per = f.takeHomePer ? ` (${fc(f.takeHomePer.amount)} ${FREQUENCY_LABELS[f.takeHomePer.frequency].toLowerCase()})` : ''
+  const basis = f.takeHomeFrom === 'salary'
+    ? `${incomeLead(f)} take-home before state tax is about ${fc(takeHome)} a month.`
+    : `On ${fc(takeHome)} a month take-home${per},`
+  const line = f.takeHomeFrom === 'salary' ? `${basis} Rent that fits is ${f.range.formatted}.` : `${basis} rent that fits is ${f.range.formatted}.`
+  const fits: ChatMessage = { from: 'ribbit', text: line, figure: span(f.range.low, f.range.high), figureLabel: 'Rent that fits', turn: 'R2' }
+  const withEvents = (step: Step): Step => ({ ...step, events: [...events, ...step.events] })
+  // Worked out again from a corrected pay: the new range and the city, with no second app button or reason row.
+  if (again) return say({ ...state, turn: 'R2' }, [{ ...fits, mathLink: true }, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [...events, win('R2')])
+  // The rent test's arms part here, after the same range (RentArm below).
+  if (state.rentArm === 'b') return withEvents(askPlace(state, [fits], [win('R2')]))
+  if (state.rentArm === 'c') return withEvents(movePlan(state, fits))
+  // D asks nothing of the app until the plan is built (dSplit after the city).
+  if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [...events, win('R2')])
+  if (state.rentArm === 'e' && f.intent) return withEvents(intentNext(state, fits))
+  // The thread's first app offer, as the city-answer invite was: later turns don't invite again. "What's this
+  // for?" sits under its button, so the city question keeps the chips. The math is a link on the range
+  // (mathLink), not a chip among the cities: the row is answers to "Which city?" only (Nov 29).
+  f.rangeSpendingCheckShown = true
+  return say({ ...state, turn: 'R2', invited: true }, [
+    { ...fits, mathLink: true },
+    { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', intent: true },
+    { from: 'ribbit', text: 'Which city?' },
+  ], cityChips(), 'location', [
+    ...events, win('R2'), { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, { name: 'ribbit_intent_shown', props: { turn: 'R2' } },
+  ])
 }
 
 /**
