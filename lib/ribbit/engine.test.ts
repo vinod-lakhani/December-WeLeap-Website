@@ -224,6 +224,43 @@ describe('rent flow', () => {
       expect(asked).toBe(1)
       expect(facts(q[2]).takeHomeMonthly).toBe(4_200)
     })
+
+    it('an amount alone at the city question asks salary or take-home, without Ribbit', async () => {
+      let asked = 0
+      const quiet = svc({ ask: async () => { asked++; return { kind: 'question' as const, reply: 'general answer' } } })
+      // Dec 2, Kansas City: "99,590.4" typed at "Which city?" went to Ribbit and they started over.
+      const base = [{ text: '4200' }, { text: '99,590.4' }]
+      const s = await run('rent', base, quiet)
+      expect(asked).toBe(0)
+      expect(said(s[2])).toBe('Is $99,590 your yearly salary, or your monthly take-home?')
+      expect(s[2].chips.map((c) => c.value)).toEqual(['salary', 'take_home', 'neither'])
+      expect(s[2].events.map((e) => e.name)).toContain('ribbit_city_amount_asked')
+      expect(facts(s[2]).takeHomeMonthly).toBe(4_200)
+
+      // Salary: the range again from it, then the city.
+      const salary = await run('rent', [...base, { chip: 'salary' }], quiet)
+      expect(facts(salary[3])).toMatchObject({ salary: 99_590, takeHomeFrom: 'salary', pendingAmount: undefined })
+      expect(salary[3].state.turn).toBe('R2')
+      expect(salary[3].messages.map((m) => m.text).slice(1)).toEqual(['Which city?'])
+      expect(salary[3].events.map((e) => e.name)).toContain('ribbit_income_corrected')
+
+      // A small amount leads with take-home, and a paycheck-sized take-home asks paycheck or month.
+      const small = await run('rent', [{ text: '4200' }, { text: '$1,900' }], quiet)
+      expect(small[2].chips.map((c) => c.value)).toEqual(['take_home', 'salary', 'neither'])
+      const period = await run('rent', [{ text: '4200' }, { text: '$1,900' }, { chip: 'take_home' }], quiet)
+      expect(said(period[3])).toBe('Is $1,900 one paycheck, or the whole month?')
+      const typed = await run('rent', [{ text: '4200' }, { text: '5,100' }, { text: 'monthly take home' }], quiet)
+      expect(facts(typed[3])).toMatchObject({ takeHomeMonthly: 5_100 })
+
+      // Neither: the city again. A city typed instead still works.
+      const neither = await run('rent', [...base, { chip: 'neither' }], quiet)
+      expect(neither[3].state.turn).toBe('R2')
+      expect(said(neither[3])).toBe('Got it. Which city?')
+      expect(facts(neither[3])).toMatchObject({ takeHomeMonthly: 4_200, pendingAmount: undefined })
+      const city = await run('rent', [...base, { chip: 'Austin' }], quiet)
+      expect(facts(city[3]).presetCity).toBe('Austin')
+      expect(asked).toBe(0)
+    })
   })
 
   it('the purpose question says where the money comes from, and typed answers land on the right option', async () => {
@@ -617,10 +654,14 @@ describe('typed answers Ribbit reads', () => {
   })
 
   it('a value Ribbit read that still does not fit says it was not caught, not that Ribbit is down (Nov 10: "4600")', async () => {
-    const s = await run('rent', [{ text: '80000' }, { text: '4600' }], svc({ ask: async ({ message }) => ({ kind: 'step' as const, value: message }) }))
+    const echo = svc({ ask: async ({ message }) => ({ kind: 'step' as const, value: message }) })
+    const s = await run('rent', [{ text: '80000' }, { text: 'what about 4600?' }], echo)
     expect(s[2].messages.map((m) => m.text)).toEqual([NOT_CAUGHT_TEXT])
     expect(s[2].state.turn).toBe('R2')
     expect(s[2].chips.map((c) => c.value)).toContain('NYC')
+    // "4600" itself no longer reaches Ribbit there: an amount alone is asked about (Dec 3).
+    const n = await run('rent', [{ text: '80000' }, { text: '4600' }], echo)
+    expect(said(n[2])).toBe('Is $4,600 your yearly salary, or your monthly take-home?')
   })
 })
 
