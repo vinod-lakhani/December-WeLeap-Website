@@ -504,6 +504,11 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
         const step = askSalary({ ...state, facts: { ...f, intent: pick } }, 'Got it.')
         return { ...step, events: [...step.events, { name: 'ribbit_intent_answered', props: { intent: pick, turn: 'R0' } }] }
       }
+      // Skipped: control's salary question, and no reason, so the range step is control's too (it asks again, after).
+      if (chip === INTENT_SKIP_CHIP) {
+        const step = askSalary(state, 'Sure.')
+        return { ...step, events: [...step.events, { name: 'ribbit_intent_skipped', props: { turn: 'R0' } }] }
+      }
       if (ONLY_AMOUNT.test(text)) return route({ ...state, turn: 'R1' }, r, svc)
       return question(state, text, svc, 'what the rent is for: signing a lease soon, comparing places, moving for a new job, or just curious')
     }
@@ -1478,6 +1483,9 @@ export const INTENT_NUDGE: Record<Intent, { text: string; place?: true; payoff?:
   curious: { text: 'Curious what this rent means for when you could retire?', payoff: 'See when I could retire' },
 }
 export const INTENT_PAYOFF_CHIP = '__intent_payoff__'
+/** Arm E's "Just give me the number" at the first question (Dec 2): no reason, straight to the salary, in the chat. It
+ *  used to leave for the rent page's form, where 2 of 5 tappers stopped and the 2 who got a range there never counted. */
+export const INTENT_SKIP_CHIP = '__intent_skip__'
 /** Arm E's opening question: the reason, before the salary. */
 export const INTENT_FIRST_TEXT = "Let's work out what rent fits. What's it for?"
 

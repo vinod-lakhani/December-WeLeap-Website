@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track as trackEvent } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, INTENT_SKIP_CHIP, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute, type ChatSurface } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -415,7 +415,20 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
             onMath={m.mathLink && mathOpen ? () => answer({ chip: '__math__', label: 'Show me the math' }) : undefined}
           />
         ))}
-        {thread.messages.length === first.current.messages.length && initialFlow && TOOL_PAGE[initialFlow] && !restored && (
+        {/* Arm E's first question is the reason: skipping it stays in the chat and goes to the salary (Dec 2: the rent
+            page's form lost 2 of the 5 who tapped this, and the 2 it gave a range never saw the app button). */}
+        {thread.state.turn === 'R0' && !busy ? (
+          <button
+            type="button"
+            onClick={() => {
+              track('ribbit_skipped', { thread_id: thread.id, flow: 'rent', turn: 'R0', in_chat: true, ...armProps('rent', thread.state.rentArm) })
+              void answer({ chip: INTENT_SKIP_CHIP, label: 'Just give me the number' })
+            }}
+            className="self-start pl-1 text-[13px] font-semibold text-subtle underline underline-offset-2"
+          >
+            Just give me the number
+          </button>
+        ) : thread.messages.length === first.current.messages.length && initialFlow && TOOL_PAGE[initialFlow] && !restored && (
           <a
             href={TOOL_PAGE[initialFlow]}
             onClick={() => track('ribbit_skipped', { thread_id: thread.id, flow: initialFlow, turn: thread.state.turn })}
