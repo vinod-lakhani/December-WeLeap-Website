@@ -149,6 +149,8 @@ export interface Facts {
   pendingPay?: number
   /** A rent take-home small enough to be one paycheck ($733, $1,900): asked whether it is the paycheck or the month. */
   pendingTakeHome?: number
+  /** An amount typed alone at "Which city?", asked about: their salary, their take-home, or neither. */
+  pendingAmount?: number
   /** The paycheck the monthly take-home was worked out from, said back with the range. */
   takeHomePer?: { amount: number; frequency: PayFrequency }
   // offer
@@ -478,6 +480,13 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     const step = await route({ ...state, turn: 'R1' }, { text }, svc)
     return { ...step, events: [{ name: 'ribbit_income_corrected', props: { turn: state.turn } }, ...step.events] }
   }
+  // A bare amount at "Which city?" ("99,590.4") is most likely their pay again, so ask which it is rather than hand it
+  // to Ribbit. Dec 2: a Kansas City visitor's number at the city step went to Ribbit and they started over. Asked, not
+  // assumed: it could as well be a rent they have in mind.
+  if (state.flow === 'rent' && f.range && !chip && state.turn === 'R2' && BARE_AMOUNT.test(text)) {
+    const n = parseMoney(text)
+    if (n && n >= 500) return askWhichAmount(state, n)
+  }
 
   switch (state.turn) {
     case 'P0': {
@@ -559,6 +568,19 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     case 'R2':
     case 'O2':
       return chooseLocation(state, chip, text, svc)
+    case 'R2_amount': {
+      const n = f.pendingAmount
+      f.pendingAmount = undefined
+      const kind = chip === 'salary' || chip === 'take_home' ? chip
+        : !chip && /salary|year|annual/i.test(text) ? 'salary'
+          : !chip && /take[- ]?home|month|\bnet\b/i.test(text) ? 'take_home' : undefined
+      if (n && kind) {
+        const step = await route({ ...state, turn: 'R1_amount', facts: { ...f, takeHomeFrom: kind === 'salary' ? 'salary' : 'typed' } }, { text: String(n) }, svc)
+        return { ...step, events: [{ name: 'ribbit_income_corrected', props: { turn: 'R2', kind } }, ...step.events] }
+      }
+      if (chip === 'neither') return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: 'Got it. Which city?' }], cityChips(), 'location')
+      return chooseLocation({ ...state, turn: 'R2' }, chip, text, svc)
+    }
     case 'R2b':
     case 'R2b_more':
     case 'R2b_done':
@@ -919,6 +941,18 @@ function askPaycheckOrMonth(state: ChatState, n: number): Step {
   state.facts.pendingTakeHome = n
   return say({ ...state, turn: 'R1_period' }, [{ from: 'ribbit', text: `Is ${fc(n)} one paycheck, or the whole month?`, turn: 'R1' }],
     [MONTH_CHIP, ...frequencyChips().filter((c) => c.value !== 'monthly')], 'text', [{ name: 'ribbit_pay_period_asked', props: { turn: 'R1' } }])
+}
+
+/** A reply that is only an amount: "99,590.4", "$4,200", "85k". */
+const BARE_AMOUNT = /^\$?\s*\d[\d,]*(\.\d+)?\s*k?$/i
+
+function askWhichAmount(state: ChatState, n: number): Step {
+  state.facts.pendingAmount = n
+  const salary: Chip = { label: 'Yearly salary', value: 'salary' }
+  const takeHome: Chip = { label: 'Monthly take-home', value: 'take_home' }
+  const likely = salaryOrTakeHome(n) === 'salary' ? [salary, takeHome] : [takeHome, salary]
+  return say({ ...state, turn: 'R2_amount' }, [{ from: 'ribbit', text: `Is ${fc(n)} your yearly salary, or your monthly take-home?`, turn: 'R2' }],
+    [...likely, { label: 'Neither', value: 'neither' }], 'text', [{ name: 'ribbit_city_amount_asked', props: { turn: 'R2' } }])
 }
 
 /** A take-home as typed, per `frequency`: the month it comes to, and the paycheck said back with the range. */
