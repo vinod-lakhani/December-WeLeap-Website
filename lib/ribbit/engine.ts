@@ -1553,7 +1553,8 @@ function intentPayoff(state: ChatState): Step {
 /**
  * Just curious's card (Dec 2): when they could retire at the middle of their range, saving the 50/30/20 split's 20%
  * from $0, in today's dollars at the site's real return (REAL_RETURN_DEFAULT), retiring at 25 times a year of what
- * they spend (the 4% rule). Rent is the lever: the same with $200 less rent, saved. The age comes from one question
+ * they spend (the 4% rule). Two levers: $200 less rent, saved, and saving 25% instead; past 65 the headline is both
+ * together, so a later answer doesn't land as bad news (Vinod, Dec 2). The age comes from one question
  * (AGE_CHIPS, or typed), on its own turn, R2_age, which hands back to the question it interrupted.
  */
 export const AGE_QUESTION = 'One thing first: how old are you?'
@@ -1567,6 +1568,9 @@ export const RETIRE_ASK_TEXT = "That's from $0. Savings, a 401(k) or debt you al
  *  (rent phones go to the web app too, askRoute), so the button can promise it. */
 export const RETIRE_PAYOFF_ASK = 'See my net worth'
 const RENT_LEVER = 200
+const SAVE_LEVER_PCT = 5
+/** Past this age the card leads with the levers (retireCard). */
+const LATE_AGE = 65
 const SPENDING_YEARS = 25
 
 /** Years of saving `monthly` from $0 until it is SPENDING_YEARS of `spendMonthly`; Infinity when nothing is saved. */
@@ -1594,15 +1598,29 @@ function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
   const retireAt = (monthly: number) => Math.round(age + yearsToRetire(monthly, take - monthly))
   const ageText = (n: number) => (n > 80 ? 'After 80' : `Around ${n}`)
   const retire = retireAt(save)
-  const sooner = retireAt(save + RENT_LEVER)
-  const years = retire - sooner
+  // The levers: $200 less rent, saved; saving 25% instead of 20% (5 points: 1 point moves it under a year); both.
+  const rentLever = rent > RENT_LEVER * 2
+  const more = save + Math.round(take * (SAVE_LEVER_PCT / 100))
+  const cheaper = retireAt(save + RENT_LEVER)
+  const saveMore = retireAt(more)
+  const both = retireAt(more + (rentLever ? RENT_LEVER : 0))
+  const lever = (label: string, at: number) => {
+    const d = retire - at
+    return { label, value: retire <= 80 && d >= 1 ? `${ageText(at)}, ${d} ${d === 1 ? 'year' : 'years'} sooner` : ageText(at) }
+  }
+  // Past LATE_AGE the plain 20% answer reads as bad news (35 and up: it's about their age plus 30), so the headline is
+  // what the levers make of it, and the 20% answer is a row.
+  const late = retire > LATE_AGE
   const horizon = age < 38 ? { label: 'Saved by 40 (estimate)', years: 40 - age } : { label: 'Saved in 10 years (estimate)', years: 10 }
   const saved = Math.round(computeInvestingImpact(save, REAL_RETURN_DEFAULT, horizon.years) / 100) * 100
+  const levers = rentLever ? 'Two levers move it: your rent and how much you save.' : 'Saving more moves it.'
   const card: ChatMessage = {
     from: 'ribbit', turn: state.turn,
-    figureLabel: 'Saving 20% from today',
-    figure: retire > 80 ? 'Retire after 80' : `Retire around ${retire}`,
-    text: `That's ${fc(save)} a month at ${fc(rent)} rent, the middle of your range. Rent is the lever: here's what it moves.`,
+    figureLabel: late ? (rentLever ? `Saving ${20 + SAVE_LEVER_PCT}%, $${RENT_LEVER} less rent` : `Saving ${20 + SAVE_LEVER_PCT}% from today`) : 'Saving 20% from today',
+    figure: (late ? both : retire) > 80 ? 'Retire after 80' : `Retire around ${late ? both : retire}`,
+    text: late
+      ? `Saving 20% (${fc(save)} a month) at ${fc(rent)} rent, the middle of your range, it's ${ageText(retire).toLowerCase()}. ${levers}`
+      : `That's ${fc(save)} a month at ${fc(rent)} rent, the middle of your range. ${levers}`,
     fine: RETIRE_FINE,
     planCard: {
       title: `Your future at ${fc(rent)} rent`, locked: [],
@@ -1610,10 +1628,10 @@ function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
         { label: 'Left after rent', value: `${fc(take - rent)}/mo` },
         { label: 'Saving 20%', value: `${fc(save)}/mo` },
         { label: horizon.label, value: `About ${fc(saved)}` },
-        { label: 'Retire (estimate)', value: ageText(retire) },
-        ...(rent > RENT_LEVER * 2 && retire <= 80
-          ? [{ label: `At ${fc(rent - RENT_LEVER)} rent`, value: years >= 1 ? `${ageText(sooner)}, ${years} ${years === 1 ? 'year' : 'years'} sooner` : ageText(sooner) }]
-          : []),
+        { label: 'Retire at 20% (estimate)', value: ageText(retire) },
+        ...(rentLever ? [lever(`At ${fc(rent - RENT_LEVER)} rent`, cheaper)] : []),
+        lever(`Saving ${20 + SAVE_LEVER_PCT}% (${fc(more)}/mo)`, saveMore),
+        ...(rentLever ? [lever('Both', both)] : []),
       ],
     },
   }
@@ -1623,7 +1641,10 @@ function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
   }
   const step = say(state, [card, ask], ui.chips, ui.input, [
     ...(answered ? [{ name: 'ribbit_age_answered', props: { turn: state.turn, age_band: ageBand(age), answered } }] : []),
-    { name: 'ribbit_intent_payoff_shown', props: { turn: state.turn, intent: 'curious', card: 'retire', retire_age: retire > 80 ? 81 : retire, sooner_years: retire <= 80 ? years : null } },
+    { name: 'ribbit_intent_payoff_shown', props: {
+      turn: state.turn, intent: 'curious', card: 'retire', headline: late ? 'levers' : 'base',
+      retire_age: Math.min(retire, 81), rent_lever_age: rentLever ? Math.min(cheaper, 81) : null, save_lever_age: Math.min(saveMore, 81), both_age: Math.min(both, 81),
+    } },
   ])
   step.state.ui = { ...step.state.ui!, ask: ui.ask }
   return step

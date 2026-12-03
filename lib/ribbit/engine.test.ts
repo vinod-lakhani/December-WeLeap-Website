@@ -1673,36 +1673,47 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     expect(facts(card).intentPayoff).toBe('curious')
   })
 
-  it('then when they could retire at the middle of the range, the $200-less lever, and "See my net worth"; "Which city?" is open again', async () => {
+  it('then when they could retire at the middle of the range, the rent and savings levers, and "See my net worth"; "Which city?" is open again', async () => {
     const { before, card } = await payoff('curious')
     const out = await reply(card.state, { chip: 'age:27' }, svc())
     const f = facts(out)
     const take = Math.round(f.takeHomeMonthly!)
     const rent = Math.round((f.range!.low + f.range!.high) / 2 / 25) * 25
     const save = save20(take)
-    const retire = Math.round(27 + yearsToRetire(save, take - save))
-    const sooner = Math.round(27 + yearsToRetire(save + 200, take - save - 200))
+    const more = save + Math.round(take * 0.05)
+    const at = (monthly: number) => Math.round(27 + yearsToRetire(monthly, take - monthly))
+    const [retire, cheaper, saveMore, both] = [at(save), at(save + 200), at(more), at(more + 200)]
     const usd = (n: number) => `$${n.toLocaleString('en-US')}`
+    const sooner = (n: number) => `Around ${n}, ${retire - n} years sooner`
+    expect(retire).toBeLessThanOrEqual(65)
     expect(f.age).toBe(27)
     expect(out.messages).toHaveLength(2)
     const [m, ask] = out.messages
     expect(m).toMatchObject({ figureLabel: 'Saving 20% from today', figure: `Retire around ${retire}`, fine: RETIRE_FINE })
-    expect(m.text).toBe(`That's ${usd(save)} a month at ${usd(rent)} rent, the middle of your range. Rent is the lever: here's what it moves.`)
+    expect(m.text).toBe(`That's ${usd(save)} a month at ${usd(rent)} rent, the middle of your range. Two levers move it: your rent and how much you save.`)
     expect(m.planCard!.title).toBe(`Your future at ${usd(rent)} rent`)
     const r = retireRows(out)
     expect(r).toEqual({
       'Left after rent': `${usd(take - rent)}/mo`,
       'Saving 20%': `${usd(save)}/mo`,
       'Saved by 40 (estimate)': r['Saved by 40 (estimate)'],
-      'Retire (estimate)': `Around ${retire}`,
-      [`At ${usd(rent - 200)} rent`]: `Around ${sooner}, ${retire - sooner} years sooner`,
+      'Retire at 20% (estimate)': `Around ${retire}`,
+      [`At ${usd(rent - 200)} rent`]: sooner(cheaper),
+      [`Saving 25% (${usd(more)}/mo)`]: sooner(saveMore),
+      Both: sooner(both),
     })
+    // Each lever moves it earlier, and both together most.
+    expect(cheaper).toBeLessThan(retire)
+    expect(saveMore).toBeLessThan(retire)
+    expect(both).toBeLessThan(Math.min(cheaper, saveMore))
     expect(m.appAsk).toBeUndefined()
     expect(ask.text).toBe(RETIRE_ASK_TEXT)
     expect(ask.appAsk).toEqual({ label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
     expect(RETIRE_PAYOFF_ASK).toBe('See my net worth')
     expect(named(out, 'ribbit_age_answered')).toEqual([{ name: 'ribbit_age_answered', props: { turn: 'R2', age_band: '25_29', answered: 'chip' } }])
-    expect(named(out, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: { turn: 'R2', intent: 'curious', card: 'retire', retire_age: retire, sooner_years: retire - sooner } }])
+    expect(named(out, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: {
+      turn: 'R2', intent: 'curious', card: 'retire', headline: 'base', retire_age: retire, rent_lever_age: cheaper, save_lever_age: saveMore, both_age: both,
+    } }])
     expect(named(out, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })
     // Back where the button was tapped: the city question, its chips, and its answer.
     expect(out.state.turn).toBe('R2')
@@ -1714,6 +1725,23 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     expect(next.state.turn).not.toBe('R2')
   })
 
+  it('past 65 the headline is both levers together, and the 20% answer is a row, so it does not land as bad news', async () => {
+    const { card } = await payoff('curious')
+    const out = await reply(card.state, { chip: 'age:40' }, svc())
+    const take = Math.round(facts(out).takeHomeMonthly!)
+    const save = save20(take)
+    const more = save + Math.round(take * 0.05)
+    const at = (monthly: number) => Math.round(40 + yearsToRetire(monthly, take - monthly))
+    const [retire, both] = [at(save), at(more + 200)]
+    expect(retire).toBeGreaterThan(65)
+    const m = out.messages[0]
+    expect(m).toMatchObject({ figureLabel: 'Saving 25%, $200 less rent', figure: `Retire around ${both}` })
+    expect(m.text).toMatch(new RegExp(`it's around ${retire}\\. Two levers move it: your rent and how much you save\\.$`))
+    expect(retireRows(out)['Retire at 20% (estimate)']).toBe(`Around ${retire}`)
+    expect(retireRows(out).Both).toBe(`Around ${both}, ${retire - both} years sooner`)
+    expect(named(out, 'ribbit_intent_payoff_shown')[0].props).toMatchObject({ headline: 'levers', retire_age: retire, both_age: both })
+  })
+
   it('the math, by hand: $4,300 take-home at 26 saves $860 and retires around 56; $200 less rent, around 52', () => {
     // 25 x $3,440 x 12 = $1,032,000 at 7%/12 a month: n = ln(1 + 1,032,000 x 0.0058333 / 860) / ln(1.0058333) = 357.5 months.
     expect(yearsToRetire(860, 3440)).toBeCloseTo(29.79, 2)
@@ -1722,17 +1750,21 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     expect(yearsToRetire(0, 3440)).toBe(Infinity)
   })
 
-  it('a typed age works; an age past 50 shows 10 years out; anything else answers the question the age interrupted', async () => {
+  it('a typed age works; an age past 37 shows 10 years out, past 80 no years sooner; anything else answers the question the age interrupted', async () => {
     const { before, card } = await payoff('curious')
     for (const [text, age] of [["I'm 31", 31], ['27 years old', 27], ['45', 45]] as const) {
       const out = await reply(card.state, { text }, svc())
       expect(facts(out).age).toBe(age)
       expect(named(out, 'ribbit_age_answered')[0].props).toMatchObject({ answered: 'typed' })
     }
+    // 55 at 20% is past 80: no "years sooner" against that, the levers say only where they land.
     const late = await reply(card.state, { text: '55' }, svc())
-    expect(late.messages[0].figure).toBe('Retire after 80')
-    expect(Object.keys(retireRows(late))).toEqual(['Left after rent', 'Saving 20%', 'Saved in 10 years (estimate)', 'Retire (estimate)'])
-    expect(named(late, 'ribbit_intent_payoff_shown')[0].props).toMatchObject({ retire_age: 81, sooner_years: null })
+    const lr = retireRows(late)
+    expect(lr['Retire at 20% (estimate)']).toBe('After 80')
+    expect(lr['Saved in 10 years (estimate)']).toBeDefined()
+    expect(Object.values(lr).some((v) => v.includes('sooner'))).toBe(false)
+    expect(late.messages[0].figure).toMatch(/^Retire (around \d+|after 80)$/)
+    expect(named(late, 'ribbit_intent_payoff_shown')[0].props).toMatchObject({ headline: 'levers', retire_age: 81 })
     for (const n of ['12', '99', '1500']) expect(readAge(undefined, n)).toBeUndefined()
     // A city typed instead: the age question is dropped, and the city answers "Which city?" as it would have.
     const city = await reply(card.state, { text: 'Austin' }, svc())
