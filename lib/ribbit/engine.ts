@@ -1645,7 +1645,7 @@ function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
   }
   const ask: ChatMessage = {
     from: 'ribbit', turn: state.turn, text: RETIRE_ASK_TEXT,
-    appAsk: { label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
+    appAsk: { label: RETIRE_PAYOFF_ASK, why: 'net_worth', note: PAYOFF_NOTE, source: 'intent_payoff' },
   }
   const step = say(state, [card, ask], ui.chips, ui.input, [
     ...(answered ? [{ name: 'ribbit_age_answered', props: { turn: state.turn, age_band: ageBand(age), answered } }] : []),

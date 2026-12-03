@@ -1721,13 +1721,13 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     expect(both).toBeLessThan(Math.min(cheaper, saveMore))
     expect(m.appAsk).toBeUndefined()
     expect(ask.text).toBe(RETIRE_ASK_TEXT)
-    expect(ask.appAsk).toEqual({ label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
+    expect(ask.appAsk).toEqual({ label: RETIRE_PAYOFF_ASK, why: 'net_worth', note: PAYOFF_NOTE, source: 'intent_payoff' })
     expect(RETIRE_PAYOFF_ASK).toBe('See my net worth')
     expect(named(out, 'ribbit_age_answered')).toEqual([{ name: 'ribbit_age_answered', props: { turn: 'R2', age_band: '25_29', answered: 'chip' } }])
     expect(named(out, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: {
       turn: 'R2', intent: 'curious', card: 'retire', headline: 'base', retire_age: retire, rent_lever_age: cheaper, save_lever_age: saveMore, both_age: both,
     } }])
-    expect(named(out, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })
+    expect(named(out, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'net_worth', source: 'intent_payoff', intent: 'curious' })
     // Back where the button was tapped: the city question, its chips, and its answer.
     expect(out.state.turn).toBe('R2')
     expect(out.chips).toEqual(before.chips)
