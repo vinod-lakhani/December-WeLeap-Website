@@ -11,7 +11,7 @@
  *
  * Parameters the app reads (all optional except src and why):
  *   src=ribbit_chat   the experiment's flag; nothing else in the app changes without it
- *   why               plan_preview | spending_check | shares_savings | plan_invite | account | benefit | rent_answer | score_gap |
+ *   why               plan_preview | net_worth (the retire card's "See my net worth"; the app's landing leads with it) | spending_check | shares_savings | plan_invite | account | benefit | rent_answer | score_gap |
  *                     place_check | move_plan | inline_signup (rent arm D's "Use email") | saved_plan (after a chat sign-up; the
  *                     link then carries no plan, the account has it) (which ask was tapped; the app shows plan_preview's
  *                     words for any it doesn't name)
@@ -53,7 +53,7 @@ export const RIBBIT_APP_URL = process.env.NEXT_PUBLIC_RIBBIT_APP_URL ?? 'https:/
 /** Where the chat is, when it is not /ribbit_chat: the box in the home page's hero (Nov 29). */
 export type ChatSurface = 'home'
 
-export type AppReason = 'plan_preview' | 'spending_check' | 'shares_savings' | 'plan_invite' | 'account' | 'benefit' | 'rent_answer' | 'score_gap' | 'place_check' | 'move_plan' | 'inline_signup' | 'saved_plan'
+export type AppReason = 'plan_preview' | 'net_worth' | 'spending_check' | 'shares_savings' | 'plan_invite' | 'account' | 'benefit' | 'rent_answer' | 'score_gap' | 'place_check' | 'move_plan' | 'inline_signup' | 'saved_plan'
 
 const round = (n: number | undefined) => (n === undefined || !Number.isFinite(n) ? undefined : String(Math.round(n)))
 
