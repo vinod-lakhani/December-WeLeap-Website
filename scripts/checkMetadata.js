@@ -108,6 +108,10 @@ const DYNAMIC_ROUTES = {
     reason: 'reads headers() for device and searchParams for UTMs; robots:noindex',
     invariants: false,
   },
+  '/text': {
+    reason: "personal Text Ribbit link from email; reads the person's link code from searchParams; robots:noindex,nofollow",
+    invariants: false,
+  },
   '/bio': {
     reason:
       'link-in-bio page; reads searchParams for src/utm. noindex, but it is the page every social profile points at, so the card and the heading still have to be right — it shipped with zero h1 for exactly as long as it was declared invariants:false',
