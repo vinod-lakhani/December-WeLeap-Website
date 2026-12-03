@@ -109,7 +109,7 @@ const DYNAMIC_ROUTES = {
     invariants: false,
   },
   '/text': {
-    reason: "personal Text Ribbit link from email; reads the person's link code from searchParams; robots:noindex,nofollow",
+    reason: 'personal Text Ribbit link from email; reads the link code from searchParams; robots:noindex,nofollow',
     invariants: false,
   },
   '/bio': {

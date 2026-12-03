@@ -222,6 +222,9 @@ export interface Facts {
   intent?: Intent
   /** The pick's card has been shown (once a thread): which pick it was for. */
   intentPayoff?: Intent
+  /** Just curious's card: their age (a chip's middle, or as typed), and the turn its question interrupted. */
+  age?: number
+  ageReturn?: { turn: string; ui?: { chips: Chip[]; input: Step['input']; ask?: string } }
   // rent arm D: the answers the leaps are worked out from, and the backend's net worth for them
   /** What they have saved today (a band's middle, or as typed). */
   savedToday?: number
@@ -385,6 +388,7 @@ export function amountHint(state: ChatState): string | undefined {
   const f = state.facts
   if (state.turn === 'O1_amount') return f.payBasis === 'hourly' ? `Hourly rate, ${DEFAULT_HOURS} hours a week` : 'Yearly base salary, like 85,000'
   if (state.turn === 'R1_amount' || state.turn === 'M1_amount') return f.takeHomeFrom === 'typed' ? 'Monthly take-home, like 4,500' : 'Yearly salary, like 72,000'
+  if (state.turn === 'R2_age') return 'Your age, like 27'
   return undefined
 }
 
@@ -502,6 +506,15 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       }
       if (ONLY_AMOUNT.test(text)) return route({ ...state, turn: 'R1' }, r, svc)
       return question(state, text, svc, 'what the rent is for: signing a lease soon, comparing places, moving for a new job, or just curious')
+    }
+    case 'R2_age': {
+      // Just curious's age (retireCard). Anything else answers the question it interrupted, which takes it as before.
+      const back = f.ageReturn ?? { turn: 'R2' }
+      const resumed: ChatState = { ...state, turn: back.turn, ui: back.ui, facts: { ...f, ageReturn: undefined } }
+      const age = readAge(chip, text)
+      if (age) return retireCard({ ...resumed, facts: { ...resumed.facts, age } }, chip ? 'chip' : 'typed')
+      const step = await route(resumed, r, svc)
+      return { ...step, events: [{ name: 'ribbit_age_skipped', props: { turn: back.turn } }, ...step.events] }
     }
     case 'R1_period': {
       const n = f.pendingTakeHome
@@ -1455,13 +1468,14 @@ export type Intent = (typeof INTENTS)[number]['value']
 /**
  * A line under the pick, toward what fits that reason (Nov 23): a place check for comparing. Nov 29: each of the
  * other picks gets a card of its own behind a button (intentPayoff), then the app button: the month at this rent for
- * just curious (the most common pick, which had nothing), the cash to move in for a lease or a new job.
+ * just curious (the most common pick, which had nothing), the cash to move in for a lease or a new job. Dec 2: just
+ * curious (about half of all picks) gets when they could retire at this rent instead (retireCard), after their age.
  */
 export const INTENT_NUDGE: Record<Intent, { text: string; place?: true; payoff?: string }> = {
   lease_soon: { text: "Before you sign, see the cash to have ready for the move and your month at this rent.", payoff: 'See your move-in costs' },
   comparing: { text: 'Got a listing? Check its rent against your range.', place: true },
   new_job: { text: 'A move for a new job takes cash before the first paycheck lands. See how much.', payoff: 'See your move-in costs' },
-  curious: { text: 'Curious where the rest of your paycheck goes?', payoff: 'See my month' },
+  curious: { text: 'Curious what this rent means for when you could retire?', payoff: 'See when I could retire' },
 }
 export const INTENT_PAYOFF_CHIP = '__intent_payoff__'
 /** Arm E's opening question: the reason, before the salary. */
@@ -1474,7 +1488,8 @@ function askIntentFirst(state: ChatState): Step {
 
 /**
  * Arm E's range step: the range, then the one next step for the reason they gave (the pick's nudge with its button:
- * "Check a place", "See your move-in costs" or "See my month", the same cards as control's picks), then "Which city?".
+ * "Check a place", "See your move-in costs" or "See when I could retire", the same cards as control's picks), then
+ * "Which city?".
  * No spending-check button and no "What's this for?" row: the app ask comes with the card.
  */
 function intentNext(state: ChatState, fits: ChatMessage): Step {
@@ -1485,16 +1500,15 @@ function intentNext(state: ChatState, fits: ChatMessage): Step {
     { from: 'ribbit', text: 'Which city?' },
   ], cityChips(), 'location', [win('R2'), { name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
 }
-export const MONTH_PAYOFF_ASK = 'Keep this plan in the app'
 export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
 export const PAYOFF_NOTE = 'Free. No bank needed to save it.'
 
 /**
  * The pick's card (Nov 29), once a thread, on the range they were just given. It adds what the answer didn't show:
- * the month after rent, or the cash before the keys. Assumed figures say "estimate", and the 50/30/20 rows say they
- * are that split, not their spending. The turn, its chips and its open question stay as they were, so "Which city?"
- * still takes its answer. why: the app's landing words for that promise (move_plan: "Your move plan is ready";
- * plan_preview: "Save it to keep everything you worked out").
+ * when they could retire at this rent, or the cash before the keys. Assumed figures say "estimate". The turn, its
+ * chips and its open question stay as they were, so "Which city?" still takes its answer (just curious asks the age
+ * first, on a turn of its own that hands back). why: the app's landing words for that promise (move_plan: "Your move
+ * plan is ready"; plan_preview: "Save it to keep everything you worked out").
  */
 function intentPayoff(state: ChatState): Step {
   const f = state.facts
@@ -1504,51 +1518,134 @@ function intentPayoff(state: ChatState): Step {
     return { state, messages: [], chips: ui.chips, input: ui.input, events: [] }
   }
   f.intentPayoff = intent
+  if (intent === 'curious') {
+    if (f.age) return retireCard(state)
+    f.ageReturn = { turn: state.turn, ui: state.ui }
+    return say({ ...state, turn: 'R2_age' }, [{ from: 'ribbit', text: AGE_QUESTION, turn: state.turn }], AGE_CHIPS, 'money',
+      [{ name: 'ribbit_age_asked', props: { turn: state.turn } }])
+  }
   const take = Math.round(f.takeHomeMonthly ?? 0)
   const { low, high } = f.range
-  let message: ChatMessage
-  if (intent === 'curious') {
-    const m = dMonth(f)
-    const rent = Math.round((low + high) / 2 / 25) * 25
-    const debt = Math.round(f.debtMonthly ?? 0)
-    message = {
-      from: 'ribbit', turn: state.turn,
-      text: `At ${fc(rent)}, the middle of your range, ${fc(take - rent)} is left each month after rent. Here it is on the 50/30/20 split: half for needs with rent in it, 30% for wants, 20% to save.`,
-      planCard: {
-        title: `Your month at ${fc(rent)} rent`, locked: [],
-        known: [
-          { label: 'Take-home', value: `${fc(take)}/mo` },
-          { label: 'Rent', value: fc(rent) },
-          ...(debt ? [{ label: 'Debt payments', value: fc(debt) }] : []),
-          { label: 'Other needs (50% in all)', value: fc(Math.max(0, m.needs - rent - debt)) },
-          { label: 'Wants (30%)', value: fc(m.wants) },
-          { label: 'Savings (20%)', value: fc(m.savings) },
-        ],
-      },
-      appAsk: { label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
-    }
-  } else {
-    const up = calculateUpfrontCash(f.range, take)
-    f.upfront = { low: up.low, high: up.high }
-    const range = (a: number, b: number) => (a === b ? fc(a) : `${fc(a)}–${fc(b)}`)
-    message = {
-      from: 'ribbit', turn: state.turn,
-      text: "Before the keys: a deposit and the first month's rent, living costs until the first paycheck, and the move itself. These are estimates from your range.",
-      planCard: {
-        title: 'Your move-in costs', locked: [],
-        known: [
-          { label: 'Deposit, one month (estimate)', value: range(low, high) },
-          { label: "First month's rent", value: range(low, high) },
-          { label: 'Living until the first paycheck (estimate)', value: fc(up.gapLiving) },
-          { label: 'Moving and setup (estimate)', value: fc(up.movingSetup) },
-          { label: 'Cash to have ready, rounded', value: range(up.low, up.high) },
-          { label: 'Left each month after rent', value: range(take - high, take - low) },
-        ],
-      },
-      appAsk: { label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', note: PAYOFF_NOTE, source: 'intent_payoff' },
-    }
+  const up = calculateUpfrontCash(f.range, take)
+  f.upfront = { low: up.low, high: up.high }
+  const range = (a: number, b: number) => (a === b ? fc(a) : `${fc(a)}–${fc(b)}`)
+  const message: ChatMessage = {
+    from: 'ribbit', turn: state.turn,
+    text: "Before the keys: a deposit and the first month's rent, living costs until the first paycheck, and the move itself. These are estimates from your range.",
+    planCard: {
+      title: 'Your move-in costs', locked: [],
+      known: [
+        { label: 'Deposit, one month (estimate)', value: range(low, high) },
+        { label: "First month's rent", value: range(low, high) },
+        { label: 'Living until the first paycheck (estimate)', value: fc(up.gapLiving) },
+        { label: 'Moving and setup (estimate)', value: fc(up.movingSetup) },
+        { label: 'Cash to have ready, rounded', value: range(up.low, up.high) },
+        { label: 'Left each month after rent', value: range(take - high, take - low) },
+      ],
+    },
+    appAsk: { label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', note: PAYOFF_NOTE, source: 'intent_payoff' },
   }
-  const step = say(state, [message], ui.chips, ui.input, [{ name: 'ribbit_intent_payoff_shown', props: { turn: state.turn, intent, card: intent === 'curious' ? 'month' : 'move_in' } }])
+  const step = say(state, [message], ui.chips, ui.input, [{ name: 'ribbit_intent_payoff_shown', props: { turn: state.turn, intent, card: 'move_in' } }])
+  step.state.ui = { ...step.state.ui!, ask: ui.ask }
+  return step
+}
+
+/**
+ * Just curious's card (Dec 2): when they could retire at the middle of their range, saving the 50/30/20 split's 20%
+ * from $0, in today's dollars at the site's real return (REAL_RETURN_DEFAULT), retiring at 25 times a year of what
+ * they spend (the 4% rule). Two levers: $200 less rent, saved, and saving 25% instead; past 65 the headline is both
+ * together, so a later answer doesn't land as bad news (Vinod, Dec 2). The age comes from one question
+ * (AGE_CHIPS, or typed), on its own turn, R2_age, which hands back to the question it interrupted.
+ */
+export const AGE_QUESTION = 'One thing first: how old are you?'
+export const AGE_CHIPS: Chip[] = [
+  { label: 'Under 25', value: 'age:23' }, { label: '25–29', value: 'age:27' }, { label: '30–34', value: 'age:32' },
+  { label: '35–44', value: 'age:40' }, { label: '45 or older', value: 'age:50' },
+]
+export const RETIRE_FINE = "Estimates in today's dollars: 7% a year after inflation, from $0 saved, retiring at 25 times a year of spending. Leaves out Social Security and any 401(k) match."
+export const RETIRE_ASK_TEXT = "That's from $0. Savings, a 401(k) or debt you already have move it. See your net worth in the app, and add your accounts when you want the real number."
+/** The app's landing for a chat plan shows "Net worth: about $X in 10 years" before sign-up, and Home has net worth after
+ *  (rent phones go to the web app too, askRoute), so the button can promise it. */
+export const RETIRE_PAYOFF_ASK = 'See my net worth'
+const RENT_LEVER = 200
+const SAVE_LEVER_PCT = 5
+/** Past this age the card leads with the levers (retireCard). */
+const LATE_AGE = 65
+const SPENDING_YEARS = 25
+
+/** Years of saving `monthly` from $0 until it is SPENDING_YEARS of `spendMonthly`; Infinity when nothing is saved. */
+export function yearsToRetire(monthly: number, spendMonthly: number): number {
+  if (monthly <= 0) return Infinity
+  const i = REAL_RETURN_DEFAULT / 12
+  return Math.log(1 + (SPENDING_YEARS * 12 * spendMonthly * i) / monthly) / Math.log(1 + i) / 12
+}
+
+/** An age chip, or a typed age ("26", "I'm 31", "27 years old"), 16 to 80. */
+export function readAge(chip: string | undefined, text: string): number | undefined {
+  const n = chip?.startsWith('age:') ? Number(chip.slice(4)) : Number(text.match(/^\s*(?:i'?m\s+|i am\s+)?(\d{2})\s*(?:years?(?:\s+old)?|yo)?\s*\.?\s*$/i)?.[1])
+  return n >= 16 && n <= 80 ? n : undefined
+}
+
+const ageBand = (age: number) => (age < 25 ? 'under_25' : age < 30 ? '25_29' : age < 35 ? '30_34' : age < 45 ? '35_44' : '45_plus')
+
+function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
+  const f = state.facts
+  const ui = state.ui ?? { chips: [], input: 'text' as const }
+  const age = f.age!
+  const take = Math.round(f.takeHomeMonthly ?? 0)
+  const rent = Math.round((f.range!.low + f.range!.high) / 2 / 25) * 25
+  const save = dMonth(f).savings
+  const retireAt = (monthly: number) => Math.round(age + yearsToRetire(monthly, take - monthly))
+  const ageText = (n: number) => (n > 80 ? 'After 80' : `Around ${n}`)
+  const retire = retireAt(save)
+  // The levers: $200 less rent, saved; saving 25% instead of 20% (5 points: 1 point moves it under a year); both.
+  const rentLever = rent > RENT_LEVER * 2
+  const more = save + Math.round(take * (SAVE_LEVER_PCT / 100))
+  const cheaper = retireAt(save + RENT_LEVER)
+  const saveMore = retireAt(more)
+  const both = retireAt(more + (rentLever ? RENT_LEVER : 0))
+  const lever = (label: string, at: number) => {
+    const d = retire - at
+    return { label, value: retire <= 80 && d >= 1 ? `${ageText(at)}, ${d} ${d === 1 ? 'year' : 'years'} sooner` : ageText(at) }
+  }
+  // Past LATE_AGE the plain 20% answer reads as bad news (35 and up: it's about their age plus 30), so the headline is
+  // what the levers make of it, and the 20% answer is a row.
+  const late = retire > LATE_AGE
+  const horizon = age < 38 ? { label: 'Saved by 40 (estimate)', years: 40 - age } : { label: 'Saved in 10 years (estimate)', years: 10 }
+  const saved = Math.round(computeInvestingImpact(save, REAL_RETURN_DEFAULT, horizon.years) / 100) * 100
+  const levers = rentLever ? 'Two levers move it: your rent and how much you save.' : 'Saving more moves it.'
+  const card: ChatMessage = {
+    from: 'ribbit', turn: state.turn,
+    figureLabel: late ? (rentLever ? `Saving ${20 + SAVE_LEVER_PCT}%, $${RENT_LEVER} less rent` : `Saving ${20 + SAVE_LEVER_PCT}% from today`) : 'Saving 20% from today',
+    figure: (late ? both : retire) > 80 ? 'Retire after 80' : `Retire around ${late ? both : retire}`,
+    text: late
+      ? `Saving 20% (${fc(save)} a month) at ${fc(rent)} rent, the middle of your range, it's ${ageText(retire).toLowerCase()}. ${levers}`
+      : `That's ${fc(save)} a month at ${fc(rent)} rent, the middle of your range. ${levers}`,
+    fine: RETIRE_FINE,
+    planCard: {
+      title: `Your future at ${fc(rent)} rent`, locked: [],
+      known: [
+        { label: 'Left after rent', value: `${fc(take - rent)}/mo` },
+        { label: 'Saving 20%', value: `${fc(save)}/mo` },
+        { label: horizon.label, value: `About ${fc(saved)}` },
+        { label: 'Retire at 20% (estimate)', value: ageText(retire) },
+        ...(rentLever ? [lever(`At ${fc(rent - RENT_LEVER)} rent`, cheaper)] : []),
+        lever(`Saving ${20 + SAVE_LEVER_PCT}% (${fc(more)}/mo)`, saveMore),
+        ...(rentLever ? [lever('Both', both)] : []),
+      ],
+    },
+  }
+  const ask: ChatMessage = {
+    from: 'ribbit', turn: state.turn, text: RETIRE_ASK_TEXT,
+    appAsk: { label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
+  }
+  const step = say(state, [card, ask], ui.chips, ui.input, [
+    ...(answered ? [{ name: 'ribbit_age_answered', props: { turn: state.turn, age_band: ageBand(age), answered } }] : []),
+    { name: 'ribbit_intent_payoff_shown', props: {
+      turn: state.turn, intent: 'curious', card: 'retire', headline: late ? 'levers' : 'base',
+      retire_age: Math.min(retire, 81), rent_lever_age: rentLever ? Math.min(cheaper, 81) : null, save_lever_age: Math.min(saveMore, 81), both_age: Math.min(both, 81),
+    } },
+  ])
   step.state.ui = { ...step.state.ui!, ask: ui.ask }
   return step
 }

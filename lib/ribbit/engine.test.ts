@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1477,7 +1477,7 @@ describe('rent intent and a reopened chat (Nov 23)', () => {
     expect(Object.keys(INTENT_NUDGE).sort()).toEqual(['comparing', 'curious', 'lease_soon', 'new_job'])
     expect(Object.entries(INTENT_NUDGE).filter(([, n]) => n.place).map(([k]) => k)).toEqual(['comparing'])
     expect(INTENT_NUDGE.comparing.payoff).toBeUndefined()
-    expect(INTENT_NUDGE.curious.payoff).toBe('See my month')
+    expect(INTENT_NUDGE.curious.payoff).toBe('See when I could retire')
     expect(INTENT_NUDGE.lease_soon.payoff).toBe('See your move-in costs')
     expect(INTENT_NUDGE.new_job.payoff).toBe('See your move-in costs')
     for (const n of Object.values(INTENT_NUDGE)) expect(`${n.text} ${n.payoff ?? ''}`).not.toMatch(/\u2014|Leap|Ribbit/)
@@ -1657,42 +1657,122 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
   const rows = (step: Step) => Object.fromEntries(step.messages[0].planCard!.known.map((r) => [r.label, r.value]))
   const money = (v: string) => Number(v.replace(/[^\d]/g, ''))
 
-  it('just curious: the month at the middle of the range, on the 50/30/20 split, then "Keep this plan in the app"', async () => {
+  // Just curious (Dec 2): the age first, then when they could retire. dMonth's 20%, as the engine splits it.
+  const save20 = (take: number) => take - Math.round(take * 0.5) - Math.round(take * 0.3)
+  const retireRows = (step: Step) => Object.fromEntries(step.messages[0].planCard!.known.map((r) => [r.label, r.value]))
+
+  it('just curious: the age first, on a turn of its own', async () => {
+    const { card } = await payoff('curious')
+    expect(card.state.turn).toBe('R2_age')
+    expect(card.messages.map((m) => m.text)).toEqual([AGE_QUESTION])
+    expect(card.chips).toEqual(AGE_CHIPS)
+    expect(card.input).toBe('money')
+    expect(amountHint(card.state)).toBe('Your age, like 27')
+    expect(named(card, 'ribbit_age_asked')).toEqual([{ name: 'ribbit_age_asked', props: { turn: 'R2' } }])
+    expect(named(card, 'ribbit_app_ask_shown')).toEqual([])
+    expect(facts(card).intentPayoff).toBe('curious')
+  })
+
+  it('then when they could retire at the middle of the range, the rent and savings levers, and "See my net worth"; "Which city?" is open again', async () => {
     const { before, card } = await payoff('curious')
-    const f = facts(card)
+    const out = await reply(card.state, { chip: 'age:27' }, svc())
+    const f = facts(out)
     const take = Math.round(f.takeHomeMonthly!)
     const rent = Math.round((f.range!.low + f.range!.high) / 2 / 25) * 25
-    expect(card.messages).toHaveLength(1)
-    const m = card.messages[0]
-    expect(m.planCard!.title).toBe(`Your month at $${rent.toLocaleString('en-US')} rent`)
-    const r = rows(card)
-    expect(Object.keys(r)).toEqual(['Take-home', 'Rent', 'Other needs (50% in all)', 'Wants (30%)', 'Savings (20%)'])
-    expect(money(r['Take-home'])).toBe(take)
-    expect(money(r.Rent)).toBe(rent)
-    // Rent and the other needs make the 50%; the three parts make the take-home.
-    expect(money(r.Rent) + money(r['Other needs (50% in all)'])).toBe(Math.round(take * 0.5))
-    expect(money(r.Rent) + money(r['Other needs (50% in all)']) + money(r['Wants (30%)']) + money(r['Savings (20%)'])).toBe(take)
-    expect(m.text).toContain(`$${(take - rent).toLocaleString('en-US')} is left each month after rent`)
-    expect(m.appAsk).toEqual({ label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
-    expect(named(card, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: { turn: 'R2', intent: 'curious', card: 'month' } }])
-    expect(named(card, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })
-    // The pick pays off without its own turn: "Which city?" keeps its chips and its question, and the month sets no rent.
-    expect(card.state.turn).toBe('R2')
-    expect(card.chips).toEqual(before.chips)
-    expect(card.state.ui!.ask).toBe(before.state.ui!.ask)
+    const save = save20(take)
+    const more = save + Math.round(take * 0.05)
+    const at = (monthly: number) => Math.round(27 + yearsToRetire(monthly, take - monthly))
+    const [retire, cheaper, saveMore, both] = [at(save), at(save + 200), at(more), at(more + 200)]
+    const usd = (n: number) => `$${n.toLocaleString('en-US')}`
+    const sooner = (n: number) => `Around ${n}, ${retire - n} years sooner`
+    expect(retire).toBeLessThanOrEqual(65)
+    expect(f.age).toBe(27)
+    expect(out.messages).toHaveLength(2)
+    const [m, ask] = out.messages
+    expect(m).toMatchObject({ figureLabel: 'Saving 20% from today', figure: `Retire around ${retire}`, fine: RETIRE_FINE })
+    expect(m.text).toBe(`That's ${usd(save)} a month at ${usd(rent)} rent, the middle of your range. Two levers move it: your rent and how much you save.`)
+    expect(m.planCard!.title).toBe(`Your future at ${usd(rent)} rent`)
+    const r = retireRows(out)
+    expect(r).toEqual({
+      'Left after rent': `${usd(take - rent)}/mo`,
+      'Saving 20%': `${usd(save)}/mo`,
+      'Saved by 40 (estimate)': r['Saved by 40 (estimate)'],
+      'Retire at 20% (estimate)': `Around ${retire}`,
+      [`At ${usd(rent - 200)} rent`]: sooner(cheaper),
+      [`Saving 25% (${usd(more)}/mo)`]: sooner(saveMore),
+      Both: sooner(both),
+    })
+    // Each lever moves it earlier, and both together most.
+    expect(cheaper).toBeLessThan(retire)
+    expect(saveMore).toBeLessThan(retire)
+    expect(both).toBeLessThan(Math.min(cheaper, saveMore))
+    expect(m.appAsk).toBeUndefined()
+    expect(ask.text).toBe(RETIRE_ASK_TEXT)
+    expect(ask.appAsk).toEqual({ label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
+    expect(RETIRE_PAYOFF_ASK).toBe('See my net worth')
+    expect(named(out, 'ribbit_age_answered')).toEqual([{ name: 'ribbit_age_answered', props: { turn: 'R2', age_band: '25_29', answered: 'chip' } }])
+    expect(named(out, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: {
+      turn: 'R2', intent: 'curious', card: 'retire', headline: 'base', retire_age: retire, rent_lever_age: cheaper, save_lever_age: saveMore, both_age: both,
+    } }])
+    expect(named(out, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })
+    // Back where the button was tapped: the city question, its chips, and its answer.
+    expect(out.state.turn).toBe('R2')
+    expect(out.chips).toEqual(before.chips)
+    expect(out.state.ui!.ask).toBe(before.state.ui!.ask)
+    expect(f.ageReturn).toBeUndefined()
     expect(f.pick).toBeUndefined()
-    expect(f.intentPayoff).toBe('curious')
-    const next = await reply(card.state, { chip: 'NYC' }, svc())
+    const next = await reply(out.state, { chip: 'NYC' }, svc())
     expect(next.state.turn).not.toBe('R2')
   })
 
-  it('just curious with debt payments: they sit inside the 50%', async () => {
-    const { card } = await payoff('curious', [{ text: '71500' }])
-    const withDebt: ChatState = { ...card.state, facts: { ...card.state.facts, intentPayoff: undefined, debtMonthly: 300 } }
-    const r = rows(await reply(withDebt, { chip: INTENT_PAYOFF_CHIP }, svc()))
-    const take = Math.round(card.state.facts.takeHomeMonthly!)
-    expect(r['Debt payments']).toBe('$300')
-    expect(money(r.Rent) + money(r['Debt payments']) + money(r['Other needs (50% in all)'])).toBe(Math.round(take * 0.5))
+  it('past 65 the headline is both levers together, and the 20% answer is a row, so it does not land as bad news', async () => {
+    const { card } = await payoff('curious')
+    const out = await reply(card.state, { chip: 'age:40' }, svc())
+    const take = Math.round(facts(out).takeHomeMonthly!)
+    const save = save20(take)
+    const more = save + Math.round(take * 0.05)
+    const at = (monthly: number) => Math.round(40 + yearsToRetire(monthly, take - monthly))
+    const [retire, both] = [at(save), at(more + 200)]
+    expect(retire).toBeGreaterThan(65)
+    const m = out.messages[0]
+    expect(m).toMatchObject({ figureLabel: 'Saving 25%, $200 less rent', figure: `Retire around ${both}` })
+    expect(m.text).toMatch(new RegExp(`it's around ${retire}\\. Two levers move it: your rent and how much you save\\.$`))
+    expect(retireRows(out)['Retire at 20% (estimate)']).toBe(`Around ${retire}`)
+    expect(retireRows(out).Both).toBe(`Around ${both}, ${retire - both} years sooner`)
+    expect(named(out, 'ribbit_intent_payoff_shown')[0].props).toMatchObject({ headline: 'levers', retire_age: retire, both_age: both })
+  })
+
+  it('the math, by hand: $4,300 take-home at 26 saves $860 and retires around 56; $200 less rent, around 52', () => {
+    // 25 x $3,440 x 12 = $1,032,000 at 7%/12 a month: n = ln(1 + 1,032,000 x 0.0058333 / 860) / ln(1.0058333) = 357.5 months.
+    expect(yearsToRetire(860, 3440)).toBeCloseTo(29.79, 2)
+    expect(Math.round(26 + yearsToRetire(860, 3440))).toBe(56)
+    expect(Math.round(26 + yearsToRetire(1060, 3240))).toBe(52)
+    expect(yearsToRetire(0, 3440)).toBe(Infinity)
+  })
+
+  it('a typed age works; an age past 37 shows 10 years out, past 80 no years sooner; anything else answers the question the age interrupted', async () => {
+    const { before, card } = await payoff('curious')
+    for (const [text, age] of [["I'm 31", 31], ['27 years old', 27], ['45', 45]] as const) {
+      const out = await reply(card.state, { text }, svc())
+      expect(facts(out).age).toBe(age)
+      expect(named(out, 'ribbit_age_answered')[0].props).toMatchObject({ answered: 'typed' })
+    }
+    // 55 at 20% is past 80: no "years sooner" against that, the levers say only where they land.
+    const late = await reply(card.state, { text: '55' }, svc())
+    const lr = retireRows(late)
+    expect(lr['Retire at 20% (estimate)']).toBe('After 80')
+    expect(lr['Saved in 10 years (estimate)']).toBeDefined()
+    expect(Object.values(lr).some((v) => v.includes('sooner'))).toBe(false)
+    expect(late.messages[0].figure).toMatch(/^Retire (around \d+|after 80)$/)
+    expect(named(late, 'ribbit_intent_payoff_shown')[0].props).toMatchObject({ headline: 'levers', retire_age: 81 })
+    for (const n of ['12', '99', '1500']) expect(readAge(undefined, n)).toBeUndefined()
+    // A city typed instead: the age question is dropped, and the city answers "Which city?" as it would have.
+    const city = await reply(card.state, { text: 'Austin' }, svc())
+    const direct = await reply(before.state, { text: 'Austin' }, svc())
+    expect(named(city, 'ribbit_age_skipped')).toEqual([{ name: 'ribbit_age_skipped', props: { turn: 'R2' } }])
+    expect(city.state.turn).toBe(direct.state.turn)
+    expect(city.messages.map((m) => m.text)).toEqual(direct.messages.map((m) => m.text))
+    expect(facts(city).age).toBeUndefined()
   })
 
   for (const intent of ['lease_soon', 'new_job'] as const) {
@@ -1741,11 +1821,13 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
   })
 
   it('the cards\' words: no em dashes, no Leap or Ribbit', async () => {
-    for (const intent of ['curious', 'lease_soon'] as const) {
-      const m = (await payoff(intent)).card.messages[0]
-      const words = [m.text, m.planCard!.title!, ...m.planCard!.known.map((r) => r.label), m.appAsk!.label, m.appAsk!.note!].join(' ')
+    const lease = (await payoff('lease_soon')).card.messages
+    const curious = await reply((await payoff('curious')).card.state, { chip: 'age:27' }, svc())
+    for (const m of [...lease, ...curious.messages]) {
+      const words = [m.text, m.fine, m.figure, m.figureLabel, m.planCard?.title, ...(m.planCard?.known ?? []).flatMap((r) => [r.label, r.value]), m.appAsk?.label, m.appAsk?.note].filter(Boolean).join(' ')
       expect(words).not.toMatch(/\u2014|Leap|Ribbit/)
     }
+    expect([AGE_QUESTION, ...AGE_CHIPS.map((c) => c.label)].join(' ')).not.toMatch(/\u2014|Leap|Ribbit/)
   })
 })
 
