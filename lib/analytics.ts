@@ -309,7 +309,7 @@ const EVENT_ID_EVENTS = new Set(['tool_completed', 'tool_cta_clicked'])
  * saw the door being shown. A beacon is the transport browsers keep alive past
  * that point, so these skip the batch and go by beacon.
  */
-const SEND_NOW_EVENTS = new Set(['text_optin_submitted', 'store_link_clicked', 'ribbit_app_link_clicked'])
+const SEND_NOW_EVENTS = new Set(['text_optin_submitted', 'store_link_clicked', 'ribbit_app_link_clicked', 'text_ribbit_link_tapped'])
 
 /** Meta custom events, keyed by the PostHog event that triggers them. */
 const META_CUSTOM_EVENTS: Record<string, string> = {
