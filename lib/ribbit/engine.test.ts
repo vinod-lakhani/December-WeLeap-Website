@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MONTH_PAYOFF_ASK, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1673,7 +1673,7 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     expect(facts(card).intentPayoff).toBe('curious')
   })
 
-  it('then when they could retire at the middle of the range, the $200-less lever, and "Keep this plan in the app"; "Which city?" is open again', async () => {
+  it('then when they could retire at the middle of the range, the $200-less lever, and "See my net worth"; "Which city?" is open again', async () => {
     const { before, card } = await payoff('curious')
     const out = await reply(card.state, { chip: 'age:27' }, svc())
     const f = facts(out)
@@ -1699,7 +1699,8 @@ describe('the "What\'s this for?" pick\'s card (Nov 29)', () => {
     })
     expect(m.appAsk).toBeUndefined()
     expect(ask.text).toBe(RETIRE_ASK_TEXT)
-    expect(ask.appAsk).toEqual({ label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
+    expect(ask.appAsk).toEqual({ label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' })
+    expect(RETIRE_PAYOFF_ASK).toBe('See my net worth')
     expect(named(out, 'ribbit_age_answered')).toEqual([{ name: 'ribbit_age_answered', props: { turn: 'R2', age_band: '25_29', answered: 'chip' } }])
     expect(named(out, 'ribbit_intent_payoff_shown')).toEqual([{ name: 'ribbit_intent_payoff_shown', props: { turn: 'R2', intent: 'curious', card: 'retire', retire_age: retire, sooner_years: retire - sooner } }])
     expect(named(out, 'ribbit_app_ask_shown')[0].props).toMatchObject({ why: 'plan_preview', source: 'intent_payoff', intent: 'curious' })

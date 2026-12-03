@@ -1500,7 +1500,6 @@ function intentNext(state: ChatState, fits: ChatMessage): Step {
     { from: 'ribbit', text: 'Which city?' },
   ], cityChips(), 'location', [win('R2'), { name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
 }
-export const MONTH_PAYOFF_ASK = 'Keep this plan in the app'
 export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
 export const PAYOFF_NOTE = 'Free. No bank needed to save it.'
 
@@ -1563,7 +1562,10 @@ export const AGE_CHIPS: Chip[] = [
   { label: '35–44', value: 'age:40' }, { label: '45 or older', value: 'age:50' },
 ]
 export const RETIRE_FINE = "Estimates in today's dollars: 7% a year after inflation, from $0 saved, retiring at 25 times a year of spending. Leaves out Social Security and any 401(k) match."
-export const RETIRE_ASK_TEXT = "That's from $0. Savings, a 401(k) or debt you already have move it. Keep this plan in the app and add your accounts when you want the real number."
+export const RETIRE_ASK_TEXT = "That's from $0. Savings, a 401(k) or debt you already have move it. See your net worth in the app, and add your accounts when you want the real number."
+/** The app's landing for a chat plan shows "Net worth: about $X in 10 years" before sign-up, and Home has net worth after
+ *  (rent phones go to the web app too, askRoute), so the button can promise it. */
+export const RETIRE_PAYOFF_ASK = 'See my net worth'
 const RENT_LEVER = 200
 const SPENDING_YEARS = 25
 
@@ -1617,7 +1619,7 @@ function retireCard(state: ChatState, answered?: 'chip' | 'typed'): Step {
   }
   const ask: ChatMessage = {
     from: 'ribbit', turn: state.turn, text: RETIRE_ASK_TEXT,
-    appAsk: { label: MONTH_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
+    appAsk: { label: RETIRE_PAYOFF_ASK, why: 'plan_preview', note: PAYOFF_NOTE, source: 'intent_payoff' },
   }
   const step = say(state, [card, ask], ui.chips, ui.input, [
     ...(answered ? [{ name: 'ribbit_age_answered', props: { turn: state.turn, age_band: ageBand(age), answered } }] : []),
