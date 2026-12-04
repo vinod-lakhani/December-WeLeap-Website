@@ -483,7 +483,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
   // A bare amount at "Which city?" ("99,590.4") is most likely their pay again, so ask which it is rather than hand it
   // to Ribbit. Dec 2: a Kansas City visitor's number at the city step went to Ribbit and they started over. Asked, not
   // assumed: it could as well be a rent they have in mind.
-  if (state.flow === 'rent' && f.range && !chip && state.turn === 'R2' && BARE_AMOUNT.test(text)) {
+  if (state.flow === 'rent' && f.range && !chip && (state.turn === 'R2' || state.turn === 'R2_reason') && BARE_AMOUNT.test(text)) {
     const n = parseMoney(text)
     if (n && n >= 500) return askWhichAmount(state, n)
   }
@@ -529,6 +529,20 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       if (age) return retireCard({ ...resumed, facts: { ...resumed.facts, age } }, chip ? 'chip' : 'typed')
       const step = await route(resumed, r, svc)
       return { ...step, events: [{ name: 'ribbit_age_skipped', props: { turn: back.turn } }, ...step.events] }
+    }
+    case 'R2_reason': {
+      // Arm F's question after the range. A pick gets its one next step; Skip gets control's spending check; a typed
+      // reason is read as its pick; anything else answers "Which city?", which comes next either way.
+      const pick = INTENTS.find((o) => o.value === chip)?.value ?? (chip ? undefined : typedIntent(text))
+      if (pick) {
+        const step = reasonNext({ ...state, facts: { ...f, intent: pick } })
+        return { ...step, events: [{ name: 'ribbit_intent_answered', props: { intent: pick, turn: 'R2', ...(chip ? {} : { typed: true }) } }, ...step.events] }
+      }
+      if (chip === INTENT_SKIP_CHIP) {
+        const step = rangeSpendingStep(state, [])
+        return { ...step, events: [{ name: 'ribbit_intent_skipped', props: { turn: 'R2' } }, ...step.events] }
+      }
+      return chooseLocation({ ...state, turn: 'R2' }, chip, text, svc)
     }
     case 'R1_period': {
       const n = f.pendingTakeHome
@@ -983,16 +997,25 @@ function rentRange(state: ChatState, events: ChatEvent[] = []): Step {
   // D asks nothing of the app until the plan is built (dSplit after the city).
   if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [...events, win('R2')])
   if (state.rentArm === 'e' && f.intent) return withEvents(intentNext(state, fits))
-  // The thread's first app offer, as the city-answer invite was: later turns don't invite again. "What's this
-  // for?" sits under its button, so the city question keeps the chips. The math is a link on the range
-  // (mathLink), not a chip among the cities: the row is answers to "Which city?" only (Nov 29).
-  f.rangeSpendingCheckShown = true
+  if (state.rentArm === 'f') return withEvents(askReason(state, fits))
+  return rangeSpendingStep(state, [{ ...fits, mathLink: true }], [...events, win('R2')])
+}
+
+/**
+ * Control's range step, and arm F's after Skip: the thread's first app offer, as the city-answer invite was (later
+ * turns don't invite again). "What's this for?" sits under its button, except after F's Skip, which already
+ * answered it; the city question keeps the chips. The math is a link on the range (mathLink), not a chip among the
+ * cities: the row is answers to "Which city?" only (Nov 29).
+ */
+function rangeSpendingStep(state: ChatState, before: ChatMessage[], events: ChatEvent[] = []): Step {
+  const row = state.rentArm !== 'f'
+  state.facts.rangeSpendingCheckShown = true
   return say({ ...state, turn: 'R2', invited: true }, [
-    { ...fits, mathLink: true },
-    { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', intent: true },
+    ...before,
+    { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', ...(row ? { intent: true } : {}) },
     { from: 'ribbit', text: 'Which city?' },
   ], cityChips(), 'location', [
-    ...events, win('R2'), { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, { name: 'ribbit_intent_shown', props: { turn: 'R2' } },
+    ...events, { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, ...(row ? [{ name: 'ribbit_intent_shown', props: { turn: 'R2' } }] : []),
   ])
 }
 
@@ -1456,9 +1479,9 @@ function scoreMath(f: Facts): MathRow[] {
  * the rent or the range, and the month split into needs, wants and savings. C's "Cash to have before you move" row
  * needs the app to show `upfront` on a rent plan.
  */
-export type RentArm = 'control' | 'b' | 'c' | 'd' | 'e'
+export type RentArm = 'control' | 'b' | 'c' | 'd' | 'e' | 'f'
 /** Every arm a stored thread can carry. */
-export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd', 'e']
+export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd', 'e', 'f']
 /**
  * The arms a new thread is drawn from, evenly. B and C retired Nov 16 2026 and D on Nov 19 2026; a thread already
  * on one keeps it. D's code stays for a later revisit.
@@ -1466,9 +1489,14 @@ export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd', 'e']
  * E (Dec 2026), half of new rent chats: "What's it for?" first, then the salary, then the range with one next step
  * for that reason (intentNext) in place of control's spending-check button and "What's this for?" row. Control
  * stays exactly as it is. Read: starts that reach the range (stop if E is 15+ points under control after 60+
- * starts each), starts that act after the range, app taps per start, and E's intent mix. Ends Dec 21 2026 either way.
+ * starts each), starts that act after the range, app taps per start, and E's intent mix.
+ *
+ * F (Dec 2026), every new rent chat, ending E and control's range step: E met its stop rule (Dec 3: 66 starts each,
+ * 53% reached the range against control's 76%), but it got a reason from 55% of starts, and control's row got one
+ * from 8%. So F is control's number first, then "What's it for?" as the one question on screen (askReason), then
+ * E's next step for that reason; Skip gets control's spending check. Threads already on control or E keep theirs.
  */
-export const LIVE_RENT_ARMS: RentArm[] = ['control', 'e']
+export const LIVE_RENT_ARMS: RentArm[] = ['f']
 
 export function assignRentArm(random: () => number = Math.random): RentArm {
   return LIVE_RENT_ARMS[Math.min(LIVE_RENT_ARMS.length - 1, Math.floor(random() * LIVE_RENT_ARMS.length))]
@@ -1541,6 +1569,33 @@ function intentNext(state: ChatState, fits: ChatMessage): Step {
     { from: 'ribbit', text: INTENT_NUDGE[intent].text, turn: 'R2', intent: true, intentChosen: intent },
     { from: 'ribbit', text: 'Which city?' },
   ], cityChips(), 'location', [win('R2'), { name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
+}
+
+/** Arm F's question after the range, with nothing else on screen (no app button, no city chips). */
+export const REASON_TEXT = "What's it for? I'll show you what matters for that."
+export const REASON_SKIP_CHIP: Chip = { label: 'Skip', value: INTENT_SKIP_CHIP }
+
+function askReason(state: ChatState, fits: ChatMessage): Step {
+  return say({ ...state, turn: 'R2_reason' }, [{ ...fits, mathLink: true }, { from: 'ribbit', text: REASON_TEXT, turn: 'R2' }],
+    [...INTENTS.map((o) => ({ label: o.label, value: o.value })), REASON_SKIP_CHIP], 'text', [win('R2'), { name: 'ribbit_intent_shown', props: { turn: 'R2' } }])
+}
+
+/** Arm F after a pick: arm E's next step for that reason (the nudge and its one button), then "Which city?". */
+function reasonNext(state: ChatState): Step {
+  const intent = state.facts.intent!
+  return say({ ...state, turn: 'R2', invited: true }, [
+    { from: 'ribbit', text: INTENT_NUDGE[intent].text, turn: 'R2', intent: true, intentChosen: intent },
+    { from: 'ribbit', text: 'Which city?' },
+  ], cityChips(), 'location', [{ name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
+}
+
+/** A reason typed at arm F's question instead of tapped ("signing next week", "new job in austin"). */
+function typedIntent(text: string): Intent | undefined {
+  if (/\b(lease|sign(ing)?|move in|moving in)\b/i.test(text)) return 'lease_soon'
+  if (/\b(new job|job|offer|relocat\w*)\b/i.test(text)) return 'new_job'
+  if (/\b(compar\w*|listings?|apartments?)\b/i.test(text)) return 'comparing'
+  if (/\b(curious|just looking|wondering)\b/i.test(text)) return 'curious'
+  return undefined
 }
 export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
 export const PAYOFF_NOTE = 'Free. No bank needed to save it.'

@@ -643,7 +643,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
-      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={rentArm === 'e' && !!m.intentChosen} />}
+      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={(rentArm === 'e' || rentArm === 'f') && !!m.intentChosen} />}
       {buttonFirst && card}
     </div>
   )
