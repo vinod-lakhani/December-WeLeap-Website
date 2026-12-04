@@ -285,6 +285,11 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     track('ribbit_intent_answered', { intent, turn: m.turn, thread_id: thread.id, flow: thread.state.flow ?? 'picker', ...armProps(thread.state.flow, thread.state.rentArm) })
   }
 
+  // An app tap, kept on the thread so a later spending check (arm F) isn't offered to someone who already went.
+  const appTapped = useCallback(() => {
+    setThread((t) => (t.state.facts.appTapped ? t : { ...t, state: { ...t.state, facts: { ...t.state.facts, appTapped: true } } }))
+  }, [])
+
   // A reopened rent chat's own "Check another place" button (Nov 23) is gone (Nov 29): 1 tap in 29 showings, under a
   // "Which city?" it competed with. "Check a place" under the Comparing places pick runs the same check, until a
   // place is checked.
@@ -413,6 +418,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
             onCheckPlace={m.intent ? checkPlace : undefined}
             onPayoff={m.intent ? showPayoff : undefined}
             onMath={m.mathLink && mathOpen ? () => answer({ chip: '__math__', label: 'Show me the math' }) : undefined}
+            onAppTap={appTapped}
           />
         ))}
         {/* Arm E's first question is the reason: skipping it stays in the chat and goes to the salary (Dec 2: the rent
@@ -523,7 +529,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   )
 }
 
-function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff, onMath }: {
+function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff, onMath, onAppTap }: {
   m: ChatMessage; facts: ChatState['facts']; threadId: string; flow: Flow | null; route: AskRoute; rentArm?: RentArm
   signup?: { active: boolean; position: SignupPosition; onSignedIn: (method: SignInMethod, res: { isNew: boolean; emailed: boolean; uid: string; email?: string }) => void }
   onFinish?: () => void
@@ -531,6 +537,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   onCheckPlace?: () => void
   onPayoff?: () => void
   onMath?: () => void
+  onAppTap?: () => void
 }) {
   const track = useTrack()
   const surface = useContext(SurfaceContext)
@@ -555,6 +562,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
       thread_id: threadId, flow: flow ?? 'picker', turn: m.turn, why: ask!.why, destination, surface,
       ...(ask!.gap ? { gap: ask!.gap } : {}), ...(ask!.source ? { source: ask!.source, intent: facts.intent } : {}), ...armProps(flow, rentArm),
     })
+    onAppTap?.()
     if (surface === 'locked_card') track('ribbit_locked_card_tapped', { thread_id: threadId, flow: flow ?? 'picker', turn: m.turn, why: ask!.why, ...armProps(flow, rentArm) })
   }
   const storeMark = view === 'store' && destination !== 'web' ? destination : null
@@ -643,7 +651,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
-      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={rentArm === 'e' && !!m.intentChosen} />}
+      {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={(rentArm === 'e' || rentArm === 'f') && !!m.intentChosen} />}
       {buttonFirst && card}
     </div>
   )

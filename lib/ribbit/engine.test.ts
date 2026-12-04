@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1309,13 +1309,11 @@ describe('the rent test arms (Nov 12): control, B (check a place), C (the move p
   const asks = (step: Step) => step.messages.filter((m) => m.appAsk).map((m) => m.appAsk!)
   const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
 
-  it('assigns new threads control or E, half each (B, C and D retired), and keeps an arm through every turn', async () => {
-    expect([0, 0.33, 0.49, 0.5, 0.67, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['control', 'control', 'control', 'e', 'e', 'e'])
-    const n = { control: 0, b: 0, c: 0, d: 0, e: 0 }
-    for (let i = 0; i < 3000; i++) n[assignRentArm()]++
-    expect(n.b + n.c + n.d).toBe(0)
-    expect(n.control).toBeGreaterThan(1350)
-    expect(n.e).toBeGreaterThan(1350)
+  it('assigns every new thread F (control, B, C, D and E retired), and keeps an arm through every turn', async () => {
+    expect([0, 0.33, 0.5, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['f', 'f', 'f', 'f'])
+    const n = { control: 0, b: 0, c: 0, d: 0, e: 0, f: 0 }
+    for (let i = 0; i < 300; i++) n[assignRentArm()]++
+    expect(n.f).toBe(300)
     const s = await runArm('b', [{ text: '71500' }, { chip: 'looking' }, { chip: 'Austin' }, { chip: 'no' }])
     for (const step of s) expect(step.state.rentArm).toBe('b')
   })
@@ -1695,6 +1693,132 @@ describe('rent arm E (Dec 2026): "What\'s it for?" first, one next step after th
     expect(pickE.state.turn).toBe('R0')
     const pickC = await reply({ ...start(null).state, rentArm: 'control' }, { chip: 'rent' }, svc())
     expect(pickC.state.turn).toBe('R1')
+  })
+})
+
+describe('rent arm F (Dec 2026): the number first, then "What\'s it for?" as the one question', () => {
+  async function runF(replies: Reply[], s: ChatServices = svc()): Promise<Step[]> {
+    const first = start('rent', 'f')
+    const steps: Step[] = [{ ...first, state: { ...first.state, rentArm: 'f' } }]
+    for (const r of replies) steps.push(await reply(steps[steps.length - 1].state, r, s))
+    return steps
+  }
+  const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
+
+  it('opens on the salary, as control does, then the range with only the reason question: no app button, no city chips', async () => {
+    const s = await runF([{ text: '71500' }])
+    expect(s[0].state.turn).toBe('R1')
+    expect(s[0].chips).toEqual(start('rent', 'control').chips)
+    const r2 = s[1]
+    expect(r2.state.turn).toBe('R2_reason')
+    expect(r2.messages.map((m) => m.text)).toEqual([r2.messages[0].text, REASON_TEXT])
+    expect(r2.messages[0].mathLink).toBe(true)
+    expect(r2.messages.some((m) => m.appAsk || m.intent)).toBe(false)
+    expect(r2.chips.map((c) => c.value)).toEqual([...INTENTS.map((o) => o.value), INTENT_SKIP_CHIP])
+    expect(named(r2, 'ribbit_win_shown')).toHaveLength(1)
+    expect(named(r2, 'ribbit_intent_shown')).toEqual([{ name: 'ribbit_intent_shown', props: { turn: 'R2' } }])
+    expect(named(r2, 'ribbit_spending_check_shown')).toEqual([])
+    // The range is control's.
+    const [, c1] = await run('rent', [{ text: '71500' }])
+    expect(r2.messages[0].text).toBe(c1.messages[0].text)
+  })
+
+  it.each(INTENTS.map((o) => o.value))('a %s pick gets arm E\'s next step for it, then "Which city?"', async (intent) => {
+    const s = await runF([{ text: '71500' }, { chip: intent }])
+    const next = s[2]
+    expect(next.state.turn).toBe('R2')
+    expect(next.state.rentArm).toBe('f')
+    expect(facts(next).intent).toBe(intent)
+    expect(next.messages.map((m) => m.text)).toEqual([INTENT_NUDGE[intent as Intent].text, 'Which city?'])
+    expect(next.messages[0]).toMatchObject({ intent: true, intentChosen: intent })
+    expect(next.messages.some((m) => m.appAsk)).toBe(false)
+    expect(next.chips.length).toBeGreaterThan(0)
+    expect(named(next, 'ribbit_intent_answered')).toEqual([{ name: 'ribbit_intent_answered', props: { intent, turn: 'R2' } }])
+    expect(named(next, 'ribbit_intent_next_shown')).toEqual([{ name: 'ribbit_intent_next_shown', props: { turn: 'R2', intent } }])
+    expect(named(next, 'ribbit_win_shown')).toEqual([])
+  })
+
+  it('the pick\'s button opens its card with the app ask, and "Which city?" still takes its answer', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'new_job' }, { chip: INTENT_PAYOFF_CHIP }, { chip: 'Austin' }])
+    expect(s[3].messages[0].planCard?.title).toBe('Your move-in costs')
+    expect(s[3].messages[0].appAsk).toMatchObject({ label: MOVE_IN_PAYOFF_ASK, why: 'move_plan', source: 'intent_payoff' })
+    expect(s[3].state.turn).toBe('R2')
+    expect(s[4].state.turn).not.toBe('R2')
+    const cmp = await runF([{ text: '71500' }, { chip: 'comparing' }, { chip: CHECK_PLACE_CHIP }])
+    expect(cmp[3].state.turn).toBe('R2b')
+    const cur = await runF([{ text: '71500' }, { chip: 'curious' }, { chip: INTENT_PAYOFF_CHIP }])
+    expect(cur[3].state.turn).toBe('R2_age')
+  })
+
+  it('Skip gets control\'s spending check and "Which city?", without asking the reason again', async () => {
+    const s = await runF([{ text: '71500' }, { chip: INTENT_SKIP_CHIP }])
+    const r = s[2]
+    expect(r.state.turn).toBe('R2')
+    expect(facts(r).intent).toBeUndefined()
+    expect(r.messages[0].text).toBe(RANGE_SPENDING_CHECK_TEXT)
+    expect(r.messages.map((m) => m.appAsk?.why).filter(Boolean)).toEqual(['spending_check'])
+    expect(r.messages.some((m) => m.intent)).toBe(false)
+    expect(r.messages[r.messages.length - 1].text).toBe('Which city?')
+    expect(named(r, 'ribbit_intent_skipped')).toEqual([{ name: 'ribbit_intent_skipped', props: { turn: 'R2' } }])
+    expect(named(r, 'ribbit_spending_check_shown')).toEqual([{ name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }])
+    expect(named(r, 'ribbit_intent_shown')).toEqual([])
+  })
+
+  it('a reason typed is read as its pick; a city typed is the city; a bare amount asks which it is', async () => {
+    const typed = (await runF([{ text: '71500' }, { text: 'signing a lease next week' }]))[2]
+    expect(facts(typed).intent).toBe('lease_soon')
+    expect(named(typed, 'ribbit_intent_answered')[0].props).toEqual({ intent: 'lease_soon', turn: 'R2', typed: true })
+    expect(facts((await runF([{ text: '71500' }, { text: 'new job in denver' }]))[2]).intent).toBe('new_job')
+    const city = (await runF([{ text: '71500' }, { chip: 'Austin' }]))[2]
+    expect(city.state.turn).not.toMatch(/^R2(_reason)?$/)
+    expect(facts(city).intent).toBeUndefined()
+    expect((await runF([{ text: '71500' }, { text: '99,590' }]))[2].state.turn).toBe('R2_amount')
+  })
+
+  it('comparing: the spending check comes after the first place checked, once, between the card and the next question', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'comparing' }, { chip: CHECK_PLACE_CHIP }, { text: '1450' }, { text: '1700' }, { chip: 'Austin' }])
+    const first = s[4]
+    expect(first.state.turn).toBe('R2b_more')
+    expect(first.messages.map((m) => m.text)).toEqual([first.messages[0].text, placeSpendingCheckText(1450), PLACE_NEXT_TEXT])
+    expect(first.messages[1].appAsk).toMatchObject({ why: 'spending_check', note: placeSpendingCheckNote(1450) })
+    expect(named(first, 'ribbit_spending_check_shown')).toEqual([{ name: 'ribbit_spending_check_shown', props: { turn: 'R2b', after: 'place' } }])
+    for (const later of s.slice(5)) expect(later.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+  })
+
+  it('curious: the spending check at the city answer, above its question, unless an app button was tapped', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'curious' }, { chip: 'Austin' }])
+    const city = s[3]
+    const msgs = city.messages
+    expect(msgs[msgs.length - 2].appAsk?.why).toBe('spending_check')
+    expect(msgs[msgs.length - 2].text).toBe(RANGE_SPENDING_CHECK_TEXT)
+    expect(msgs[msgs.length - 1].appAsk).toBeUndefined()
+    expect(city.state.ui?.ask ?? '').not.toMatch(/spend/)
+    expect(named(city, 'ribbit_spending_check_shown')).toEqual([{ name: 'ribbit_spending_check_shown', props: { turn: 'R3', after: 'city' } }])
+    // Tapped "See my net worth" (the page sets appTapped): no spending check after it.
+    const tapped: ChatState = { ...s[2].state, facts: { ...s[2].state.facts, appTapped: true } }
+    const after = await reply(tapped, { chip: 'Austin' }, svc())
+    expect(after.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+  })
+
+  it('lease and new job get no later spending check: their card carries the app ask', async () => {
+    for (const intent of ['lease_soon', 'new_job']) {
+      const s = await runF([{ text: '71500' }, { chip: intent }, { chip: 'Austin' }])
+      expect(s[3].messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+      expect(named(s[3], 'ribbit_spending_check_shown')).toEqual([])
+    }
+    // Control's own comparing pick is unchanged: no spending check after its place.
+    const c = await run('rent', [{ text: '71500' }])
+    const picked: ChatState = { ...c[1].state, facts: { ...c[1].state.facts, intent: 'comparing' } }
+    const asked = await reply(picked, { chip: CHECK_PLACE_CHIP }, svc())
+    const fit = await reply(asked.state, { text: '1450' }, svc())
+    expect(fit.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+  })
+
+  it('a corrected pay after the range gets the new range and "Which city?", not the question again', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'curious' }, { text: 'my take home is 3900 a month' }])
+    expect(s[3].state.turn).toBe('R2')
+    expect(s[3].messages[s[3].messages.length - 1].text).toBe('Which city?')
+    expect(named(s[3], 'ribbit_intent_shown')).toEqual([])
   })
 })
 
