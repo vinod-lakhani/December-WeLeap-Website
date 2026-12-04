@@ -224,6 +224,8 @@ export interface Facts {
   intent?: Intent
   /** The pick's card has been shown (once a thread): which pick it was for. */
   intentPayoff?: Intent
+  /** An app button or link in this thread has been tapped (the page sets it): arm F's later spending check skips them. */
+  appTapped?: boolean
   /** Just curious's card: their age (a chip's middle, or as typed), and the turn its question interrupted. */
   age?: number
   ageReturn?: { turn: string; ui?: { chips: Chip[]; input: Step['input']; ask?: string } }
@@ -1228,7 +1230,7 @@ async function afterLocation(state: ChatState, svc: ChatServices): Promise<Step>
   if (state.flow === 'money') return askMoneyRent(state, placeTaxLine(state.facts))
   if (state.flow === 'paycheck') return askFrequency(state)
   state.facts.range = calculateRentRange(state.facts.takeHomeMonthly ?? 0, state.facts.debtMonthly ?? 0)
-  return marketTurn(state, svc)
+  return laterSpendingCheck(await marketTurn(state, svc))
 }
 
 // ── Rent turns ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1597,6 +1599,32 @@ function typedIntent(text: string): Intent | undefined {
   if (/\b(curious|just looking|wondering)\b/i.test(text)) return 'curious'
   return undefined
 }
+
+/**
+ * Arm F's spending check after the step for "Comparing places" and "Just curious" (Dec 3), not beside it: those two
+ * are 23 of arm E's 36 picks, and their steps lead to the app less than the move-in card does (E: 5% app taps per
+ * start, control 11%). Once a thread, after the first place checked or at the city answer, unless an app button was
+ * already tapped (the retire card's "See my net worth" is one).
+ */
+function followUpCheck(state: ChatState): boolean {
+  const f = state.facts
+  return state.rentArm === 'f' && (f.intent === 'comparing' || f.intent === 'curious') && !f.appTapped && !f.rangeSpendingCheckShown
+}
+export const placeSpendingCheckText = (rent: number) =>
+  `${fc(rent)} assumes the rest of your spending fits, and that's the one part I can't see. Want to check it against what you actually spend?`
+export const placeSpendingCheckNote = (rent: number) => `Free in WeLeap. See last month's spending next to ${fc(rent)} rent.`
+
+/** The city answer, with arm F's spending check (followUpCheck) just above its question when it is due. */
+function laterSpendingCheck(step: Step): Step {
+  if (!followUpCheck(step.state) || step.messages.length < 2) return step
+  step.state.facts.rangeSpendingCheckShown = true
+  const last = step.messages[step.messages.length - 1]
+  return {
+    ...step,
+    messages: [...step.messages.slice(0, -1), { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R3' }, last],
+    events: [...step.events, { name: 'ribbit_spending_check_shown', props: { turn: 'R3', after: 'city' } }],
+  }
+}
 export const MOVE_IN_PAYOFF_ASK = 'Plan your first month in the app'
 export const PAYOFF_NOTE = 'Free. No bank needed to save it.'
 
@@ -1852,12 +1880,15 @@ function placeFit(state: ChatState, given: { rent: number; name: string; short: 
   const f = state.facts
   const place = placeFigures(f, given, 0)
   f.places = [...(f.places ?? []), place]
+  const check = followUpCheck(state)
+  if (check) f.rangeSpendingCheckShown = true
   return say({ ...state, turn: 'R2b_more', invited: true }, [
     { from: 'ribbit', text: placeFitLine(place.rent, f.range!), turn: 'R2b', planCard: placeCard(place) },
+    ...(check ? [{ ...spendingCheck(placeSpendingCheckText(place.rent), placeSpendingCheckNote(place.rent)), turn: 'R2b' }] : []),
     { from: 'ribbit', text: PLACE_NEXT_TEXT },
   ], [...(f.places.length < MAX_PLACES ? [ANOTHER_PLACE] : []), { label: "That's the one", value: 'the_one' }], 'money', [{ name: 'ribbit_place_checked', props: {
     turn: 'R2b', n: f.places.length, rent: place.rent, fit: placeFitKind(place.rent, f.range!), source: f.placeFrom,
-  } }])
+  } }, ...(check ? [{ name: 'ribbit_spending_check_shown', props: { turn: 'R2b', after: 'place' } }] : [])])
 }
 
 function placeChecked(state: ChatState, given: { rent: number; name: string; short: string }): Step {

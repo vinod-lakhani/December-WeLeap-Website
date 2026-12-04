@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -1773,6 +1773,45 @@ describe('rent arm F (Dec 2026): the number first, then "What\'s it for?" as the
     expect(city.state.turn).not.toMatch(/^R2(_reason)?$/)
     expect(facts(city).intent).toBeUndefined()
     expect((await runF([{ text: '71500' }, { text: '99,590' }]))[2].state.turn).toBe('R2_amount')
+  })
+
+  it('comparing: the spending check comes after the first place checked, once, between the card and the next question', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'comparing' }, { chip: CHECK_PLACE_CHIP }, { text: '1450' }, { text: '1700' }, { chip: 'Austin' }])
+    const first = s[4]
+    expect(first.state.turn).toBe('R2b_more')
+    expect(first.messages.map((m) => m.text)).toEqual([first.messages[0].text, placeSpendingCheckText(1450), PLACE_NEXT_TEXT])
+    expect(first.messages[1].appAsk).toMatchObject({ why: 'spending_check', note: placeSpendingCheckNote(1450) })
+    expect(named(first, 'ribbit_spending_check_shown')).toEqual([{ name: 'ribbit_spending_check_shown', props: { turn: 'R2b', after: 'place' } }])
+    for (const later of s.slice(5)) expect(later.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+  })
+
+  it('curious: the spending check at the city answer, above its question, unless an app button was tapped', async () => {
+    const s = await runF([{ text: '71500' }, { chip: 'curious' }, { chip: 'Austin' }])
+    const city = s[3]
+    const msgs = city.messages
+    expect(msgs[msgs.length - 2].appAsk?.why).toBe('spending_check')
+    expect(msgs[msgs.length - 2].text).toBe(RANGE_SPENDING_CHECK_TEXT)
+    expect(msgs[msgs.length - 1].appAsk).toBeUndefined()
+    expect(city.state.ui?.ask ?? '').not.toMatch(/spend/)
+    expect(named(city, 'ribbit_spending_check_shown')).toEqual([{ name: 'ribbit_spending_check_shown', props: { turn: 'R3', after: 'city' } }])
+    // Tapped "See my net worth" (the page sets appTapped): no spending check after it.
+    const tapped: ChatState = { ...s[2].state, facts: { ...s[2].state.facts, appTapped: true } }
+    const after = await reply(tapped, { chip: 'Austin' }, svc())
+    expect(after.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+  })
+
+  it('lease and new job get no later spending check: their card carries the app ask', async () => {
+    for (const intent of ['lease_soon', 'new_job']) {
+      const s = await runF([{ text: '71500' }, { chip: intent }, { chip: 'Austin' }])
+      expect(s[3].messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
+      expect(named(s[3], 'ribbit_spending_check_shown')).toEqual([])
+    }
+    // Control's own comparing pick is unchanged: no spending check after its place.
+    const c = await run('rent', [{ text: '71500' }])
+    const picked: ChatState = { ...c[1].state, facts: { ...c[1].state.facts, intent: 'comparing' } }
+    const asked = await reply(picked, { chip: CHECK_PLACE_CHIP }, svc())
+    const fit = await reply(asked.state, { text: '1450' }, svc())
+    expect(fit.messages.some((m) => m.appAsk?.why === 'spending_check')).toBe(false)
   })
 
   it('a corrected pay after the range gets the new range and "Which city?", not the question again', async () => {
