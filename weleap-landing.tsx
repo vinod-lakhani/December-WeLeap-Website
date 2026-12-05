@@ -221,7 +221,7 @@ function Problem() {
               It’s just unassigned.
             </>
           }
-          sub="A salary is enough to rank one move. The ones after it need what a salary can’t show — your spending, your balances, your plan. Almost nobody has a single place that sees all of it at once."
+          sub="A salary is enough to rank one move. The ones after it need what a salary can’t show: your spending, your balances, your plan. Almost nobody has a single place that sees all of it at once."
         />
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
@@ -287,7 +287,7 @@ const VOICES = [
     ref: "00:45:15",
   },
   {
-    q: "Everyone I hear is just like “max out your account” — okay, but what does that even look like? … it was like a coach almost.",
+    q: "Everyone I hear is just like “max out your account.” Okay, but what does that even look like? … it was like a coach almost.",
     who: "H.C.",
     ctx: "Post-grad, working full-time",
     ref: "00:47:48",
@@ -367,7 +367,7 @@ const STEPS = [
   {
     n: "02",
     t: "Ribbit finds your Leap",
-    d: "He reads your whole picture — cash, debt, 401(k), goals — and ranks every option to find the one that does the most.",
+    d: "He reads your whole picture: cash, debt, 401(k) and goals. Then he ranks every option to find the one that does the most.",
     shot: "/images/product/weekly-focus.jpg",
     w: 1400,
     h: 529,
@@ -376,7 +376,7 @@ const STEPS = [
   {
     n: "03",
     t: "You approve it",
-    d: "See the move, the dollar impact, and exactly what changes — before and after. Tap confirm, or edit it. Nothing happens without you.",
+    d: "See the move, the dollar impact, and exactly what changes, before and after. Tap confirm, or edit it. Nothing happens without you.",
     shot: "/images/product/confirm-goal.png",
     w: 1400,
     h: 1240,
@@ -757,7 +757,7 @@ function NetWorthReveal() {
 
           <p className="mt-4 text-center text-[11.5px] leading-relaxed text-faint">
             Illustrative: ${NW.start.toLocaleString()} starting balance, ${NW.monthly}/month, {(NW.rate * 100).toFixed(0)}%
-            average annual return, versus {(NW.idleRate * 100).toFixed(1)}% in checking. Not a forecast — your numbers
+            average annual return, versus {(NW.idleRate * 100).toFixed(1)}% in checking. Not a forecast. Your numbers
             will differ.
           </p>
         </div>
@@ -775,7 +775,7 @@ function Tools() {
     <Section variant="white" id="tools" className="border-y border-hairline scroll-mt-24">
       <Container maxWidth="wide">
         <SectionHead
-          eyebrow="Free — no signup"
+          eyebrow="Free, no signup"
           title="Try the math before you trust us with anything."
           sub="Answer the question you're actually facing, in under a minute. No account, no email wall."
         />

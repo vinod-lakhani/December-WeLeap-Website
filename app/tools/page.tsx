@@ -90,7 +90,7 @@ const RELATED_READING: readonly RelatedArticle[] = [
   },
   {
     href: '/resources/awareness-to-action',
-    why: 'A calculator hands you a number. This is about the harder part — what has to change once you have it.',
+    why: 'A calculator hands you a number. This is about the harder part: what has to change once you have it.',
   },
   {
     href: '/resources/income-allocation',
@@ -132,7 +132,7 @@ export default function ToolsPage() {
             Answer one money question in under a minute.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-subtle">
-            Built for decisions you're actually facing. Nothing to sign up for — use them, get your number, leave.
+            Built for decisions you're actually facing. Nothing to sign up for. Use them, get your number, leave.
           </p>
         </Container>
       </Section>
@@ -149,7 +149,7 @@ export default function ToolsPage() {
               sequence legible for ~24px, where three headers would cost ~180px
               and split the grid into rows of 3, 4 and 2. */}
           <p className="mx-auto mb-6 max-w-3xl text-center text-[14.5px] leading-relaxed text-subtle">
-            Listed roughly in the order you&rsquo;ll need them &mdash; offer letter, first paycheck, then everything after.
+            Listed roughly in the order you&rsquo;ll need them: offer letter, first paycheck, then everything after.
           </p>
 
           {/* Centred wrap rather than a grid: an odd count in three columns
@@ -171,7 +171,7 @@ export default function ToolsPage() {
               These answer one question. WeLeap answers what to do next.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-[16.5px] leading-relaxed text-subtle">
-              Connect your accounts and Ribbit looks at the whole picture — cash, debt, 401(k), goals — then shows you
+              Connect your accounts and Ribbit looks at the whole picture: cash, debt, 401(k), goals. Then it shows you
               the single move that does the most.
             </p>
             <div className="mt-7">
@@ -191,7 +191,7 @@ export default function ToolsPage() {
             <p className="mb-4 max-w-3xl text-[16.5px] leading-relaxed text-subtle">
               WeLeap is a personal finance app built around <strong className="font-semibold text-ink">Ribbit</strong>,
               an AI financial sidekick for people in their twenties and early thirties. You connect your accounts
-              through Plaid with read-only access, and Ribbit reads the whole picture — cash, debt, 401(k), goals —
+              through Plaid with read-only access, and Ribbit reads the whole picture (cash, debt, 401(k), goals),
               then names the single highest-value move to make next. That move is called a Leap. You approve it before
               anything happens; nothing is automatic and no money moves on its own.
             </p>

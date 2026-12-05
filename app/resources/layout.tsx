@@ -12,14 +12,14 @@ export const metadata: Metadata = {
   // suffix. Re-declaring the template keeps it for children while `default`
   // covers this page itself.
   title: {
-    default: 'Resources — money guides for people who are earning and unsure',
+    default: 'Resources: money guides for people who are earning and unsure',
     template: '%s | WeLeap',
   },
   description:
     'Practical guides on rent, emergency funds, credit, spending and where your surplus should actually go.',
   alternates: { canonical: '/resources' },
   openGraph: {
-    title: 'Resources — money guides for people who are earning and unsure | WeLeap',
+    title: 'Resources: money guides for people who are earning and unsure | WeLeap',
     description: 'Practical guides on rent, emergency funds, credit, spending and where your surplus should actually go.',
     url: '/resources',
     images: [DEFAULT_OG_IMAGE],

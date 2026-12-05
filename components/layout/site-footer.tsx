@@ -61,7 +61,7 @@ export function SiteFooter() {
               className="mb-3.5 h-7 w-auto"
             />
             <p className="max-w-[260px] text-[14.5px] leading-relaxed text-subtle">
-              One clear money move at a time — so you always know what to do next.
+              One clear money move at a time, so you always know what to do next.
             </p>
           </div>
 

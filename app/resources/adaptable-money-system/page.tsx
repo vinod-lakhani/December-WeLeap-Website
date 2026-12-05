@@ -123,8 +123,8 @@ export default function AdaptableMoneySystemPage() {
               </p>
 
               <p>
-                Think of it like a GPS for your money. The route might change—you might hit traffic or take a different
-                turn—but you're always heading toward your final destination. This is how you build momentum without the
+                Think of it like a GPS for your money. The route might change. You might hit traffic or take a different
+                turn, but you're always heading toward your final destination. This is how you build momentum without the
                 guilt or the constant micromanagement.
               </p>
 

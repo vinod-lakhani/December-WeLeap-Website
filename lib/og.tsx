@@ -233,7 +233,7 @@ export function defaultOgImage() {
   })
 }
 
-export const defaultOgAlt = 'WeLeap — one clear money move at a time.'
+export const defaultOgAlt = 'WeLeap: one clear money move at a time.'
 
 /**
  * A tool's card. Text is read out of FREE_TOOLS (via `toolByHref`) so a card
@@ -271,7 +271,7 @@ export function toolsHubOgImage() {
   })
 }
 
-export const toolsHubOgAlt = `WeLeap — ${TOOL_COUNT_WORD_CAP} free money calculators, one question each.`
+export const toolsHubOgAlt = `WeLeap: ${TOOL_COUNT_WORD_CAP} free money calculators, one question each.`
 
 /**
  * A shared claim's card.
@@ -300,5 +300,5 @@ export function claimOgImage({
 /** The `alt` export for a tool route's opengraph-image. */
 export function toolOgAlt(href: string) {
   const tool = toolByHref(href)
-  return tool ? `${tool.name} — ${tool.question}` : defaultOgAlt
+  return tool ? `${tool.name}: ${tool.question}` : defaultOgAlt
 }

@@ -33,7 +33,7 @@ export const CATEGORIES: readonly Category[] = [
     what: 'Robo-advisers',
     examples: 'Automated investing platforms',
     does: 'Manages an investment account for you, for a fee on assets',
-    misses: 'It only sees the account it manages — not your debt, cash or 401(k)',
+    misses: 'It only sees the account it manages, not your debt, cash or 401(k)',
   },
   {
     what: 'WeLeap',

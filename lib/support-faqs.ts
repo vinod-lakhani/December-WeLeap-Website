@@ -23,11 +23,11 @@ export const SUPPORT_EMAIL = 'support@weleap.ai'
 export const SUPPORT_FAQS: readonly FaqItem[] = [
   {
     q: 'How do I close my WeLeap account?',
-    a: 'Open the app, go to Profile, and under Security & Data choose "Close my account". You do not need to email us or ask permission — closing your account is something you do yourself, and it takes effect immediately. It permanently removes your profile, financial information, goals and plan history from our active systems, revokes any connections to your bank accounts so we stop receiving data from them, and ends further emails and texts. It cannot be undone. If you have lost access to the app, email support@weleap.ai from the address on your account and we will close it for you.',
+    a: 'Open the app, go to Profile, and under Security & Data choose "Close my account". You do not need to email us or ask permission. Closing your account is something you do yourself, and it takes effect immediately. It permanently removes your profile, financial information, goals and plan history from our active systems, revokes any connections to your bank accounts so we stop receiving data from them, and ends further emails and texts. It cannot be undone. If you have lost access to the app, email support@weleap.ai from the address on your account and we will close it for you.',
   },
   {
     q: 'Can I delete my data without closing my account?',
-    a: 'Yes. In the same place — Profile, under Security & Data — "Delete my data" erases the information we hold about you while leaving your account open, so you can start again from scratch without signing up a second time. "Close my account" is the option that removes the account itself. If you are not sure which you want, "Download my data" gives you a copy of everything first.',
+    a: 'Yes. In the same place (Profile, under Security & Data), "Delete my data" erases the information we hold about you while leaving your account open, so you can start again from scratch without signing up a second time. "Close my account" is the option that removes the account itself. If you are not sure which you want, "Download my data" gives you a copy of everything first.',
   },
   {
     q: 'How do I get a copy of my data?',

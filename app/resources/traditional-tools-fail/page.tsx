@@ -79,9 +79,9 @@ export default function TraditionalToolsFailPage() {
           <article className="prose prose-lg max-w-none">
             <div className={cn(TYPOGRAPHY.body, "text-gray-700 space-y-4 md:space-y-6")}>
               <p>
-                Most financial tools are glorified rearview mirrors—they track where your money's been. Charts,
+                Most financial tools are glorified rearview mirrors. They track where your money's been. Charts,
                 categories, even little guilt trips when you overspend. It's informative, sure. But if you're the kind of
-                person who's actually looking to build wealth—not just observe it—all those reports won't move you
+                person who's actually looking to build wealth (not just observe it), all those reports won't move you
                 forward.
               </p>
 
@@ -93,7 +93,7 @@ export default function TraditionalToolsFailPage() {
                   tomorrow's smarter move.
                 </li>
                 <li>
-                  <strong>They're inflexible.</strong> Real life isn't a static budget—promotions, side hustles, surprise
+                  <strong>They're inflexible.</strong> Real life isn't a static budget. Promotions, side hustles, surprise
                   expenses all demand financial agility.
                 </li>
                 <li>
@@ -119,7 +119,7 @@ export default function TraditionalToolsFailPage() {
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>2. Act – Turn intention into progress</h3>
               <p>
-                Most people stall at the planning stage. But real momentum comes from action—setting up auto-saves,
+                Most people stall at the planning stage. But real momentum comes from action: setting up auto-saves,
                 automating investments, using your raise with purpose instead of letting it slip away.
               </p>
               <p>
@@ -134,12 +134,12 @@ export default function TraditionalToolsFailPage() {
               </p>
               <p>
                 <strong>Example:</strong> A raise? Increase your debt payments. Unexpected bill? Hit pause for a
-                month—without dismantling your entire plan.
+                month, without dismantling your entire plan.
               </p>
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>Takeaway</h3>
               <p>
-                If you're serious about building wealth—not just tracking your expenses—ditch tools that only look back.
+                If you're serious about building wealth (not just tracking your expenses), ditch tools that only look back.
                 Choose one that helps you decide where your money goes next.
               </p>
               <p>

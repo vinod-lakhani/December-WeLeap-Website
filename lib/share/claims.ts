@@ -72,7 +72,7 @@ export async function resolveShareClaim(
       // repeating both here padded the hero to three lines of centred text and
       // said nothing new. This states the one thing the tool does differently.
       supporting:
-        'The 30% rule is quoted on gross pay. This applies it to take-home — which is why the number moves.',
+        'The 30% rule is quoted on gross pay. This applies it to take-home, which is why the number moves.',
       eyebrow: 'Rent reality check',
       toolHref: '/how-much-rent-can-i-afford',
       ctaLabel: 'Work out my rent range →',

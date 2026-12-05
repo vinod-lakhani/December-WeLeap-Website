@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
               <section className="space-y-3 md:space-y-4">
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>Your Rights and Choices</h2>
                 <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.subtext, "text-gray-700")}>
-                  <li>You can view, update, or delete your data at any time. Both are available directly in the app under Profile &mdash; see <strong>Closing Your Account</strong> below.</li>
+                  <li>You can view, update, or delete your data at any time. Both are available directly in the app under Profile. See <strong>Closing Your Account</strong> below.</li>
                   <li>You can opt out of marketing emails by using the unsubscribe link in our emails.</li>
                   <li>You can opt out of SMS messages by replying <strong>STOP</strong>.</li>
                   <li>You can choose not to connect financial accounts or disconnect connected accounts where supported.</li>
@@ -203,7 +203,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.subtext, "text-gray-700")}>
                   <li><strong>Right to know:</strong> to request the categories and specific pieces of personal information we have collected about you, the sources, the purposes, and the categories of third parties we disclose it to. You can get a copy yourself at any time using <strong>Download my data</strong> under Profile.</li>
-                  <li><strong>Right to delete:</strong> to request deletion of the personal information we hold about you, subject to the exceptions the law allows. You can also do this yourself at any time using <strong>Delete my data</strong> or <strong>Close my account</strong> under Profile &mdash; see <strong>Closing Your Account</strong> above.</li>
+                  <li><strong>Right to delete:</strong> to request deletion of the personal information we hold about you, subject to the exceptions the law allows. You can also do this yourself at any time using <strong>Delete my data</strong> or <strong>Close my account</strong> under Profile. See <strong>Closing Your Account</strong> above.</li>
                   <li><strong>Right to correct:</strong> to request that we correct inaccurate personal information.</li>
                   <li><strong>Right to opt out of sale or sharing:</strong> we do not sell personal information, and we do not share it for cross-context behavioral advertising. Our ad measurement only counts whether one of our own ads led to a visit or sign-up; we do not use it to retarget you or build advertising audiences, so there is nothing here to opt out of. If that ever changes we will update this policy and provide a way to opt out before it does.</li>
                   <li><strong>Right to limit use of sensitive personal information:</strong> financial account information is treated as sensitive personal information under California law. We use it only to provide the service you asked for, and not to infer characteristics about you.</li>

@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   // title.template, so this string plus nine characters is what renders.
   title: 'What is saving monthly worth? Free calculator',
   description:
-    'See what any monthly amount is worth after 1, 10 and 30 years — invested at an assumed 7% return, held as cash, or put against debt. Free, no account.',
+    'See what any monthly amount is worth after 1, 10 and 30 years: invested at an assumed 7% return, held as cash, or put against debt. Free, no account.',
   alternates: { canonical: '/what-is-saving-monthly-worth' },
   openGraph: {
     // Spelled out with the brand because openGraph.title does not inherit
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     // what `title` above renders; these two must stay in step.
     title: 'What is saving monthly worth? Free calculator | WeLeap',
     description:
-      'See what any monthly amount is worth after 1, 10 and 30 years — invested at an assumed 7% return, held as cash, or put against debt. Free, no account.',
+      'See what any monthly amount is worth after 1, 10 and 30 years: invested at an assumed 7% return, held as cash, or put against debt. Free, no account.',
     url: '/what-is-saving-monthly-worth',
   },
 }
@@ -99,23 +99,23 @@ const TABLE = AMOUNTS.map((monthly) => {
 const STEPS: readonly MethodStep[] = [
   {
     t: 'Investing: monthly contributions, compounded at an assumed 7%',
-    d: 'The investing model is the standard future-value-of-an-annuity formula: each monthly contribution is compounded at one twelfth of 7% for every month left in the horizon, and the results are added up. At $150 a month that comes to about $1,859 after a year, about $25,963 after ten years and about $182,996 after thirty — of which $54,000 is money you paid in and roughly $129,000 is growth. 7% is an assumption this calculator applies, not a rate anyone is offering you, and the arithmetic would be exactly as confident at 4% or at 10%.',
+    d: 'The investing model is the standard future-value-of-an-annuity formula: each monthly contribution is compounded at one twelfth of 7% for every month left in the horizon, and the results are added up. At $150 a month that comes to about $1,859 after a year, about $25,963 after ten years and about $182,996 after thirty, of which $54,000 is money you paid in and roughly $129,000 is growth. 7% is an assumption this calculator applies, not a rate anyone is offering you, and the arithmetic would be exactly as confident at 4% or at 10%.',
   },
   {
     t: 'The 7% is a long-run real rate, so the output is in today’s dollars',
-    d: 'The figure used here is a real — inflation-adjusted — return, the convention most retirement projections follow for a diversified stock portfolio. That means the numbers are meant to be read in today’s purchasing power rather than as the dollar figure that would appear on a statement in thirty years, which inflation would make larger and worth no more. It also means you should not subtract inflation from these results a second time. The rate is fixed at 7% in this version of the tool: the amount, the use of funds and the debt APR are yours to change, the investing rate is not yet.',
+    d: 'The figure used here is a real (inflation-adjusted) return, the convention most retirement projections follow for a diversified stock portfolio. That means the numbers are meant to be read in today’s purchasing power rather than as the dollar figure that would appear on a statement in thirty years, which inflation would make larger and worth no more. It also means you should not subtract inflation from these results a second time. The rate is fixed at 7% in this version of the tool: the amount, the use of funds and the debt APR are yours to change, the investing rate is not yet.',
   },
   {
     t: 'Cash: the deposits, and nothing else',
-    d: 'Money held as cash is shown as the sum of what you put in — $150 a month for ten years is $18,000, full stop. That is deliberately unflattering and it is the honest comparison against a real return: cash keeps its number and loses purchasing power at the rate of inflation, which is the price of being able to reach it tomorrow. It is the right home for an emergency fund and the wrong home for money with a thirty-year job.',
+    d: 'Money held as cash is shown as the sum of what you put in: $150 a month for ten years is $18,000, full stop. That is deliberately unflattering and it is the honest comparison against a real return: cash keeps its number and loses purchasing power at the rate of inflation, which is the price of being able to reach it tomorrow. It is the right home for an emergency fund and the wrong home for money with a thirty-year job.',
   },
   {
     t: 'Debt: interest avoided, estimated rather than amortised',
-    d: 'Paying extra against a balance is modelled as interest you stop paying rather than a return you earn, because that is what it is — and at a 22% APR, interest avoided is a guaranteed 22%, higher than any expected market return, which is why debt usually wins this comparison outright. The estimate is deliberately simple: the extra principal you paid, multiplied by the APR, halved to reflect that the average dollar sits for roughly half the period. It is a sense of scale over one to a few years, not a payoff schedule, and it overstates the long horizons badly — a real balance gets cleared, at which point there is no more interest to avoid. For an actual payoff date, use the credit card calculator linked below.',
+    d: 'Paying extra against a balance is modelled as interest you stop paying rather than a return you earn, because that is what it is. At a 22% APR, interest avoided is a guaranteed 22%, higher than any expected market return, which is why debt usually wins this comparison outright. The estimate is deliberately simple: the extra principal you paid, multiplied by the APR, halved to reflect that the average dollar sits for roughly half the period. It is a sense of scale over one to a few years, not a payoff schedule, and it overstates the long horizons badly. A real balance gets cleared, at which point there is no more interest to avoid. For an actual payoff date, use the credit card calculator linked below.',
   },
   {
-    t: 'One, ten and thirty years — and negative numbers too',
-    d: 'The three horizons are shown together because the argument for starting early is nearly invisible at one year and overwhelming at thirty: with $150 a month invested at 7%, the third decade adds more than the first two combined. The monthly amount also runs negative, down to -$1,000, which reads the calculation backwards — what a subscription you keep, or a saving you stop, costs the same future.',
+    t: 'One, ten and thirty years, and negative numbers too',
+    d: 'The three horizons are shown together because the argument for starting early is nearly invisible at one year and overwhelming at thirty: with $150 a month invested at 7%, the third decade adds more than the first two combined. The monthly amount also runs negative, down to -$1,000, which reads the calculation backwards: what a subscription you keep, or a saving you stop, costs the same future.',
   },
 ]
 
@@ -130,7 +130,7 @@ const STEPS: readonly MethodStep[] = [
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/how-should-i-split-my-paycheck',
-    why: 'This page starts from a monthly amount you type in. That one derives it: take-home pay for your salary and state, minus essentials, then the order the surplus should go in — match, buffer, debt, retirement, the rest.',
+    why: 'This page starts from a monthly amount you type in. That one derives it: take-home pay for your salary and state, minus essentials, then the order the surplus should go in: match, buffer, debt, retirement, the rest.',
   },
   {
     href: '/credit-card-payoff',
@@ -218,7 +218,7 @@ export default function NetWorthImpactPage() {
             three different ways: invested and compounding at an assumed 7% return, held as cash with no growth at
             all, or put against a debt where the payoff is the interest you stop paying. Saving $150 a month and
             investing it comes to about $1,859 after a year, about $25,963 after ten years and about $182,996 after
-            thirty — of which $54,000 is what you paid in. Built for anyone deciding whether a small, repeatable
+            thirty, of which $54,000 is what you paid in. Built for anyone deciding whether a small, repeatable
             amount is worth the trouble, and the 7% is an assumption the model applies, not a return anyone can
             promise.
           </>
@@ -234,7 +234,7 @@ export default function NetWorthImpactPage() {
             </h2>
             <p className="mx-auto mb-8 max-w-2xl text-center text-base leading-relaxed text-subtle">
               Common monthly amounts, invested and compounded at the same assumed 7% the calculator uses. The last
-              column is the part that is growth rather than money you paid in — which is small at ten years and larger
+              column is the part that is growth rather than money you paid in. It is small at ten years and larger
               than the contributions themselves at thirty.
             </p>
 
@@ -285,7 +285,7 @@ export default function NetWorthImpactPage() {
 
       <Caveat label="What this can’t see:">
         that you will not actually contribute the same amount for thirty years, that markets deliver nothing like a
-        smooth 7% — some years are large losses — and that the order the returns arrive in changes the ending balance
+        smooth 7% (some years are large losses), and that the order the returns arrive in changes the ending balance
         enormously over a working life. A 7% real return is a planning convention, not a forecast and not a product
         anyone is selling you; a different assumption gives a different answer, and no assumption makes the outcome
         certain. Read the output as a sense of scale rather than a balance on a date. Everything here is an estimate for

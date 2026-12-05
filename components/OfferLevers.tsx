@@ -39,7 +39,7 @@ export function OfferLevers({ levers, fromLetter }: { levers: Lever[]; fromLette
           negotiate." So it says the thing first, and links the how-to. */}
       <p className="mb-3 rounded-lg bg-[#F3F7F3] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-gray-800">
         <strong className="font-bold">If this is the first number they gave you, it isn&apos;t the last.</strong>{' '}
-        Asking, politely, is a normal part of accepting an offer — and a higher starting base is carried into every
+        Asking, politely, is a normal part of accepting an offer. A higher starting base is carried into every
         raise after it.{' '}
         <Link
           href="/resources/negotiate-your-offer"

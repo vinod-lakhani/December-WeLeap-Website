@@ -13,11 +13,11 @@ import { ArticleJsonLd } from '@/components/ArticleJsonLd'
 export const metadata: Metadata = {
   title: 'Stop guessing your emergency fund',
   description:
-    'Three months, six months — the standard advice ignores the two things that actually decide your number.',
+    'Three months, six months. The standard advice ignores the two things that actually decide your number.',
   alternates: { canonical: '/resources/emergency-fund-guess' },
   openGraph: {
     title: 'Stop guessing your emergency fund | WeLeap',
-    description: 'Three months, six months — the standard advice ignores the two things that actually decide your number.',
+    description: 'Three months, six months. The standard advice ignores the two things that actually decide your number.',
     url: '/resources/emergency-fund-guess',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -58,7 +58,7 @@ export default function EmergencyFundGuessPage() {
           <div className="my-6 md:my-8">
             <Image
               src="/images/emergency-fund-illustration.png"
-              alt="Emergency fund — find your personalized target"
+              alt="Emergency fund: find your personalized target"
               width={1024}
               height={558}
               priority
@@ -87,7 +87,7 @@ export default function EmergencyFundGuessPage() {
               </p>
 
               <p>
-                But the moment you asked one more question—why that number?—the confidence usually faded. Not because people were wrong, but because the answer wasn&apos;t really theirs. It was something they had picked up along the way, repeated enough times that it started to feel personal.
+                But the moment you asked one more question (why that number?), the confidence usually faded. Not because people were wrong, but because the answer wasn&apos;t really theirs. It was something they had picked up along the way, repeated enough times that it started to feel personal.
               </p>
 
               <p>

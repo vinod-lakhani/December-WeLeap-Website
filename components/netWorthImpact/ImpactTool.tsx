@@ -435,7 +435,7 @@ export function ImpactTool() {
         // tool uses, so the responses still pool.
         question="Would this change what you save each month?"
         buttonLabels={{
-          yes: "Yes — I'd save more",
+          yes: "Yes, I'd save more",
           not_sure: 'Maybe',
           no: 'No change',
         }}
@@ -456,8 +456,8 @@ export function ImpactTool() {
       <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
         <p className="font-medium text-[#111827] mb-1">Assumptions</p>
         <ul className="list-disc list-inside space-y-0.5 text-gray-600">
-          <li>Investing assumes a 7% real (inflation-adjusted) return — an assumption, not a guarantee.</li>
-          <li>Cash uses 0% real — no growth, just deposits.</li>
+          <li>Investing assumes a 7% real (inflation-adjusted) return. That is an assumption, not a guarantee.</li>
+          <li>Cash uses 0% real: no growth, just deposits.</li>
           <li>Debt uses APR avoided (simplified estimate, not a payoff schedule).</li>
         </ul>
         <p className="mt-2 text-xs text-gray-500">Estimates only. Not financial advice.</p>

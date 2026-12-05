@@ -395,14 +395,14 @@ export function ResultsCards({
                   {marketRentComparison === 'above'
                     ? 'Runs higher than your range'
                     : marketRentComparison === 'below'
-                    ? 'Below your range — room to save'
+                    ? 'Below your range: room to save'
                     : 'Overlaps your range'}
                 </p>
                 <p className="mt-2.5 text-[13px] leading-relaxed text-subtle">
                   {marketRentComparison === 'above'
                     ? 'Most people starting out get roommates or trade space for flexibility.'
                     : marketRentComparison === 'below'
-                    ? 'You have more room than the average renter here — worth banking the difference.'
+                    ? 'You have more room than the average renter here. Worth banking the difference.'
                     : 'Plenty of options fit, but the top of the market will feel tight.'}
                 </p>
               </div>

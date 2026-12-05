@@ -9,11 +9,11 @@ import { TOOL_COUNT } from "@/lib/tools"
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'What WeLeap costs, and what you get for it. Start free — the tools need no account at all.',
+    'What WeLeap costs, and what you get for it. Start free. The tools need no account at all.',
   alternates: { canonical: '/pricing' },
   openGraph: {
     title: 'Pricing | WeLeap',
-    description: 'What WeLeap costs, and what you get for it. Start free — the tools need no account at all.',
+    description: 'What WeLeap costs, and what you get for it. Start free. The tools need no account at all.',
     url: '/pricing',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 
 const NOW = [
-  "Your weekly Leap — the single move that does the most",
+  "Your weekly Leap: the single move that does the most",
   "Full picture: cash, debt, 401(k), goals",
   "Ask Ribbit anything, in plain English",
   // Was hardcoded "six" while the site shipped seven, on the one page whose
@@ -32,21 +32,21 @@ const NOW = [
 const FOUNDING = [
   "Recognition as a founding supporter",
   "Priority support",
-  "Locked-in pricing — our lowest rate, for life",
+  "Locked-in pricing: our lowest rate, for life",
 ]
 
 const FAQS = [
   {
     q: "Do you have multiple plans?",
-    a: "Not right now. Everyone gets the same experience, free, during early access. We'll introduce paid plans once we've earned it — and Founding Members keep their perks and lock in the lowest rate.",
+    a: "Not right now. Everyone gets the same experience, free, during early access. We'll introduce paid plans once we've earned it. Founding Members keep their perks and lock in the lowest rate.",
   },
   {
     q: "Who is a Founding Member?",
-    a: "The first 500 signups, automatically. No extra step and no checkout — it's a thank-you for helping us build.",
+    a: "The first 500 signups, automatically. No extra step and no checkout. It's a thank-you for helping us build.",
   },
   {
     q: "How do you make money?",
-    a: "Eventually, a simple subscription. If we ever earn a referral fee from a financial product, we disclose it on the spot. We never earn more by steering you toward a worse option — that's the whole point.",
+    a: "Eventually, a simple subscription. If we ever earn a referral fee from a financial product, we disclose it on the spot. We never earn more by steering you toward a worse option. That's the whole point.",
   },
   {
     q: "Do you move my money?",
@@ -54,7 +54,7 @@ const FAQS = [
   },
   {
     q: "Is my financial data secure?",
-    a: "We connect through Plaid with read-only access — the same infrastructure your other financial apps use. We don't store your banking credentials, and we don't sell your data.",
+    a: "We connect through Plaid with read-only access, the same infrastructure your other financial apps use. We don't store your banking credentials, and we don't sell your data.",
   },
   {
     q: "What if it doesn't work for me?",
@@ -75,7 +75,7 @@ export default function PricingPage() {
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-subtle">
             One experience, free during early access. We'll introduce paid plans only once the product has proven
-            itself — and the first 500 members lock in our lowest rate for life.
+            itself. The first 500 members lock in our lowest rate for life.
           </p>
         </Container>
       </Section>

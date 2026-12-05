@@ -113,7 +113,7 @@ export default function ResourcesPage() {
                 {TOOL_COUNT_WORD.charAt(0).toUpperCase() + TOOL_COUNT_WORD.slice(1)} calculators for the decision in front of you.
               </h2>
               <p className="max-w-xl text-[16px] leading-relaxed text-subtle">
-                Rent, offer letters, credit-card payoff, emergency fund and more — each answers one real question in
+                Rent, offer letters, credit-card payoff, emergency fund and more. Each answers one real question in
                 under a minute.
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function ResourcesPage() {
         <Container maxWidth="narrow">
           <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mb-3 md:mb-4")}>Stay Updated</h2>
           <p className={cn(TYPOGRAPHY.body, "text-gray-600 mb-6 md:mb-8")}>
-            Don't miss a Leap. Get one actionable financial tip every week—no spam, just strategy.
+            Don't miss a Leap. Get one actionable financial tip every week. No spam, just strategy.
           </p>
           <Button 
             onClick={handleSubscribe}

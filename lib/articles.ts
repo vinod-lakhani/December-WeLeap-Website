@@ -47,7 +47,7 @@ export const ARTICLES: readonly Article[] = [
     href: '/resources/featured-article',
     title: 'Real Finance for Real Life: Why We Built WeLeap',
     excerpt:
-      "We didn't set out to build another budgeting app. We built WeLeap because the system is broken — and it's failing the very people it claims to serve.",
+      "We didn't set out to build another budgeting app. We built WeLeap because the system is broken, and it's failing the very people it claims to serve.",
     description: 'A closer look at one money decision worth getting right.',
     datePublished: '2025-12-18',
     author: 'Vinod Lakhani',
@@ -115,7 +115,7 @@ export const ARTICLES: readonly Article[] = [
     href: '/resources/awareness-to-action',
     title: 'From Awareness to Action: Escaping the Passive Budgeting Trap',
     excerpt:
-      'You checked your budget, saw the pie chart, nodded in recognition—and kept spending the same way. Break free from passive budgeting and turn financial awareness into real action.',
+      'You checked your budget, saw the pie chart, nodded in recognition, and kept spending the same way. Break free from passive budgeting and turn financial awareness into real action.',
     description:
       'Knowing where your money goes changes nothing on its own. What turns awareness into a decision.',
     datePublished: '2025-07-07',
@@ -127,7 +127,7 @@ export const ARTICLES: readonly Article[] = [
   },
   {
     href: '/resources/financial-autopilot',
-    title: "Financial Autopilot Isn't Lazy — It's Smart",
+    title: "Financial Autopilot Isn't Lazy. It's Smart",
     excerpt:
       'True automation turns your priorities into rules that run in the background, freeing up brain-space while staying aligned with your goals. Learn how to build a system that works for you.',
     description:
@@ -145,7 +145,7 @@ export const ARTICLES: readonly Article[] = [
     excerpt:
       'Learn why this happens and how to restructure your money habits for lasting control. This common experience has less to do with budgeting skills and more to do with how money flows through your life.',
     description:
-      'The gap between signing a lease and realising what it left you — and how to see it before you sign.',
+      'The gap between signing a lease and realising what it left you, and how to see it before you sign.',
     datePublished: '2025-08-18',
     author: 'Vinod Lakhani',
     readMinutes: 5,
@@ -186,9 +186,9 @@ export const ARTICLES: readonly Article[] = [
     href: '/resources/emergency-fund-guess',
     title: "Most people don't have an emergency fund. They have a guess.",
     excerpt:
-      'Why clarity—not just a number—changes everything. See your path, not just the target.',
+      'Why clarity, not just a number, changes everything. See your path, not just the target.',
     description:
-      'Three months, six months — the standard advice ignores the two things that actually decide your number.',
+      'Three months, six months: the standard advice ignores the two things that actually decide your number.',
     datePublished: '2026-03-21',
     author: 'Vinod Lakhani',
     readMinutes: 5,

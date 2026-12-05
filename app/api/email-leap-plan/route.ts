@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
             ${leapSummary}. ${annualFormatted ? `Annual contribution increase: ${annualFormatted}. ` : ''}${deltaFormatted ? `30-year compounded value: ~${deltaFormatted} in projected net worth.` : ''}
           </p>
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-bottom: 24px;">
-            Unlock your full money plan — emergency fund target, high-APR debt, and retirement vs brokerage split — in one place.
+            Unlock your full money plan in one place: emergency fund target, high-APR debt, and retirement vs brokerage split.
           </p>
           <div style="text-align: center; margin: 32px 0;">
             <a href="${allocatorUrl}" style="display: inline-block; background-color: #3F6B42; color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
             This link opens your money plan with the numbers you entered prefilled. Takes about 2 minutes to complete.
           </p>
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 24px;">
-            — WeLeap
+            WeLeap
           </p>
         </div>
       `,

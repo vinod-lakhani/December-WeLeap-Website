@@ -55,7 +55,7 @@ export default function CreditScoreMythsPage() {
           </h1>
 
           <p className={cn(TYPOGRAPHY.body, "text-gray-600 leading-relaxed mb-6 md:mb-8")}>
-            Separate fact from fiction and learn what actually impacts your credit score—and what doesn't.
+            Separate fact from fiction and learn what actually impacts your credit score, and what doesn't.
           </p>
 
           <div className="my-6 md:my-8">
@@ -78,7 +78,7 @@ export default function CreditScoreMythsPage() {
           <article className="prose prose-lg max-w-none">
             <div className={cn(TYPOGRAPHY.body, "text-gray-700 space-y-4 md:space-y-6")}>
               <p>
-                Your credit score—those three magical digits—can determine whether you get approved for an apartment, car
+                Your credit score (those three magical digits) can determine whether you get approved for an apartment, car
                 loan, or mortgage, and at what interest rate. Despite its importance, credit scores are surrounded by
                 myths, misconceptions, and straight-up bad advice. Let's separate fact from fiction and understand what
                 really moves the needle on your credit score.
@@ -138,7 +138,7 @@ export default function CreditScoreMythsPage() {
               <p>
                 Closing credit cards can actually hurt your score in two ways: (1) it reduces your total available credit,
                 increasing your credit utilization ratio, and (2) it shortens your credit history length. Unless the card
-                has an annual fee you can't justify, keep old cards open—even if you barely use them.
+                has an annual fee you can't justify, keep old cards open, even if you barely use them.
               </p>
 
               <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>
@@ -152,7 +152,7 @@ export default function CreditScoreMythsPage() {
               <p>
                 This is one of the most expensive myths. You don't need to pay interest to build credit. Pay off your
                 balance in full every month. Your credit score benefits from having accounts and using them
-                responsibly—not from carrying debt and paying interest.
+                responsibly, not from carrying debt and paying interest.
               </p>
 
               <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>Myth #4: Income Affects Your Credit Score</h2>
@@ -164,7 +164,7 @@ export default function CreditScoreMythsPage() {
               <p>
                 Your salary, net worth, or bank account balance don't directly impact your credit score. Credit scoring
                 models only look at your borrowing and repayment behavior. That said, income matters when lenders evaluate
-                your loan applications—but it's not part of your score calculation.
+                your loan applications. But it's not part of your score calculation.
               </p>
 
               <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>Myth #5: All Debt Is Bad for Your Credit</h2>
@@ -190,7 +190,7 @@ export default function CreditScoreMythsPage() {
               <p>
                 While paying off debt is financially smart, it doesn't always immediately boost your score. In fact,
                 closing an installment loan (like a car loan) can sometimes cause a small, temporary dip because you're
-                losing an active credit account. Don't let this stop you from paying off debt—the long-term benefit far
+                losing an active credit account. Don't let this stop you from paying off debt. The long-term benefit far
                 outweighs any short-term score fluctuation.
               </p>
 
@@ -214,7 +214,7 @@ export default function CreditScoreMythsPage() {
                 <div className="border-l-4 border-green-500 pl-4 md:pl-6">
                   <h4 className={cn("text-xl font-semibold text-gray-900 mb-2", TYPOGRAPHY.h3)}>✅ Keep Credit Utilization Below 30%</h4>
                   <p>
-                    If your credit limit is $10,000, keep your balance below $3,000. Lower is even better—ideally under
+                    If your credit limit is $10,000, keep your balance below $3,000. Lower is even better: ideally under
                     10%. High utilization signals financial stress to lenders.
                   </p>
                 </div>
@@ -223,7 +223,7 @@ export default function CreditScoreMythsPage() {
                   <h4 className={cn("text-xl font-semibold text-gray-900 mb-2", TYPOGRAPHY.h3)}>✅ Become an Authorized User</h4>
                   <p>
                     If someone with good credit adds you as an authorized user on their card, their positive payment
-                    history can help build your score—even if you never use the card.
+                    history can help build your score, even if you never use the card.
                   </p>
                 </div>
 
@@ -249,7 +249,7 @@ export default function CreditScoreMythsPage() {
               <p>
                 Don't fall for credit score myths that cost you money or hurt your financial progress. The formula is
                 simpler than you think: pay on time, keep utilization low, maintain old accounts, and be patient. Your
-                credit score isn't a mystery—it's a reflection of your financial habits.
+                credit score isn't a mystery. It's a reflection of your financial habits.
               </p>
 
               <div className="bg-brand-50 p-6 md:p-8 rounded-lg my-6 md:my-8">

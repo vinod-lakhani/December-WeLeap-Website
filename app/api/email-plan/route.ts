@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
           </p>
           
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
-            Here's your <strong>Day 1 Playbook</strong> — built from the salary and rent details you just entered.
+            Here's your <strong>Day 1 Playbook</strong>, built from the salary and rent details you just entered.
           </p>
           
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
             <li style="margin-bottom: 8px;"><strong>Your real take-home pay</strong> (after taxes)</li>
             <li style="margin-bottom: 8px;"><strong>Your rent impact</strong> on monthly cash flow</li>
             <li style="margin-bottom: 8px;"><strong>How much flexibility you actually have</strong> once fixed costs are covered</li>
-            <li style="margin-bottom: 8px;">Where things could get tight — <em>before</em> they become a problem</li>
+            <li style="margin-bottom: 8px;">Where things could get tight, <em>before</em> they become a problem</li>
           </ul>
           
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-bottom: 24px;">
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
           </p>
           
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-bottom: 24px;">
-            For now, save this email — it's your <strong>Day 1 reference point</strong>.
+            For now, save this email. It's your <strong>Day 1 reference point</strong>.
           </p>
           
           <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 32px; margin-bottom: 8px;">

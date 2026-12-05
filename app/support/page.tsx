@@ -41,7 +41,7 @@ import { cn } from '@/lib/utils'
  */
 
 const DESCRIPTION =
-  'Get help with WeLeap — closing your account, downloading your data, bank connections, emails and texts. Email support@weleap.ai and we reply within 2 business days.'
+  'Get help with WeLeap: closing your account, downloading your data, bank connections, emails and texts. Email support@weleap.ai and we reply within 2 business days.'
 
 export const metadata: Metadata = {
   title: 'Support',
@@ -187,8 +187,8 @@ export default function SupportPage() {
                 </table>
               </div>
               <p className={cn(TYPOGRAPHY.subtext, 'text-gray-700')}>
-                Everything else &mdash; what we collect, how bank connections work through Plaid,
-                and your rights under state privacy law &mdash; is in our{' '}
+                Everything else (what we collect, how bank connections work through Plaid,
+                and your rights under state privacy law) is in our{' '}
                 <Link href="/privacy-policy" className="text-primary-600 hover:underline">
                   privacy policy
                 </Link>
@@ -233,8 +233,8 @@ export default function SupportPage() {
                 <li>
                   <Link href="/privacy-policy" className="text-primary-600 hover:underline">
                     Privacy policy
-                  </Link>{' '}
-                  — what we collect, how long we keep it, and your rights.
+                  </Link>
+                  : what we collect, how long we keep it, and your rights.
                 </li>
                 <li>
                   <Link href="/terms-of-service" className="text-primary-600 hover:underline">
@@ -244,14 +244,14 @@ export default function SupportPage() {
                 <li>
                   <Link href="/sms-notifications" className="text-primary-600 hover:underline">
                     SMS notifications
-                  </Link>{' '}
-                  — opting in, opting out, and the keywords.
+                  </Link>
+                  : opting in, opting out, and the keywords.
                 </li>
                 <li>
                   <Link href="/tools" className="text-primary-600 hover:underline">
                     Free tools
-                  </Link>{' '}
-                  — calculators that need no account at all.
+                  </Link>
+                  : calculators that need no account at all.
                 </li>
               </ul>
             </section>

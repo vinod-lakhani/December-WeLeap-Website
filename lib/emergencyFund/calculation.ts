@@ -126,22 +126,22 @@ function generateRecommendation(inputs: EmergencyFundInputs, targetMonths: numbe
   let primaryReason: string;
   if (incomeStability === 'freelance' && hasDependents) {
     primaryReason =
-      'With freelance income and dependents counting on you, a disruption carries a higher cost — you can\'t easily cut back when others are relying on your earnings.';
+      'With freelance income and dependents counting on you, a disruption carries a higher cost. You can\'t easily cut back when others are relying on your earnings.';
   } else if (incomeStability === 'freelance') {
     primaryReason =
-      'Freelance or unpredictable income means slow periods and client gaps are a real risk — a longer runway gives you time to adjust without going into debt.';
+      'Freelance or unpredictable income means slow periods and client gaps are a real risk. A longer runway gives you time to adjust without going into debt.';
   } else if (incomeStability === 'somewhat_variable' && hasDependents) {
     primaryReason =
       'Variable income combined with dependents means a bad month can quickly become a financial crisis without a buffer to absorb the gap.';
   } else if (incomeStability === 'somewhat_variable') {
     primaryReason =
-      'Variable income means some months will fall short — a buffer sized to your situation gives you time to adjust without reaching for credit.';
+      'Variable income means some months will fall short. A buffer sized to your situation gives you time to adjust without reaching for credit.';
   } else if (hasDependents) {
     primaryReason =
-      'Even with stable income, dependents raise the stakes if anything goes wrong — a larger buffer protects the people relying on you.';
+      'Even with stable income, dependents raise the stakes if anything goes wrong. A larger buffer protects the people relying on you.';
   } else {
     primaryReason =
-      'Your income is stable and your risk profile is relatively low — this target covers most disruptions without over-saving.';
+      'Your income is stable and your risk profile is relatively low. This target covers most disruptions without over-saving.';
   }
 
   // Secondary color based on expense pressure or CC debt
@@ -154,10 +154,10 @@ function generateRecommendation(inputs: EmergencyFundInputs, targetMonths: numbe
       ' Your expenses are a significant share of income, which pushed the recommendation slightly above the standard 3-month rule.';
   } else if (creditCardDebt === 'yes') {
     secondary =
-      ' Carrying credit card debt is also a factor — an emergency fund helps you weather a shock without adding to that balance.';
+      ' Carrying credit card debt is also a factor. An emergency fund helps you weather a shock without adding to that balance.';
   } else if (creditCardDebt === 'occasionally') {
     secondary =
-      ' Occasionally carrying credit card debt signals that cash flow gets tight — a solid buffer helps prevent that from becoming a pattern.';
+      ' Occasionally carrying credit card debt signals that cash flow gets tight. A solid buffer helps prevent that from becoming a pattern.';
   }
 
   const intro = `We recommend ${bufferDesc} ${targetMonths}-month emergency fund for your situation.`;

@@ -51,25 +51,23 @@ export default function CreateLinkPage() {
               <dl className="mt-3 space-y-2.5 text-sm leading-relaxed text-subtle">
                 <div>
                   <dt className="inline font-semibold text-ink">Source</dt>
-                  <dd className="inline"> — who is sending. A person or a programme, never a platform.</dd>
+                  <dd className="inline">: who is sending. A person or a programme, never a platform.</dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-ink">Medium</dt>
-                  <dd className="inline"> — the mechanism. Referral, campus, social, dm.</dd>
+                  <dd className="inline">: the mechanism. Referral, campus, social, dm.</dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-ink">Campaign</dt>
                   <dd className="inline">
-                    {' '}
-                    — the effort plus the month, so the same push in two different months can be
+                    : the effort plus the month, so the same push in two different months can be
                     compared instead of merged.
                   </dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-ink">Content</dt>
                   <dd className="inline">
-                    {' '}
-                    — the individual person or channel. Keeping the programme in Source and the
+                    : the individual person or channel. Keeping the programme in Source and the
                     person in Content is what lets every ambassador stay separately countable while
                     the programme still totals under one number, and it means adding the twelfth
                     ambassador is a new value rather than a new scheme.

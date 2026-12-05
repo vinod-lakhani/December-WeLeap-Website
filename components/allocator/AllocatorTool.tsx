@@ -776,7 +776,7 @@ export function AllocatorTool() {
                         ? `$${Math.round(netTakeHomeAtTarget401k).toLocaleString()}`
                         : prefill.estimatedNetMonthlyIncome != null
                           ? `$${Math.round(prefill.estimatedNetMonthlyIncome).toLocaleString()}`
-                          : '—'}
+                          : 'Not calculated yet'}
                     </p>
                     {netTakeHomeAtTarget401k > 0 && (
                       <p className="text-xs text-gray-500 mt-0.5">
@@ -787,7 +787,7 @@ export function AllocatorTool() {
                             prefill carries a stale one. */}
                         At your {formatPct(effectiveTarget401kPct)} 401(k) target
                         {netTakeHomeMonthly > netTakeHomeAtTarget401k
-                          ? ` — $${Math.round(netTakeHomeMonthly - netTakeHomeAtTarget401k).toLocaleString()} less than today, because more of your pay goes in pre-tax.`
+                          ? `, $${Math.round(netTakeHomeMonthly - netTakeHomeAtTarget401k).toLocaleString()} less than today, because more of your pay goes in pre-tax.`
                           : '.'}
                       </p>
                     )}
@@ -903,7 +903,7 @@ export function AllocatorTool() {
                     {stubMaxedOut && (
                       <p className="mt-1 text-[12.5px] leading-relaxed text-[#2d5a26]">
                         Your stub shows you have already reached this year&apos;s 401(k) limit. This
-                        is your year-to-date rate — the current period shows nothing going in
+                        is your year-to-date rate. The current period shows nothing going in
                         because there is nothing left to defer.
                       </p>
                     )}
@@ -1107,7 +1107,7 @@ export function AllocatorTool() {
                     />
                     <p className="text-xs text-gray-500">
                       Cash and savings, not retirement accounts. Enter 0 if you&apos;re starting from
-                      scratch — leave it blank and we&apos;ll assume the same.
+                      scratch. Leave it blank and we&apos;ll assume the same.
                     </p>
                   </div>
 
@@ -1118,7 +1118,7 @@ export function AllocatorTool() {
                   {bufferPreview && (
                     <p className={cn('text-sm font-medium', bufferPreview.funded ? 'text-[#3F6B42]' : 'text-gray-700')}>
                       {bufferPreview.funded
-                        ? `Your buffer is already funded — $${bufferPreview.current.toLocaleString()} against a $${bufferPreview.target.toLocaleString()} target. That frees up 40% of your monthly surplus for the steps below it.`
+                        ? `Your buffer is already funded: $${bufferPreview.current.toLocaleString()} against a $${bufferPreview.target.toLocaleString()} target. That frees up 40% of your monthly surplus for the steps below it.`
                         : `$${bufferPreview.gap.toLocaleString()} to go on a $${bufferPreview.target.toLocaleString()} target.`}
                     </p>
                   )}
@@ -1214,7 +1214,7 @@ export function AllocatorTool() {
                       radio reading as a default nobody chose. */}
                   {fromStubRef.current.has('hsa_eligible') && (
                     <p className="text-[12.5px] leading-relaxed text-[#2d5a26]">
-                      Answered from your paystub — it shows an HSA deduction, which is only possible
+                      Answered from your paystub. It shows an HSA deduction, which is only possible
                       on an eligible plan. Change it if that is wrong.
                     </p>
                   )}

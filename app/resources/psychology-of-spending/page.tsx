@@ -85,7 +85,7 @@ export default function PsychologyOfSpendingPage() {
               <p>
                 Instead of thinking of saving as a sacrifice, think of it as a strategic build. A good builder wins by
                 setting up the right system from the start. That means funding your goals first and letting that
-                system—not your willpower—do the heavy lifting.
+                system (not your willpower) do the heavy lifting.
               </p>
 
               <p>
@@ -119,7 +119,7 @@ export default function PsychologyOfSpendingPage() {
                   <h3 className={cn("text-xl font-semibold text-gray-900 mb-2", TYPOGRAPHY.h3)}>Tackle High-Interest Debt</h3>
                   <p>
                     Once your foundation is solid, turn your focus to any unsecured debt with a high APR (over 10%).
-                    Paying this down is like getting a guaranteed return on your money—it's one of the smartest moves you
+                    Paying this down is like getting a guaranteed return on your money. It's one of the smartest moves you
                     can make. It frees up future cash flow for more exciting things.
                   </p>
                 </div>
@@ -141,7 +141,7 @@ export default function PsychologyOfSpendingPage() {
               <p>
                 With the essentials covered, you can now focus on building long-term wealth. This is where your individual
                 goals come in. You've heard people talk about Roth IRAs and brokerage accounts, and you know they're
-                important—but which one is right for you?
+                important. But which one is right for you?
               </p>
 
               <p>
@@ -166,7 +166,7 @@ export default function PsychologyOfSpendingPage() {
 
               <p>
                 If you have a surplus, we'll suggest a move like:{" "}
-                <strong>"Shift $100 to debt—saves ~$200 interest over 12 months."</strong>
+                <strong>"Shift $100 to debt: saves ~$200 interest over 12 months."</strong>
               </p>
 
               <p>
@@ -175,7 +175,7 @@ export default function PsychologyOfSpendingPage() {
               </p>
 
               <p>
-                That's what real growth looks like—steady progress that fits into your real life, not a rigid budget that
+                That's what real growth looks like: steady progress that fits into your real life, not a rigid budget that
                 makes you feel miserable.
               </p>
 
@@ -188,7 +188,7 @@ export default function PsychologyOfSpendingPage() {
               </div>
 
               <p className="font-semibold">
-                👉 Ready to save smarter, not harder? Join the waitlist at www.weleap.ai — painless saving
+                👉 Ready to save smarter, not harder? Join the waitlist at www.weleap.ai for painless saving.
               </p>
             </div>
           </article>

@@ -48,7 +48,7 @@ export const MESSAGES: Record<string, string> = {
   unsupported_type: 'We can read PDF, PNG and JPG files.',
   empty_file: 'That file looks empty.',
   no_fields:
-    'We could not find the numbers in that one. It may be a scan we cannot read, or not an offer letter — {the form} still works.',
+    'We could not find the numbers in that one. It may be a scan we cannot read, or not an offer letter. {The form} still works.',
   upload_unavailable: 'Upload is unavailable right now. {The form} still works.',
   busy: 'We are busy right now. Try again in a moment, or use {the form}.',
   // Distinct from `busy`, which blames us. This one tells the reader the limit
@@ -57,9 +57,9 @@ export const MESSAGES: Record<string, string> = {
   // Saying "an hour" when the real wait is twelve minutes talks somebody out
   // of a feature that would have worked for them shortly.
   rate_limited:
-    'You have uploaded a few documents in a short time. Try again in {wait}, or use {the form} — it works the same.',
+    'You have uploaded a few documents in a short time. Try again in {wait}, or use {the form}. It works the same.',
   timeout:
-    'That one took too long to read — it may be a large or complex file. {The form} still works.',
+    'That one took too long to read. It may be a large or complex file. {The form} still works.',
   default: 'Something went wrong reading that. {The form} still works.',
 }
 
@@ -335,7 +335,7 @@ export function OfferLetterUpload({ onParsed, dense = false, formAbove = false }
         <div className="min-w-[200px] flex-1">
           <p className="text-sm font-bold text-[#111827]">Have the offer letter handy?</p>
           <p className="mt-0.5 text-[13px] leading-relaxed text-gray-600">
-            Upload it and we&apos;ll fill in what it says — including the match formula and PTO,
+            Upload it and we&apos;ll fill in what it says, including the match formula and PTO,
             which are guesses until you do.
           </p>
         </div>
@@ -388,15 +388,15 @@ export function OfferLetterUpload({ onParsed, dense = false, formAbove = false }
            at the path that always works. */
         <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-900">
           <span className="font-bold">Nothing happened?</span> Some apps block file uploads from
-          inside them. {formAbove ? 'The salary field above is all this needs' : 'The form below works the same'} —
-          nothing here is required.
+          inside them. {formAbove ? 'The salary field above is all this needs' : 'The form below works the same'}.
+          Nothing here is required.
         </p>
       )}
 
       <p className="mt-2 text-[12.5px] leading-relaxed text-gray-500">
         {!formAbove && (
           <span className="font-semibold text-gray-700">
-            No documents to hand? Skip this and fill in the form below — it works the same either
+            No documents to hand? Skip this and fill in the form below. It works the same either
             way.{' '}
           </span>
         )}

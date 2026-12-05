@@ -41,7 +41,7 @@ export default function AwarenessToActionPage() {
             From Awareness to Action: Escaping the Passive Budgeting Trap
           </h1>
           <p className={cn(TYPOGRAPHY.body, "text-gray-600 mb-4")}>
-            You checked your budget, saw the pie chart, nodded in recognition—and kept spending the same way. Break free
+            You checked your budget, saw the pie chart, nodded in recognition, and kept spending the same way. Break free
             from passive budgeting and turn financial awareness into real action.
           </p>
           <div className={cn(TYPOGRAPHY.subtext, "text-gray-500 mb-8")}>By Vinod Lakhani • July 7, 2025 • 6 min read</div>
@@ -71,7 +71,7 @@ export default function AwarenessToActionPage() {
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>1. Why Awareness Isn't Enough</h3>
               <p>
-                Most budgeting apps excel at reporting—they slice your past transactions into tidy categories. Awareness can
+                Most budgeting apps excel at reporting. They slice your past transactions into tidy categories. Awareness can
                 be empowering, but only when it sparks the next behavior:
               </p>
               <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.body, "text-gray-700")}>
@@ -86,7 +86,7 @@ export default function AwarenessToActionPage() {
                 </li>
               </ul>
               <p>
-                Behavioral research shows that meaningful change hinges on implementation intentions—specific if-then plans
+                Behavioral research shows that meaningful change hinges on implementation intentions: specific if-then plans
                 that turn insight into action.
               </p>
 
@@ -115,7 +115,7 @@ export default function AwarenessToActionPage() {
               <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.body, "text-gray-700")}>
                 <li>List fixed costs due before the next paycheque.</li>
                 <li>Reserve for savings goals (emergency fund, debt snowball, etc.).</li>
-                <li>Whatever remains is discretionary spending—guilt-free.</li>
+                <li>Whatever remains is discretionary spending, guilt-free.</li>
               </ul>
 
               <h4 className={cn("text-xl font-semibold text-gray-900 mt-6 mb-3")}>c) Goal-Based Buckets</h4>
@@ -130,7 +130,7 @@ export default function AwarenessToActionPage() {
 
               <h4 className={cn("text-xl font-semibold text-gray-900 mt-6 mb-3")}>d) Feedback Loops</h4>
               <p>
-                <strong>Principle:</strong> Plans should flex with real life—medical bill? Overtime pay? Adapt.
+                <strong>Principle:</strong> Plans should flex with real life. Medical bill? Overtime pay? Adapt.
               </p>
               <p>
                 <strong>Tool-agnostic tactic:</strong> Review buckets weekly; re-route overflow or replenish shortfalls so
@@ -139,7 +139,7 @@ export default function AwarenessToActionPage() {
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>Key Takeaway</h3>
               <p>
-                Build—or choose—a tool that ticks these boxes and you'll move from passive awareness to proactive control.
+                Build (or choose) a tool that ticks these boxes and you'll move from passive awareness to proactive control.
               </p>
             </div>
           </article>

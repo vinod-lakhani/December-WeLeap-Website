@@ -92,13 +92,13 @@ export default function NegotiateYourOfferPage() {
             <div className={cn(TYPOGRAPHY.body, "text-gray-700 space-y-4 md:space-y-6")}>
               <p>
                 The most common mistake with a first job offer isn&apos;t asking for too much. It&apos;s not asking at
-                all — accepting the opening number because it&apos;s more than you&apos;ve earned before, or because
+                all: accepting the opening number because it&apos;s more than you&apos;ve earned before, or because
                 asking feels like it might cost you the job.
               </p>
 
               <p>
                 It almost never does. A polite, specific question about the offer is an ordinary part of hiring, and
-                the realistic worst case is a straightforward &quot;this is our best offer&quot; — after which you
+                the realistic worst case is a straightforward &quot;this is our best offer.&quot; After that, you
                 accept exactly what you would have accepted anyway. An offer that is withdrawn because somebody asked
                 respectfully is rare enough that, if it happens, it tells you something about the place you would have
                 been working.
@@ -107,8 +107,8 @@ export default function NegotiateYourOfferPage() {
               <h2 className={H2}>Why a few thousand at the start is worth much more than a few thousand</h2>
 
               <p>
-                Raises are usually a percentage of your current pay. So a higher starting base doesn&apos;t pay off once
-                — it is carried into every raise after it. Take $4,000 more in starting salary and assume 3% raises a
+                Raises are usually a percentage of your current pay. So a higher starting base doesn&apos;t pay off once.
+                It is carried into every raise after it. Take $4,000 more in starting salary and assume 3% raises a
                 year: over ten years that one conversation is worth about <strong>$45,900</strong> in extra pay, and by
                 year ten the gap is over $5,200 a year on its own. That is before anything it adds to a 401(k) match,
                 which is also a percentage of pay.
@@ -120,24 +120,24 @@ export default function NegotiateYourOfferPage() {
                 agreed to.
               </p>
 
-              <h2 className={H2}>What to ask for — it isn&apos;t only salary</h2>
+              <h2 className={H2}>What to ask for: it isn&apos;t only salary</h2>
 
               <p>
                 Base salary is the ask that compounds, so it is usually the first one. But when a company can&apos;t
-                move base — a set band, a fixed new-grad rate — other parts of an offer are often easier to change:
+                move base (a set band, a fixed new-grad rate), other parts of an offer are often easier to change:
               </p>
 
               <ul className="list-disc space-y-2 pl-6">
                 <li><strong>A signing bonus.</strong> Paid once, so it doesn&apos;t raise the company&apos;s cost every year. Often the easiest yes.</li>
                 <li><strong>Relocation.</strong> Moving costs are real and one-off; covering them is routine for many employers.</li>
                 <li><strong>Start date.</strong> Free to give, and worth a lot if you need time to move or finish something.</li>
-                <li><strong>Time off.</strong> An extra week has a cash value — a week of your pay.</li>
+                <li><strong>Time off.</strong> An extra week has a cash value: a week of your pay.</li>
                 <li><strong>Equity,</strong> where it&apos;s offered, and when the next salary review happens.</li>
               </ul>
 
               <p>
                 Internships are the case where the pay rate is most often fixed for every intern in the program. Ask
-                anyway, politely — and if the rate can&apos;t move, ask about housing, relocation or travel, which
+                anyway, politely. If the rate can&apos;t move, ask about housing, relocation or travel, which
                 often can.
               </p>
 
@@ -146,7 +146,7 @@ export default function NegotiateYourOfferPage() {
                 <Link href="/what-is-my-job-offer-worth" className="text-brand-700 hover:text-brand-800 underline">
                   offer calculator
                 </Link>{' '}
-                prices each one off your own numbers in its &quot;Before you counter&quot; card — so you can ask for the
+                prices each one off your own numbers in its &quot;Before you counter&quot; card, so you can ask for the
                 thing that actually moves the total.
               </p>
 
@@ -155,7 +155,7 @@ export default function NegotiateYourOfferPage() {
               <ol className="list-decimal space-y-2 pl-6">
                 <li><strong>Say you&apos;re excited first, and mean it.</strong> The ask lands as &quot;I want to make this work,&quot; not as a threat.</li>
                 <li><strong>Ask for one specific number.</strong> &quot;Is there flexibility on base?&quot; invites a vague answer. &quot;Could you get to $76,000?&quot; gets a real one.</li>
-                <li><strong>Give one honest reason.</strong> Another offer, the cost of living in the city, or what similar roles pay. Never invent a competing offer — it is easy to check and it ends the conversation if it is.</li>
+                <li><strong>Give one honest reason.</strong> Another offer, the cost of living in the city, or what similar roles pay. Never invent a competing offer. It is easy to check and it ends the conversation if it is.</li>
                 <li><strong>Ask once, then stop.</strong> One clear request, and let them come back. You don&apos;t need to justify it three times.</li>
                 <li><strong>Get the final terms in writing</strong> before you accept.</li>
               </ol>
@@ -163,7 +163,7 @@ export default function NegotiateYourOfferPage() {
               <p>Something as short as this is enough:</p>
 
               <blockquote className="border-l-4 border-brand-700 bg-gray-50 px-5 py-4 not-italic text-gray-700">
-                Thank you — I&apos;m really excited about this role and the team. Before I sign, I wanted to ask whether
+                Thank you. I&apos;m really excited about this role and the team. Before I sign, I wanted to ask whether
                 there&apos;s room on the base salary. Given the cost of living in Austin, $76,000 would make this an easy
                 yes for me. Is that something you could do?
               </blockquote>
@@ -171,7 +171,7 @@ export default function NegotiateYourOfferPage() {
               <h2 className={H2}>If they say no</h2>
 
               <p>
-                Then you know the offer is as good as it gets, and you can decide on it clearly — which is the point.
+                Then you know the offer is as good as it gets, and you can decide on it clearly. That is the point.
                 Thank them, and if base can&apos;t move, it&apos;s fair to ask once about one of the other items above.
                 Then accept or decline on the merits, without apologising for having asked.
               </p>

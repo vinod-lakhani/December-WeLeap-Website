@@ -78,7 +78,7 @@ export default function IncomeAllocationPage() {
           <article className="prose prose-lg max-w-none">
             <div className={cn(TYPOGRAPHY.body, "text-gray-700 space-y-4 md:space-y-6")}>
               <p>
-                Ever feel like you're doing all the right things—you got a good job, you're side hustling—but you still
+                Ever feel like you're doing all the right things (you got a good job, you're side hustling) but you still
                 feel like you're playing catch-up with your money? You see everyone else on social media talking about
                 Roth IRAs, ETFs, and buying homes, and it's easy to feel lost and overwhelmed by all the options. You want
                 to grow your money, but you don't know where to start or how to prioritize. You're not alone. Many of us
@@ -100,7 +100,7 @@ export default function IncomeAllocationPage() {
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>Bucket 1: The Fixed Foundation</h3>
 
               <p>
-                This is for your non-negotiable expenses—the structural beams of your financial life. These are the bills
+                This is for your non-negotiable expenses: the structural beams of your financial life. These are the bills
                 that don't change month to month.
               </p>
 
@@ -138,7 +138,7 @@ export default function IncomeAllocationPage() {
 
               <p>
                 This is where you go from just earning to growing wealth effortlessly. This bucket is for building your
-                future. The money here is not for spending—it's for working for you.
+                future. The money here is not for spending. It's for working for you.
               </p>
 
               <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.body, "text-gray-700")}>
@@ -190,7 +190,7 @@ export default function IncomeAllocationPage() {
               </p>
 
               <p>
-                WeLeap automates this for you. Your paycheck hits, and we instantly allocate it into the right buckets—no
+                WeLeap automates this for you. Your paycheck hits, and we instantly allocate it into the right buckets. No
                 mental math, no "oops, I spent my rent money." We identify your surplus cash and help you put it to work.
               </p>
 

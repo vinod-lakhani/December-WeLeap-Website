@@ -48,7 +48,7 @@ export default function AboutPage() {
             We started this for our own kids.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-subtle">
-            WeLeap gives young adults one clear money move at a time — so getting ahead stops depending on already
+            WeLeap gives young adults one clear money move at a time, so getting ahead stops depending on already
             knowing what to do.
           </p>
         </Container>
@@ -70,7 +70,7 @@ export default function AboutPage() {
             <div className={cn(CARD_STYLES.base, CARD_STYLES.padding, "bg-muted/30")}>
               <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-4 text-center")}>Our Founding Story</h3>
               <p className={cn(TYPOGRAPHY.subtext, "md:text-lg text-gray-700 leading-relaxed")}>
-                We didn't start WeLeap because we saw a gap in the market. We started it because we saw a gap in support for our kids. As parents of Gen Z daughters, we've watched smart, motivated young adults struggle with money—not because they lack discipline, but because the system wasn't built for them. It's built around profits, not people. WeLeap exists to change that.
+                We didn't start WeLeap because we saw a gap in the market. We started it because we saw a gap in support for our kids. As parents of Gen Z daughters, we've watched smart, motivated young adults struggle with money, not because they lack discipline, but because the system wasn't built for them. It's built around profits, not people. WeLeap exists to change that.
               </p>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default function AboutPage() {
               </div>
               <span className="text-green-600 font-semibold text-sm md:text-base tracking-wide">LEADERSHIP</span>
             </div>
-            <h2 className={cn(TYPOGRAPHY.h2, "text-black")}>Built for Gen Z — by Parents Who Get It</h2>
+            <h2 className={cn(TYPOGRAPHY.h2, "text-black")}>Built for Gen Z, by Parents Who Get It</h2>
           </div>
 
           <div className="max-w-4xl mx-auto space-y-8">
@@ -111,7 +111,7 @@ export default function AboutPage() {
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Vinod Lakhani</h3>
                   <p className="text-green-600 font-semibold mb-2">Founder & CEO</p>
                   <p className="text-gray-600 text-sm">
-                    Father of three daughters — in early career, college, and high school
+                    Father of three daughters (in early career, college, and high school)
                   </p>
 
                   <div className="mt-5 space-y-2">
@@ -128,7 +128,7 @@ export default function AboutPage() {
 
                   <div className="mt-6 border-l-4 border-green-500 bg-green-50 rounded-r-lg p-4">
                     <p className={cn(TYPOGRAPHY.subtext, "text-gray-700 italic")}>
-                      "I've helped scale massive businesses — now I'm building something that helps my daughters, and
+                      "I've helped scale massive businesses. Now I'm building something that helps my daughters, and
                       yours, thrive."
                     </p>
                   </div>
@@ -157,7 +157,7 @@ export default function AboutPage() {
 
                   <div className="mt-5 space-y-2">
                     <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
-                      • Built high-performance global teams that deliver when it matters most. Deep expertise in creating systems that never fail—because your financial data has to be safe.
+                      • Built high-performance global teams that deliver when it matters most. Deep expertise in creating systems that never fail, because your financial data has to be safe.
                     </p>
                     <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                       • Deep expertise in cloud-native and distributed systems, architecting resilient platforms with up
@@ -222,7 +222,7 @@ export default function AboutPage() {
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Maurizio Greco</h3>
                   <p className="text-blue-600 font-semibold mb-2">Advisor (Co-founder, former CTO)</p>
-                  <p className="text-gray-600 text-sm">Father of two — in college and middle school</p>
+                  <p className="text-gray-600 text-sm">Father of two (in college and middle school)</p>
 
                   <div className="mt-5 space-y-2">
                     <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
@@ -271,7 +271,7 @@ export default function AboutPage() {
               </div>
               <h3 className={cn("text-lg md:text-xl font-bold text-black mb-3 text-center")}>Action over dashboards</h3>
               <p className={cn(TYPOGRAPHY.subtext, "text-gray-700 text-center flex-grow")}>
-                Financial wellness isn't about having more information—it's about taking the right action at the right time. We believe in progress over perfection, and clarity over complexity.
+                Financial wellness isn't about having more information. It's about taking the right action at the right time. We believe in progress over perfection, and clarity over complexity.
               </p>
             </div>
 

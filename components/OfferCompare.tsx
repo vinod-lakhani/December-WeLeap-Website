@@ -54,7 +54,7 @@ const num = (raw: string) => Number(raw.replace(/[^0-9]/g, '')) || 0
 
 /** A figure in a cell — negatives read as costs, not as smaller numbers. */
 function Money({ value, muted }: { value: number; muted?: boolean }) {
-  if (value === 0) return <span className="text-gray-300">&mdash;</span>
+  if (value === 0) return <span className="text-gray-500">$0</span>
   return (
     <span
       className={cn(
@@ -145,7 +145,7 @@ function OfferBFields({
             <Label htmlFor="cmp-state" className="text-[13px] text-gray-700">Work state</Label>
             <select id="cmp-state" value={bState} className={SELECT}
               onChange={(e) => onLocationB('', e.target.value)}>
-              <option value="">— select state —</option>
+              <option value="">Select state</option>
               {states.map((st) => <option key={st.code} value={st.code}>{st.name}</option>)}
             </select>
           </div>
@@ -154,7 +154,7 @@ function OfferBFields({
             <select id="cmp-city" value={bLocation} disabled={!bState} className={SELECT}
               onChange={(e) => onLocationB(e.target.value, bState)}>
               <option value="">
-                {loadingCities ? 'Loading…' : bState ? '— select city —' : '— select state first —'}
+                {loadingCities ? 'Loading…' : bState ? 'Select city' : 'Select state first'}
               </option>
               {cities.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -301,8 +301,8 @@ export function OfferCompare(props: OfferCompareProps) {
           {cancelLink('Cancel')}
         </div>
         <p className="mb-5 text-[14px] leading-relaxed text-gray-600">
-          Everything above is the first offer. Put the second one in here and both get priced side by side
-          &mdash; including what each leaves after rent, which is where they usually swap places.
+          Everything above is the first offer. Put the second one in here and both get priced side by side,
+          including what each leaves after rent, which is where they usually swap places.
         </p>
 
         <div className="mb-5">{upload}</div>
@@ -454,7 +454,7 @@ export function OfferCompare(props: OfferCompareProps) {
                 <p className="mt-1 text-[15px] font-bold leading-snug text-gray-900">{verdict.monthly}</p>
                 {verdict.split && (
                   <p className="mt-2.5 text-[13.5px] leading-relaxed text-gray-600">
-                    Neither is the right answer. This is the comparison a base salary never shows &mdash; the bigger
+                    Neither is the right answer. This is the comparison a base salary never shows: the bigger
                     package is not the one that leaves you more to live on.
                   </p>
                 )}

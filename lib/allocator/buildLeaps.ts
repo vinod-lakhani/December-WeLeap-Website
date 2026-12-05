@@ -267,9 +267,9 @@ export function buildLeaps(
   leaps.push({
     id: 'emergency_fund',
     title: efFunded
-      ? `Safety cushion funded — $${Math.round(cashOnHand).toLocaleString()} against a $${Math.round(efTarget).toLocaleString()} target`
+      ? `Safety cushion funded: $${Math.round(cashOnHand).toLocaleString()} against a $${Math.round(efTarget).toLocaleString()} target`
       : efTarget > 0
-        ? `Build a 3-month safety cushion — $${Math.round(efTarget).toLocaleString()} target`
+        ? `Build a 3-month safety cushion: $${Math.round(efTarget).toLocaleString()} target`
         : 'Build a 3-month safety cushion',
     subtitle: efFunded
       ? 'Done. This step is off, so its share goes to the next one.'
@@ -307,7 +307,7 @@ export function buildLeaps(
     const saved = interestSaved12mo(unlock.debtBalance, aprPct, extraDefault);
     leaps.push({
       id: 'debt',
-      title: `High-APR debt — $${Math.round(unlock.debtBalance).toLocaleString()} at ${formatPct(aprPct)} APR`,
+      title: `High-APR debt: $${Math.round(unlock.debtBalance).toLocaleString()} at ${formatPct(aprPct)} APR`,
       status: 'queued',
       category: 'debt',
       targetValue: 0,
@@ -343,7 +343,7 @@ export function buildLeaps(
   leaps.push({
     id: 'retirement_split',
     title: focus != null
-      ? `Retirement vs Brokerage — ${formatPct(split.retirementPct)} retirement / ${formatPct(split.brokeragePct)} brokerage`
+      ? `Retirement vs Brokerage: ${formatPct(split.retirementPct)} retirement / ${formatPct(split.brokeragePct)} brokerage`
       : 'Retirement vs Brokerage (split of remaining)',
     subtitle: focus != null ? undefined : 'Set your retirement focus to see your split.',
     status: 'queued',

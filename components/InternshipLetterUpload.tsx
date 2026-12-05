@@ -138,7 +138,7 @@ export function InternshipLetterUpload({ onParsed }: { onParsed: (parsed: Parsed
         <div className="min-w-[200px] flex-1">
           <p className="text-sm font-bold text-[#111827]">Have the offer letter?</p>
           <p className="mt-0.5 text-[13px] leading-relaxed text-gray-600">
-            Upload it and we&apos;ll fill in the pay, the term from its dates, and the housing — and tell you about
+            Upload it and we&apos;ll fill in the pay, the term from its dates, and the housing, then tell you about
             anything in it these numbers don&apos;t price.
           </p>
         </div>
@@ -178,7 +178,7 @@ export function InternshipLetterUpload({ onParsed }: { onParsed: (parsed: Parsed
       {pickerStalled && (
         <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-amber-900">
           <span className="font-bold">Nothing happened?</span> Some apps block file uploads from inside them. The
-          form below works the same — nothing here is required.
+          form below works the same. Nothing here is required.
         </p>
       )}
 
@@ -189,7 +189,7 @@ export function InternshipLetterUpload({ onParsed }: { onParsed: (parsed: Parsed
       )}
 
       <p className="mt-2 text-[12px] leading-relaxed text-gray-500">
-        Optional — the form below works without it. PDF, PNG or JPG. We read the numbers and never store the file,
+        Optional: the form below works without it. PDF, PNG or JPG. We read the numbers and never store the file,
         and we do not read or keep names, addresses or ID numbers.
       </p>
     </div>

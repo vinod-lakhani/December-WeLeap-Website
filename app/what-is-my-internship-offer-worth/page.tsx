@@ -28,7 +28,7 @@ import { SUPPLEMENTAL_FEDERAL_RATE } from '@/lib/internship/calculation'
  */
 
 const DESCRIPTION =
-  'Hourly, stipend or lump sum — see what an internship offer clears for the term, what payroll withholds and gives back, what housing takes, and what you keep. Free, no account.'
+  'Hourly, stipend or lump sum: see what an internship offer clears for the term, what payroll withholds and gives back, what housing takes, and what you keep. Free, no account.'
 
 export const metadata: Metadata = {
   title: 'What is my internship offer worth? Free calculator',
@@ -54,7 +54,7 @@ const STEPS: readonly MethodStep[] = [
     d: `Withholding tables assume each paycheck's rate continues all year. So $25 an hour for 40 hours is withheld as though it were $52,000 of income, and the federal and state tax on that is charged for the share of the year you actually work. Social Security and Medicare are 7.65% on every dollar from the first. A one-off relocation or travel allowance is withheld at the flat ${Math.round(SUPPLEMENTAL_FEDERAL_RATE * 100)}% federal rate for supplemental pay rather than annualised, which is what payroll does with it. Brackets and the standard deduction are ${TAX_YEAR_FIRST_PAYCHECK} single-filer figures, the same table every other calculator on this site reads.`,
   },
   {
-    t: 'What is actually owed is a different, smaller number — and it is shown',
+    t: 'What is actually owed is a different, smaller number, and it is shown',
     d: 'The term’s income, taken as the whole year’s, is taxed far less than the annualised figure: $12,000 on its own is under the standard deduction and owes no federal tax at all. The gap between what was withheld and what is owed comes back as a refund when you file, and this page shows that figure under the take-home rather than leaving it to a footnote. The one assumption is that this is the year’s only income, which for a student it usually is. Social Security and Medicare are never refunded.',
   },
   {
@@ -63,22 +63,22 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'Rent is a year-lease market rate, labelled as such',
-    d: 'Once a city is chosen, the rent field is filled with the median rent in that metro from Zillow’s observed rent index. That is the price of a twelve-month lease. There is no reliable data source for summer sublets, which can be cheaper or dearer, so the figure is labelled rather than adjusted by a made-up factor, and the field takes whatever you actually know. The cash you need before the first paycheck — a deposit and the first month, usually due two to three weeks before any pay lands — is shown as a rule of thumb.',
+    d: 'Once a city is chosen, the rent field is filled with the median rent in that metro from Zillow’s observed rent index. That is the price of a twelve-month lease. There is no reliable data source for summer sublets, which can be cheaper or dearer, so the figure is labelled rather than adjusted by a made-up factor, and the field takes whatever you actually know. The cash you need before the first paycheck (a deposit and the first month, usually due two to three weeks before any pay lands) is shown as a rule of thumb.',
   },
   {
     t: 'A 401(k), if there is one, is counted where the money goes',
-    d: 'Most internships have no retirement plan, so the page asks rather than assumes. Where there is one, what you put in comes out of your pay before income tax — so it lowers federal and state withholding, though not Social Security and Medicare — and it leaves your take-home for the plan. The employer match is added on top, but only on what you contribute up to the cap, which is why the contribution is set to the cap unless you change it. One summer of both is compounded at 7% a year for forty years as a planning figure. The page also says what it cannot see: whether interns can join from the first paycheck, and whether the match vests before you leave.',
+    d: 'Most internships have no retirement plan, so the page asks rather than assumes. Where there is one, what you put in comes out of your pay before income tax. So it lowers federal and state withholding, though not Social Security and Medicare, and it leaves your take-home for the plan. The employer match is added on top, but only on what you contribute up to the cap, which is why the contribution is set to the cap unless you change it. One summer of both is compounded at 7% a year for forty years as a planning figure. The page also says what it cannot see: whether interns can join from the first paycheck, and whether the match vests before you leave.',
   },
   {
     t: 'The headline is what is left, not what is earned',
-    d: 'Pay, minus what payroll takes, minus rent for the term. That is the figure that decides how the summer feels, and it is the one on which two offers most often swap places: a higher hourly rate in a more expensive city can leave less. The annualised equivalent is shown last and small, as a comparison aid against a full-time offer — it is the number recruiters use to make $45 an hour sound like $93,000, and it is not what you will earn.',
+    d: 'Pay, minus what payroll takes, minus rent for the term. That is the figure that decides how the summer feels, and it is the one on which two offers most often swap places: a higher hourly rate in a more expensive city can leave less. The annualised equivalent is shown last and small, as a comparison aid against a full-time offer. It is the number recruiters use to make $45 an hour sound like $93,000, and it is not what you will earn.',
   },
 ]
 
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/what-is-my-job-offer-worth',
-    why: 'When the full-time offer arrives it has parts an internship never does — a 401(k) match, equity, a bonus target. This prices those, so the hourly figure above and a salary can be held on the same scale.',
+    why: 'When the full-time offer arrives it has parts an internship never does: a 401(k) match, equity, a bonus target. This prices those, so the hourly figure above and a salary can be held on the same scale.',
   },
   {
     href: '/how-much-rent-can-i-afford',
@@ -132,8 +132,8 @@ export default function InternshipOfferWorthPage() {
         intro="Seven rules, all published. Two of them are the reason this is its own page rather than a mode of the job-offer tool."
         summary={
           <>
-            An internship has none of the parts a full-time package is priced on — no match, no equity, no bonus
-            — and the question is different: not what it is worth a year, but what the term clears and whether
+            An internship has none of the parts a full-time package is priced on: no match, no equity, no bonus.
+            The question is different, too: not what it is worth a year, but what the term clears and whether
             you can afford to live there. This puts the pay on one footing, takes off what payroll actually
             withholds, shows what comes back at filing, takes off rent for the term, and leads with what is left.
           </>

@@ -30,7 +30,7 @@ import { bioCards, resolveBioUtm } from '@/lib/bio'
  */
 export const metadata: Metadata = {
   title: 'WeLeap links',
-  description: 'Free money tools from WeLeap — and the app.',
+  description: 'Free money tools from WeLeap, plus the app.',
   robots: { index: false, follow: true },
 }
 

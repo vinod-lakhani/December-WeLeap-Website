@@ -215,7 +215,7 @@ function InternshipFields({ idPrefix: p, value: v, city, metros, loadingMetros, 
             <Label htmlFor={`${p}-state`} className="text-[13px] text-gray-700">Work state</Label>
             <select id={`${p}-state`} value={v.state} className={SELECT}
               onChange={(e) => { onChange({ state: e.target.value }, 'state'); onCity('') }}>
-              <option value="">— select state —</option>
+              <option value="">Select state</option>
               {US_STATES_NAMED.map((st) => <option key={st.code} value={st.code}>{st.name}</option>)}
             </select>
           </div>
@@ -224,7 +224,7 @@ function InternshipFields({ idPrefix: p, value: v, city, metros, loadingMetros, 
             <select id={`${p}-city`} value={city} disabled={!v.state} className={SELECT}
               onChange={(e) => onCity(e.target.value)}>
               <option value="">
-                {loadingMetros ? 'Loading…' : v.state ? '— select city —' : '— select state first —'}
+                {loadingMetros ? 'Loading…' : v.state ? 'Select city' : 'Select state first'}
               </option>
               {metros.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
@@ -248,7 +248,7 @@ function InternshipFields({ idPrefix: p, value: v, city, metros, loadingMetros, 
         {v.housing !== 'provided' && city && (
           <p className="mt-2 text-[12.5px] leading-relaxed text-gray-500">
             Prefilled with the market rate for a year lease in {city}. Summer sublets and furnished short-term
-            places vary either way — put in what you actually know.
+            places vary either way. Put in what you actually know.
           </p>
         )}
         {v.housing === 'stipend' && (
@@ -269,7 +269,7 @@ function InternshipFields({ idPrefix: p, value: v, city, metros, loadingMetros, 
         </div>
         {v.relocation > 0 && (
           <p className="mt-2 text-[12.5px] leading-relaxed text-gray-500">
-            Taxed as wages — a relocation or housing lump sum has been taxable since 2018. Withheld at the flat 22%
+            Taxed as wages. A relocation or housing lump sum has been taxable since 2018. Withheld at the flat 22%
             federal rate for a one-off payment.
           </p>
         )}
@@ -347,7 +347,7 @@ function RetirementFields({
         <p className="mt-2 text-[12.5px] leading-relaxed text-gray-500">
           {ownContribution.current
             ? <>The match stops at {v.matchUpToPct}% of pay. Less than that leaves free money behind; more is your own money, saved with the same tax break and no extra match.</>
-            : <>Set to the match cap, {v.matchUpToPct}% — the least that captures the whole match. Change it if you want to put in more.</>}
+            : <>Set to the match cap, {v.matchUpToPct}%. That is the least that captures the whole match. Change it if you want to put in more.</>}
         </p>
       )}
     </div>
@@ -606,7 +606,7 @@ export function InternshipOfferTool() {
               >
                 <span className="block text-[15px] font-bold text-gray-900">Weighing this against another internship?</span>
                 <span className="mt-1 block text-[13.5px] leading-relaxed text-gray-500">
-                  Add the second one and both get priced side by side — including what each leaves after housing,
+                  Add the second one and both get priced side by side. That includes what each leaves after housing,
                   which is where the higher hourly rate often comes out behind.
                 </span>
               </button>
@@ -615,7 +615,7 @@ export function InternshipOfferTool() {
         </>
       ) : (
         <p className="mt-4 text-center text-[14px] text-gray-600">
-          Put in the pay and the answer appears here — what the term leaves after housing.
+          Put in the pay and the answer appears here: what the term leaves after housing.
         </p>
       )}
     </div>
@@ -637,7 +637,7 @@ function Headline({ r, housing, className }: { r: InternshipResult; housing: Hou
           ? <>, and housing takes {fc(r.housingCost)} of it</>
           : housing === 'provided'
             ? <>, with housing covered</>
-            : <>, before rent &mdash; pick a city or put in a monthly figure</>}.
+            : <>, before rent. Pick a city or put in a monthly figure</>}.
         {r.deferral + r.employerMatch > 0 && <> Plus {fc(r.deferral + r.employerMatch)} into your 401(k).</>}
         {r.refund > 0 && <> About {fc(r.refund)} more comes back when you file.</>}
       </p>
@@ -706,23 +706,23 @@ function Breakdown({
         )}
         <Row id="withheld" label="Withheld by payroll" value={`−${fc(r.withheld.total)}`} muted
           note={`Federal ${fc(r.withheld.federal)} · state ${fc(r.withheld.state)} · Social Security and Medicare ${fc(r.withheld.fica)}`}
-          explain={<>Payroll assumes each paycheck&apos;s rate continues all year, so this pay is withheld as if you earned {fc(r.annualised)} a year — federal and state tax on that, charged for the weeks you work. Social Security and Medicare are 7.65% of every dollar. Most of the federal and state part comes back when you file; see the green box below.</>} />
+          explain={<>Payroll assumes each paycheck&apos;s rate continues all year, so this pay is withheld as if you earned {fc(r.annualised)} a year: federal and state tax on that, charged for the weeks you work. Social Security and Medicare are 7.65% of every dollar. Most of the federal and state part comes back when you file; see the green box below.</>} />
         {r.deferral > 0 && (
           <Row id="401k" label="Into your 401(k)" value={`−${fc(r.deferral)}`} muted note="Saved, not spent."
-            explain={<>{inputs.contributionPct}% of your pay, moved into the plan before it reaches you. It is taken before income tax, so each dollar costs you less than a dollar of take-home — but Social Security and Medicare still apply to it. The money is yours; it is just not in your checking account.</>} />
+            explain={<>{inputs.contributionPct}% of your pay, moved into the plan before it reaches you. It is taken before income tax, so each dollar costs you less than a dollar of take-home. But Social Security and Medicare still apply to it. The money is yours; it is just not in your checking account.</>} />
         )}
         <Row id="take_home" label="Lands in your account" value={fc(r.takeHome)} note={`${fc(r.takeHomeMonthly)} a month`}
           explain={<>Everything above minus what payroll withheld: the cash that actually reaches your account during the term. The tax refund arrives later, when you file, so it is not counted here.</>} />
         <Row
           id="rent"
           label="Rent for the term"
-          value={r.housingCost > 0 ? `−${fc(r.housingCost)}` : inputs.housing === 'provided' ? 'covered' : '—'}
+          value={r.housingCost > 0 ? `−${fc(r.housingCost)}` : inputs.housing === 'provided' ? 'covered' : 'not set'}
           muted
           note={r.housingCost > 0 || inputs.housing === 'provided' ? undefined : 'Pick a city or put in a monthly rent.'}
           explain={<>Monthly rent × the months the term covers ({inputs.weeks} weeks × 12 ÷ 52 = {r.months.toFixed(1)}). When you pick a city it is prefilled with the market rate for a year lease there; a summer sublet or furnished place can cost more or less, so put in what you actually know.</>}
         />
         <Row id="left" label="Left after housing" value={fc(r.leftAfterHousing)}
-          explain={<>What lands in your account minus rent for the term. This is the number that decides whether the summer works — and the one on which two offers most often swap places, because a higher rate in a pricier city can leave less.</>} />
+          explain={<>What lands in your account minus rent for the term. This is the number that decides whether the summer works. It is also where two offers most often swap places, because a higher rate in a pricier city can leave less.</>} />
       </div>
 
       {/* The refund, as a number. Payroll withholds as if the rate continued
@@ -749,7 +749,7 @@ function Breakdown({
         <p className="mt-4 text-[13.5px] leading-relaxed text-gray-600">
           <strong className="font-bold text-gray-800">Cash you need before the first paycheck: about {fc(r.upfrontCash)}.</strong>{' '}
           A deposit and the first month&apos;s rent are usually due before any pay lands, and the first paycheck
-          tends to arrive two to three weeks in — so this is what you need saved, or covered, to move there without
+          tends to arrive two to three weeks in. So this is what you need saved, or covered, to move there without
           going into debt. Rule of thumb: deposit ≈ {UPFRONT_RENT_MONTHS - 1} month&apos;s rent.
         </p>
       )}
@@ -762,7 +762,7 @@ function Breakdown({
 
       <p className="mt-4 border-t border-gray-100 pt-3 text-[12.5px] leading-relaxed text-gray-500">
         Annualised, this rate would be {fc(r.annualised)} a year. A comparison aid for holding it against a
-        full-time offer — and the number that makes $45/hr sound like $93,000. Not what you will earn.
+        full-time offer. It is also the number that makes $45/hr sound like $93,000. Not what you will earn.
       </p>
     </section>
   )
@@ -788,7 +788,7 @@ function RetirementCard({ r, inputs }: { r: InternshipResult; inputs: Internship
       {into > 0 ? (
         <>
           <p className="mt-1 text-[14px] leading-relaxed text-gray-800">
-            <strong className="font-bold">{fc(into)} goes in</strong> — {fc(r.deferral)} from you
+            <strong className="font-bold">{fc(into)} goes in</strong>: {fc(r.deferral)} from you
             {r.employerMatch > 0 && <>, {fc(r.employerMatch)} from your employer</>}.
           </p>
           <p className="mt-1.5 text-[14px] leading-relaxed text-gray-800">
@@ -803,13 +803,13 @@ function RetirementCard({ r, inputs }: { r: InternshipResult; inputs: Internship
       {r.matchLeftBehind > 0 && (
         <p className="mt-2.5 rounded-lg bg-amber-50 px-3 py-2 text-[13px] leading-relaxed text-amber-900">
           <strong className="font-bold">{fc(r.matchLeftBehind)} of match is left behind.</strong> Put in{' '}
-          {inputs.matchUpToPct}% of pay to get all of it — the match is only paid on what you contribute, and it
+          {inputs.matchUpToPct}% of pay to get all of it. The match is only paid on what you contribute, and it
           never backfills.
         </p>
       )}
       {r.leftAfterHousing < 0 && r.deferral > 0 && (
         <p className="mt-2.5 text-[13px] leading-relaxed text-gray-600">
-          At this contribution the term doesn&apos;t cover rent. The match is still worth taking if you can — but
+          At this contribution the term doesn&apos;t cover rent. The match is still worth taking if you can, but
           not on a credit card.
         </p>
       )}
@@ -891,7 +891,7 @@ function Comparison({
             </thead>
             <tbody>
               {rows.map((row) => {
-                const show = (n: number) => (n === 0 ? '—' : `${row.negative ? '−' : ''}${fc(n)}`)
+                const show = (n: number) => (n === 0 ? '$0' : `${row.negative ? '−' : ''}${fc(n)}`)
                 if (row.total) {
                   return (
                     <tr key={row.label} className="border-b-2 border-gray-300 bg-gray-50">
@@ -915,7 +915,7 @@ function Comparison({
                     {firstAside && (
                       <tr>
                         <td colSpan={3} className="px-2 pb-1.5 pt-4 text-left text-[11.5px] font-bold uppercase tracking-wide text-gray-500">
-                          Not in the total — plan for these
+                          Not in the total: plan for these
                         </td>
                       </tr>
                     )}
@@ -935,14 +935,14 @@ function Comparison({
                 <strong className="font-bold">
                   {rentMissingA && rentMissingB ? 'Neither has a rent figure yet' : rentMissingA ? 'The first has no rent figure yet' : 'The second has no rent figure yet'}
                 </strong>
-                {' '}— pick a city or put in a monthly rent for both, or this is a pay comparison dressed as a housing one.
+                . Pick a city or put in a monthly rent for both, or this is a pay comparison dressed as a housing one.
               </p>
             </div>
           )}
           {winner && !rentMissingA && !rentMissingB && (
             <p className="mt-4 text-[14px] font-bold leading-snug text-gray-900">
               The {winner === 'a' ? 'first' : 'second'} one leaves {fc(Math.abs(a.leftAfterHousing - b.leftAfterHousing))} more for the term
-              {(winner === 'a' ? a.wages < b.wages : b.wages < a.wages) && <> — on lower pay</>}.
+              {(winner === 'a' ? a.wages < b.wages : b.wages < a.wages) && <>, on lower pay</>}.
             </p>
           )}
         </div>
