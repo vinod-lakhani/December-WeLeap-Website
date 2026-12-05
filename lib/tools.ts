@@ -57,6 +57,13 @@ export interface FreeTool {
   /** Analytics id — must match the `tool` value sent by this tool's AppCta. */
   slug: string
   presentDay: boolean
+  /**
+   * The last day the page or its calculator changed in a way a visitor can
+   * see, as an ISO date. Set by hand when the page changes, from the commit
+   * date, never from the clock: the sitemap's lastmod reads it, and a date
+   * that moves on every deploy is the kind Google learns to ignore.
+   */
+  updated: string
 }
 
 export const FREE_TOOLS: FreeTool[] = [
@@ -70,6 +77,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/trophy.png",
     slug: "offer",
     presentDay: true,
+    updated: "2026-12-05",
   },
   {
     /**
@@ -94,6 +102,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/luggage.png",
     slug: "internship",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
     /**
@@ -118,6 +127,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/rocket.png",
     slug: "first_paycheck",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
     /**
@@ -140,6 +150,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/graduation-cap.png",
     slug: "first_loan_payment",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
 
@@ -171,6 +182,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/compass.png",
     slug: "allocator",
     presentDay: true,
+    updated: "2026-12-05",
   },
   {
 
@@ -182,6 +194,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/home.png",
     slug: "rent",
     presentDay: true,
+    updated: "2026-12-05",
   },
   {
 
@@ -212,6 +225,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/lock.png",
     slug: "emergency_fund",
     presentDay: false,
+    updated: "2026-12-04",
   },
   {
 
@@ -236,6 +250,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/sparkles.png",
     slug: "money_age",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
 
@@ -247,6 +262,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/move-debt.png",
     slug: "credit_card_payoff",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
 
@@ -278,6 +294,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/shopping-bags.png",
     slug: "smart_purchase",
     presentDay: true,
+    updated: "2026-12-04",
   },
   {
 
@@ -309,6 +326,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/seedling.png",
     slug: "net_worth_impact",
     presentDay: false,
+    updated: "2026-12-04",
   },
 ]
 

@@ -18,17 +18,23 @@ import { ARTICLES } from '@/lib/articles'
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.weleap.ai'
 
-const CORE: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
-  { path: '/', priority: 1.0, freq: 'weekly' },
-  { path: '/tools', priority: 0.9, freq: 'weekly' },
-  { path: '/pricing', priority: 0.7, freq: 'monthly' },
-  { path: '/about', priority: 0.5, freq: 'monthly' },
-  { path: '/resources', priority: 0.6, freq: 'weekly' },
+const CORE: {
+  path: string
+  priority: number
+  freq: MetadataRoute.Sitemap[number]['changeFrequency']
+  /** Last visible change, from the commit history of the page and the components only it uses. */
+  updated: string
+}[] = [
+  { path: '/', priority: 1.0, freq: 'weekly', updated: '2026-11-29' },
+  { path: '/tools', priority: 0.9, freq: 'weekly', updated: '2026-12-04' },
+  { path: '/pricing', priority: 0.7, freq: 'monthly', updated: '2026-12-04' },
+  { path: '/about', priority: 0.5, freq: 'monthly', updated: '2026-08-17' },
+  { path: '/resources', priority: 0.6, freq: 'weekly', updated: '2026-10-28' },
   // Higher than the legal pages: this is the App Store support URL and the
   // page people reach by searching "weleap support", so it has to be findable.
-  { path: '/support', priority: 0.6, freq: 'monthly' },
-  { path: '/privacy-policy', priority: 0.3, freq: 'yearly' },
-  { path: '/terms-of-service', priority: 0.3, freq: 'yearly' },
+  { path: '/support', priority: 0.6, freq: 'monthly', updated: '2026-09-22' },
+  { path: '/privacy-policy', priority: 0.3, freq: 'yearly', updated: '2026-12-05' },
+  { path: '/terms-of-service', priority: 0.3, freq: 'yearly', updated: '2026-09-04' },
 ]
 
 /**
@@ -40,17 +46,14 @@ const CORE: { path: string; priority: number; freq: MetadataRoute.Sitemap[number
  */
 
 /**
- * `lastModified` is set only where a real date exists.
+ * Every URL carries a real `lastModified`.
  *
- * Every URL previously carried `new Date()` at build time, so all 26 shared one
- * timestamp that changed on every deploy whether or not the page had. That is
- * the pattern Google discounts lastmod for, and it cost the articles — the one
- * place here with genuine publication dates — the freshness signal they should
- * have had. Google's guidance is to omit the field rather than supply a value
- * that isn't accurate, so the core pages and tools now omit it.
- *
- * If tools ever need a real one, it should come from a date stored alongside
- * the tool in FREE_TOOLS, not from the clock.
+ * It used to be `new Date()` at build time, so every URL shared one timestamp
+ * that changed on each deploy whether or not the page had. That is the pattern
+ * Google discounts lastmod for, so the field was dropped everywhere except the
+ * articles. Now each core page and tool stores the date it last changed
+ * (CORE above, `updated` in FREE_TOOLS), and the articles keep their printed
+ * publication date. Bump the date in the same PR that changes the page.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -59,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // slash, so the sitemap has to say the same thing — otherwise the two
       // nominally describe different URLs.
       url: c.path === '/' ? SITE : `${SITE}${c.path}`,
+      lastModified: c.updated,
       changeFrequency: c.freq,
       priority: c.priority,
     })),
@@ -66,6 +70,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // homepage and above everything else.
     ...FREE_TOOLS.map((t) => ({
       url: `${SITE}${t.href}`,
+      lastModified: t.updated,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),

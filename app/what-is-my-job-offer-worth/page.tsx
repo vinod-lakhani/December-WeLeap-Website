@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { OfferAnalysisTool } from '@/components/OfferAnalysisTool'
 import { OfferNumberChips } from '@/components/OfferNumberChips'
@@ -300,6 +301,16 @@ export default function OfferAnalysisPage({
             <p className="text-base leading-relaxed text-subtle md:text-lg">
               There is no threshold at which an offer becomes objectively good. What you can do is stop comparing the
               one number in an offer that varies least, and start comparing what is left at the end of the month.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-subtle md:text-lg">
+              Weighing an internship instead? The 
+              <Link
+                href="/what-is-my-internship-offer-worth"
+                className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+              >
+                internship offer calculator
+              </Link>
+               handles hourly pay, stipends and lump sums, and shows what you keep for the term after housing.
             </p>
           </div>
         </Container>
