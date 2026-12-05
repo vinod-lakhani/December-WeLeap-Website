@@ -159,7 +159,7 @@ export function AppCta({
         aria-label={`Create your free account and ${ctaVerbPhrase(buttonLabel)}`}
         className="group mt-5 block w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-left transition hover:-translate-y-[2px] hover:border-[#386641] hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#386641]"
       >
-        <p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+        <p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-widest text-gray-500">
           What&apos;s waiting in the app
         </p>
         {image && (

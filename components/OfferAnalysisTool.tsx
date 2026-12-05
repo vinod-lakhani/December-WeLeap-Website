@@ -78,13 +78,13 @@ function Section({ num, title, subtitle, annualValue, example, children }: {
           </div>
           <div>
             <div className="text-sm font-bold text-gray-900">{title}</div>
-            <div className="text-xs text-gray-400 mt-0.5">{subtitle}</div>
+            <div className="text-xs text-gray-500 mt-0.5">{subtitle}</div>
           </div>
         </div>
         {annualValue != null && annualValue > 0 && (
           <div className="text-right shrink-0">
-            <div className="text-xs text-gray-400">{example ? 'per year, example' : 'per year'}</div>
-            <div className={cn('text-base font-extrabold', example ? 'text-gray-400' : 'text-[#386641]')}>
+            <div className="text-xs text-gray-500">{example ? 'per year, example' : 'per year'}</div>
+            <div className={cn('text-base font-extrabold', example ? 'text-gray-500' : 'text-[#386641]')}>
               {fc(annualValue)}
             </div>
           </div>
@@ -411,7 +411,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
   const touch = (key: string) =>
     setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
   const example = (key: string) =>
-    touched[key] || fromLetter[key] ? '' : 'text-gray-400';
+    touched[key] || fromLetter[key] ? '' : 'text-gray-500';
   const missingAsks = ASK_FOR.filter((a) => !fromLetter[a.mark]);
 
   const engagedRef = useRef(false);
@@ -702,6 +702,24 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
   const campaignDemo = campaign && !typed.salary && !fromLetter.salary;
   const shownInputs = campaignDemo ? offerInputs : enteredInputs;
   const shown = campaignDemo ? calc : calcEntered;
+
+  /**
+   * The sentence the hidden status region reads out. Written 500ms after the
+   * inputs settle, so a screen reader hears the result once per change rather
+   * than on every drag frame of a slider, which is what aria-live on the
+   * visible total would do. Never for a campaign landing's example: those
+   * figures are not the visitor's.
+   */
+  const [announcement, setAnnouncement] = useState('');
+  const announceTotal = campaignDemo || !shown ? null : shown.totalPackage;
+  const announceTakeHome = campaignDemo || !shown ? null : shown.takeHomeMonthly;
+  useEffect(() => {
+    if (announceTotal === null || announceTakeHome === null) return;
+    const t = setTimeout(() => setAnnouncement(
+      `Total package ${fc(announceTotal)}. Estimated take-home ${fc(announceTakeHome)} a month.`,
+    ), 500);
+    return () => clearTimeout(t);
+  }, [announceTotal, announceTakeHome]);
 
   /**
    * Hand the figures the result card shows to the "7 numbers in your offer"
@@ -1213,7 +1231,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             {fc(shown.takeHomeMonthly)}
             <span className="text-[0.4em] font-bold tracking-normal text-subtle">/mo</span>
           </p>
-          <p className="mt-2 text-[13px] text-faint">after tax{jobState ? ` in ${jobState}` : ''}</p>
+          <p className="mt-2 text-[13px] text-subtle">after tax{jobState ? ` in ${jobState}` : ''}</p>
           {exampleLine && (
             <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-subtle">{exampleLine}</p>
           )}
@@ -1242,7 +1260,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               than the {fc(salary)} base{headline === 'example' ? '' : ' they quoted you'}
             </p>
           )}
-          <p className="mt-1.5 text-[13px] text-faint">
+          <p className="mt-1.5 text-[13px] text-subtle">
             You&apos;d keep about {fc(shown.takeHomeMonthly)}/mo after tax
           </p>
         </>
@@ -1273,7 +1291,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
         >
           Save my numbers and see what to do first →
         </Button>
-        <p className="mt-2 text-center text-[13.5px] text-faint">
+        <p className="mt-2 text-center text-[13.5px] text-subtle">
           Free. Your match, buffer and the first move, in dollars.
         </p>
       </div>
@@ -1306,6 +1324,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
 
   return (
     <div className="w-full max-w-[600px] mx-auto">
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
 
       {/* Running total: a PROGRESS indicator while filling the form, not the
           conclusion. Deliberately drops the "+$X more" delta — that framing
@@ -1319,8 +1338,8 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           reads totalPackage, which excludes the example's equity, so the screen
           showed $71,920 nine pixels above a card saying $78,500. */}
       {!campaign && hasResults && shown && (
-        <div className="sticky top-[86px] z-20 mb-4 flex items-center justify-between gap-3 rounded-xl bg-[#2d5a26] px-4 py-2.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-white/50">
+        <div className="sticky top-[86px] z-20 mb-4 flex items-center justify-between gap-3 rounded-xl bg-brand-800 px-4 py-2.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-white/75">
             Package so far
           </span>
           <span className="text-base font-extrabold text-[#A7C957] tabular-nums">
@@ -1353,7 +1372,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               >
                 Build my plan on this salary →
               </Button>
-              <p className="mt-2 text-center text-[12.5px] text-faint">Free · 2 minutes · No credit card.</p>
+              <p className="mt-2 text-center text-[12.5px] text-subtle">Free · 2 minutes · No credit card.</p>
             </div>
           }
           shareSlot={
@@ -1399,7 +1418,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           Base salary in the offer
         </Label>
         <div className="relative">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-400">$</span>
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-500">$</span>
           <Input
             id="offer-salary"
             ref={salaryRef}
@@ -1419,7 +1438,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             }}
             className="h-14 pl-9 text-2xl font-bold tracking-[-0.02em] text-[#386641] border-[#386641] focus-visible:ring-[#386641]"
           />
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500">
             per year
           </span>
         </div>
@@ -1564,14 +1583,14 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             </p>
           )}
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1.5 block">
-              Work state <span className="font-normal text-gray-400">(optional — improves tax accuracy)</span><FieldSource {...sourceOf('jobState')} src={fromLetter.jobState} />
+            <Label htmlFor="offer-state" className="text-sm font-semibold text-gray-700 mb-1.5 block">
+              Work state <span className="font-normal text-gray-500">(optional — improves tax accuracy)</span><FieldSource {...sourceOf('jobState')} src={fromLetter.jobState} />
             </Label>
             <Select value={jobState} onValueChange={(val) => {
               setJobState(val);
               trackFieldChange('state', val);
             }}>
-              <SelectTrigger><SelectValue placeholder="— select state —" /></SelectTrigger>
+              <SelectTrigger id="offer-state"><SelectValue placeholder="— select state —" /></SelectTrigger>
               <SelectContent>
                 {US_STATES.map(s => <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>)}
               </SelectContent>
@@ -1634,14 +1653,14 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                 <Label className="text-sm font-semibold text-gray-700">Target bonus<FieldSource {...sourceOf('bonusPct')} src={fromLetter.bonusPct} /></Label>
                 <span className="text-lg font-extrabold text-gray-900">{bonusPct}%</span>
               </div>
-              <input type="range" min={0} max={50} step={5} value={bonusPct} aria-label="Target bonus, percent of salary" onChange={e => {
+              <input type="range" min={0} max={50} step={5} value={bonusPct} aria-label="Target bonus, percent of salary" aria-valuetext={`${bonusPct} percent`} onChange={e => {
                 const newVal = Number(e.target.value);
                 setBonusPct(newVal);
                 touch('bonusPct');
                 trackFieldChange('bonus_pct', newVal);
               }}
                 className="w-full accent-[#386641] cursor-pointer" />
-              <div className="flex justify-between text-xs text-gray-400 mt-1"><span>0%</span><span>Typical: 10–20%</span><span>50%</span></div>
+              <div className="flex justify-between text-xs text-gray-500 mt-1"><span>0%</span><span>Typical: 10–20%</span><span>50%</span></div>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="text-sm text-gray-500">{calc && bonusPct > 0 ? <>At target: <strong className="text-gray-900">{fc(calc.annualBonus)}/yr</strong></> : 'Slide to the bonus in your letter.'}</p>
                 <button type="button" onClick={() => {
@@ -1711,7 +1730,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                         trackFieldChange('match_rate_pct', newVal);
                       }}
                       className="pr-6" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
                   </div>
                 </div>
                 <div>
@@ -1725,7 +1744,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                         trackFieldChange('match_up_to_pct', newVal);
                       }}
                       className="pr-6" />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
                   </div>
                 </div>
               </div>
@@ -1747,10 +1766,10 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       <Section num={4} title="Health & Benefits" subtitle="Employer HSA contribution and your healthcare premium" annualValue={calc ? calc.annualHsa + calc.annualHealthcare : null}>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1.5 block">Employer HSA / mo<FieldSource {...sourceOf('hsaMonthly')} src={fromLetter.hsaMonthly} /></Label>
+            <Label htmlFor="offer-hsa" className="text-sm font-semibold text-gray-700 mb-1.5 block">Employer HSA / mo<FieldSource {...sourceOf('hsaMonthly')} src={fromLetter.hsaMonthly} /></Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-              <Input type="text" inputMode="numeric" placeholder="0" value={hsaMonthly || ''}
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+              <Input id="offer-hsa" type="text" inputMode="numeric" placeholder="0" value={hsaMonthly || ''}
                 onChange={e => {
                   const newVal = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
                   setHsaMonthly(newVal);
@@ -1759,10 +1778,10 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             </div>
           </div>
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1.5 block">Your healthcare premium / mo<FieldSource {...sourceOf('healthcarePremium')} src={fromLetter.healthcarePremium} /></Label>
+            <Label htmlFor="offer-premium" className="text-sm font-semibold text-gray-700 mb-1.5 block">Your healthcare premium / mo<FieldSource {...sourceOf('healthcarePremium')} src={fromLetter.healthcarePremium} /></Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-              <Input type="text" inputMode="numeric" placeholder="0" value={healthcarePremium || ''}
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+              <Input id="offer-premium" type="text" inputMode="numeric" placeholder="0" value={healthcarePremium || ''}
                 onChange={e => {
                   const newVal = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
                   setHealthcarePremium(newVal);
@@ -1777,17 +1796,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       <Section num={5} title="Equity" subtitle="RSUs and ESPP — often the biggest gap between base and total comp" annualValue={calc ? rsuAnnual + calc.annualEspp : null}>
         <div className="space-y-4">
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1 block">RSU grant — annual vesting value<FieldSource {...sourceOf('rsuAnnual')} src={fromLetter.rsuAnnual} /></Label>
+            <Label htmlFor="offer-rsu" className="text-sm font-semibold text-gray-700 mb-1 block">RSU grant — annual vesting value<FieldSource {...sourceOf('rsuAnnual')} src={fromLetter.rsuAnnual} /></Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-              <Input type="text" inputMode="numeric" placeholder="0" value={rsuAnnual || ''}
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+              <Input id="offer-rsu" type="text" inputMode="numeric" placeholder="0" value={rsuAnnual || ''}
                 onChange={e => {
                   const newVal = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
                   setRsuAnnual(newVal);
                   if (newVal > 0) trackFieldChange('rsu_annual', newVal);
                 }} className="pl-6" />
             </div>
-            <p className="text-xs text-gray-400 mt-1">Total grant ÷ vesting years. E.g. $100k over 4 years = $25,000/yr</p>
+            <p className="text-xs text-gray-500 mt-1">Total grant ÷ vesting years. E.g. $100k over 4 years = $25,000/yr</p>
           </div>
           {/* Signing bonus.
               Kept out of the per-year package on purpose — it is paid once, so
@@ -1795,17 +1814,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               wrong by exactly this amount. It gets its own line and its own
               first-year total instead. */}
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1 block">Signing bonus<FieldSource {...sourceOf('signingBonus')} src={fromLetter.signingBonus} /></Label>
+            <Label htmlFor="offer-signing" className="text-sm font-semibold text-gray-700 mb-1 block">Signing bonus<FieldSource {...sourceOf('signingBonus')} src={fromLetter.signingBonus} /></Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-              <Input type="text" inputMode="numeric" placeholder="0" value={signingBonus || ''}
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+              <Input id="offer-signing" type="text" inputMode="numeric" placeholder="0" value={signingBonus || ''}
                 onChange={e => {
                   const newVal = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
                   setSigningBonus(newVal);
                   if (newVal > 0) trackFieldChange('signing_bonus', newVal);
                 }} className="pl-6" />
             </div>
-            <p className="text-xs text-gray-400 mt-1">Paid once, taxed as income. Shown separately from the yearly package.</p>
+            <p className="text-xs text-gray-500 mt-1">Paid once, taxed as income. Shown separately from the yearly package.</p>
           </div>
           <button type="button" onClick={() => {
             const newVal = !showEspp;
@@ -1827,7 +1846,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                       touch('esppContrib');
                       trackFieldChange('espp_contrib_pct', newVal);
                     }} className={cn('pr-6 text-sm', example('esppContrib'))} />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">%</span>
                 </div>
               </div>
               <div>
@@ -1840,7 +1859,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                       touch('esppDiscount');
                       trackFieldChange('espp_discount_pct', newVal);
                     }} className={cn('pr-6 text-sm', example('esppDiscount'))} />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">%</span>
                 </div>
               </div>
             </div>
@@ -1852,17 +1871,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       <Section num={6} title="Time Off" subtitle="PTO above the US average (15 days) has real dollar value" annualValue={calc && calc.ptoValue > 0 ? calc.ptoValue : null}>
         <div>
           <div className="flex justify-between mb-2">
-            <Label className="text-sm font-semibold text-gray-700">PTO days offered<FieldSource {...sourceOf('ptoDays')} src={fromLetter.ptoDays} /></Label>
+            <Label htmlFor="offer-pto" className="text-sm font-semibold text-gray-700">PTO days offered<FieldSource {...sourceOf('ptoDays')} src={fromLetter.ptoDays} /></Label>
             <span className={cn('text-lg font-extrabold text-gray-900', example('ptoDays'))}>{ptoDays} days</span>
           </div>
-          <input type="range" min={0} max={40} step={1} value={ptoDays} onChange={e => {
+          <input id="offer-pto" type="range" min={0} max={40} step={1} value={ptoDays} aria-valuetext={`${ptoDays} days`} onChange={e => {
             const newVal = Number(e.target.value);
             setPtoDays(newVal);
             touch('ptoDays');
             trackFieldChange('pto_days', newVal);
           }}
             className="w-full accent-[#386641] cursor-pointer" />
-          <div className="flex justify-between text-xs text-gray-400 mt-1"><span>0</span><span>US avg: 15 days</span><span>40</span></div>
+          <div className="flex justify-between text-xs text-gray-500 mt-1"><span>0</span><span>US avg: 15 days</span><span>40</span></div>
           {calc && salary > 0 && (
             <p className="text-sm text-gray-500 mt-2">
               Daily rate: {fc(salary / 260)}.{' '}
@@ -1879,22 +1898,22 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       <Section num={7} title="Where You'll Live" subtitle="Rent as a % of take-home reveals more than the salary alone">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1.5 block">City / Metro</Label>
+            <Label htmlFor="offer-city" className="text-sm font-semibold text-gray-700 mb-1.5 block">City / Metro</Label>
             <Select value={city} onValueChange={(val) => {
               setCity(val);
               trackFieldChange('city', val);
             }} disabled={!jobState || loadingMetros}>
-              <SelectTrigger><SelectValue placeholder={loadingMetros ? "Loading..." : jobState ? "— select city —" : "— select state first —"} /></SelectTrigger>
+              <SelectTrigger id="offer-city"><SelectValue placeholder={loadingMetros ? "Loading..." : jobState ? "— select city —" : "— select state first —"} /></SelectTrigger>
               <SelectContent>
                 {metroOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-sm font-semibold text-gray-700 mb-1.5 block">Expected rent / mo</Label>
+            <Label htmlFor="offer-rent" className="text-sm font-semibold text-gray-700 mb-1.5 block">Expected rent / mo</Label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
-              <Input type="text" inputMode="numeric" placeholder="0" value={rentMonthly || ''}
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
+              <Input id="offer-rent" type="text" inputMode="numeric" placeholder="0" value={rentMonthly || ''}
                 onChange={e => {
                   const newVal = Number(e.target.value.replace(/[^0-9]/g, '')) || 0;
                   setRentMonthly(newVal);
@@ -1971,7 +1990,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
 
           {/* Package card */}
           <div className="bg-[#1a2e1a] rounded-2xl px-6 py-5">
-            <div className="text-[10px] text-white/40 font-bold uppercase tracking-widest mb-4">Your full package</div>
+            <div className="text-[10px] text-white/60 font-bold uppercase tracking-widest mb-4">Your full package</div>
             {/* Each label opens a one-paragraph explanation of its number —
                 tap, not hover, because most visitors are on a phone. From the
                 Purdue career-center tester: "if I clicked on the Equity box…
@@ -2001,8 +2020,8 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               if (row.missing || !row.explain) {
                 return (
                   <div key={row.id} className={`flex justify-between items-baseline py-1.5 ${border}`}>
-                    <span className="text-sm text-white/30">{row.label}</span>
-                    <span className="text-xs italic text-white/30">not entered yet</span>
+                    <span className="text-sm text-white/50">{row.label}</span>
+                    <span className="text-xs italic text-white/50">not entered yet</span>
                   </div>
                 )
               }
@@ -2013,7 +2032,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                   row={row.id}
                   tone="dark"
                   className={`py-1.5 ${border}`}
-                  labelClassName={`text-sm ${i === 0 ? 'text-white/90' : 'text-white/50'}`}
+                  labelClassName={`text-sm ${i === 0 ? 'text-white/90' : 'text-white/70'}`}
                   label={row.label}
                   value={
                     <span className={`text-sm font-bold ${row.value < 0 ? 'text-red-400' : i === 0 ? 'text-white/90' : 'text-[#A7C957]'}`}>
@@ -2034,7 +2053,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             {signingBonus > 0 && (
               <div className="mt-3 border-t border-white/10 pt-3">
                 <div className="flex justify-between items-baseline py-1">
-                  <span className="text-sm text-white/50">Signing bonus, paid once</span>
+                  <span className="text-sm text-white/70">Signing bonus, paid once</span>
                   <span className="text-sm font-bold text-[#A7C957]">{fc(signingBonus)}</span>
                 </div>
                 <div className="flex justify-between items-baseline">
@@ -2051,16 +2070,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               <div className="text-sm font-bold text-gray-900">Monthly take-home breakdown</div>
               <div className="text-xl font-extrabold text-[#386641]">{fc(calc.takeHomeMonthly)}/mo</div>
             </div>
-            <p className="text-xs text-gray-400 mb-5">Starting with a 50/30/20 split. Adjust to match how you plan to live.</p>
+            <p className="text-xs text-gray-500 mb-5">Starting with a 50/30/20 split. Adjust to match how you plan to live.</p>
 
             {/* Needs */}
             <div className="mb-4">
               <div className="flex justify-between items-baseline mb-1">
-                <span className="text-sm font-bold text-gray-800">🏠 Needs ({needsPct}%)</span>
+                <label htmlFor="offer-needs" className="text-sm font-bold text-gray-800"><span aria-hidden="true">🏠 </span>Needs ({needsPct}%)</label>
                 <span className="text-sm font-bold text-gray-800">{fc(calc.takeHomeMonthly * needsPct / 100)}/mo</span>
               </div>
-              <p className="text-xs text-gray-400 mb-2">Rent, utilities, groceries, transport, insurance, minimum debt payments.</p>
-              <input type="range" min={10} max={70} step={5} value={needsPct} onChange={e => {
+              <p className="text-xs text-gray-500 mb-2">Rent, utilities, groceries, transport, insurance, minimum debt payments.</p>
+              <input id="offer-needs" type="range" min={10} max={70} step={5} value={needsPct}
+                aria-valuetext={`${needsPct} percent, ${fc(calc.takeHomeMonthly * needsPct / 100)} a month`} onChange={e => {
                 const newVal = Number(e.target.value);
                 setNeedsPct(newVal);
                 trackFieldChange('needs_pct', newVal);
@@ -2071,11 +2091,12 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
             {/* Wants */}
             <div className="mb-4">
               <div className="flex justify-between items-baseline mb-1">
-                <span className="text-sm font-bold text-gray-800">🛍️ Wants ({wantsPct}%)</span>
+                <label htmlFor="offer-wants" className="text-sm font-bold text-gray-800"><span aria-hidden="true">🛍️ </span>Wants ({wantsPct}%)</label>
                 <span className="text-sm font-bold text-gray-800">{fc(calc.takeHomeMonthly * wantsPct / 100)}/mo</span>
               </div>
-              <p className="text-xs text-gray-400 mb-2">Dining, subscriptions, travel, shopping, entertainment, hobbies.</p>
-              <input type="range" min={5} max={60} step={5} value={wantsPct} onChange={e => {
+              <p className="text-xs text-gray-500 mb-2">Dining, subscriptions, travel, shopping, entertainment, hobbies.</p>
+              <input id="offer-wants" type="range" min={5} max={60} step={5} value={wantsPct}
+                aria-valuetext={`${wantsPct} percent, ${fc(calc.takeHomeMonthly * wantsPct / 100)} a month`} onChange={e => {
                 const newVal = Number(e.target.value);
                 setWantsPct(newVal);
                 trackFieldChange('wants_pct', newVal);
@@ -2252,7 +2273,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               aria-label="Create your free account and build your plan on this salary"
               className="group mt-5 block w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-left transition hover:-translate-y-[2px] hover:border-[#386641] hover:bg-white hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#386641]"
             >
-              <p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+              <p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-widest text-gray-500">
                 What&apos;s waiting in the app
               </p>
               <Image
@@ -2285,7 +2306,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               </p>
             </button>
 
-            <p className="text-center text-xs text-gray-400 mt-4">Free · No credit card · ~2 minutes</p>
+            <p className="text-center text-xs text-gray-500 mt-4">Free · No credit card · ~2 minutes</p>
           </div>
 
           {/* Tool feedback, BELOW the CTA.
@@ -2331,7 +2352,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       )}
       </>)}
 
-      <p className="text-center text-xs text-gray-300 mt-2">
+      <p className="text-center text-xs text-subtle mt-2">
         Calculations are estimates. WeLeap does not store offer data until you create an account.
       </p>
     </div>

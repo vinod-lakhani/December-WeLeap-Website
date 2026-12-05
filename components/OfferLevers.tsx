@@ -81,7 +81,7 @@ export function OfferLevers({ levers, fromLetter }: { levers: Lever[]; fromLette
         ))}
       </ul>
 
-      <p className="mt-4 text-[12.5px] leading-relaxed text-gray-400">
+      <p className="mt-4 text-[12.5px] leading-relaxed text-gray-500">
         Estimates for planning, not negotiating advice. This page has no salary benchmark data and cannot tell
         you whether an offer is competitive for your role or your market.
       </p>

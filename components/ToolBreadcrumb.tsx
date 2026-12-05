@@ -23,7 +23,7 @@ export function ToolBreadcrumb({ href }: { href: string }) {
     <>
       <JsonLd data={breadcrumbSchema(tool)} />
       <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] text-faint">
+        <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] text-subtle">
           <li>
             <Link href="/" className="hover:text-brand-700 hover:underline underline-offset-2">
               Home

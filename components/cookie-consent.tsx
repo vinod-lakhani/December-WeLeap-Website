@@ -81,6 +81,11 @@ export function CookieConsent() {
         isVisible && !typing ? "translate-y-0" : "translate-y-full"
       }`}
       aria-hidden={typing || undefined}
+      // Slid away, its link and button must leave the tab order too: hidden
+      // from screen readers but still focusable is an axe failure
+      // (aria-hidden-focus). React 18 has no `inert` prop, so it goes in as a
+      // plain attribute.
+      {...(typing ? { inert: "" } : {})}
       // Clears the iOS home indicator without adding height on anything else.
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
