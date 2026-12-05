@@ -87,7 +87,7 @@ export default function AboutPage() {
                   <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
                 </svg>
               </div>
-              <span className="text-green-600 font-semibold text-sm md:text-base tracking-wide">LEADERSHIP</span>
+              <span className="text-green-700 font-semibold text-sm md:text-base tracking-wide">LEADERSHIP</span>
             </div>
             <h2 className={cn(TYPOGRAPHY.h2, "text-black")}>Built for Gen Z, by Parents Who Get It</h2>
           </div>
@@ -109,7 +109,7 @@ export default function AboutPage() {
 
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Vinod Lakhani</h3>
-                  <p className="text-green-600 font-semibold mb-2">Founder & CEO</p>
+                  <p className="text-green-700 font-semibold mb-2">Founder & CEO</p>
                   <p className="text-gray-600 text-sm">
                     Father of three daughters (in early career, college, and high school)
                   </p>
@@ -152,7 +152,7 @@ export default function AboutPage() {
 
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Shubhashree Venkatesh</h3>
-                  <p className="text-green-600 font-semibold mb-2">Head of Engineering</p>
+                  <p className="text-green-700 font-semibold mb-2">Head of Engineering</p>
                   <p className="text-gray-600 text-sm">Mother of two - in early career and college</p>
 
                   <div className="mt-5 space-y-2">

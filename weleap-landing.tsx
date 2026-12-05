@@ -141,7 +141,7 @@ function Hero() {
 
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <RibbitChat initialFlow={null} entry="picker" surface="home" />
-            <p className="mt-3 text-[12.5px] leading-relaxed text-faint">
+            <p className="mt-3 text-[12.5px] leading-relaxed text-subtle">
               General answers from your numbers, not personal financial advice.
             </p>
           </div>
@@ -151,7 +151,7 @@ function Hero() {
                 income, both of which would exclude readers this is built for;
                 broad enough now for all four starters, the first paycheck as
                 much as the next dollar. */}
-            <p className="max-w-[46ch] text-[15px] leading-relaxed text-faint">
+            <p className="max-w-[46ch] text-[15px] leading-relaxed text-subtle">
               For anyone with a paycheck and a question about where it should go.
             </p>
             <p className="mt-5 flex items-center gap-2.5 text-[14px] text-subtle">
@@ -233,7 +233,7 @@ function Problem() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-[12.5px] leading-relaxed text-faint">
+        <p className="mt-5 text-center text-[12.5px] leading-relaxed text-subtle">
           Source: WeLeap Financial Needs Survey.
         </p>
       </Container>
@@ -336,13 +336,13 @@ function Voices() {
               <blockquote className="flex-1 text-[16.5px] font-semibold leading-snug text-ink">{v.q}</blockquote>
               <figcaption className="mt-4 border-t border-hairline pt-3.5">
                 <div className="text-[14px] font-bold text-brand-700">{v.who}</div>
-                <div className="text-[13px] text-faint">{v.ctx}</div>
+                <div className="text-[13px] text-subtle">{v.ctx}</div>
               </figcaption>
             </figure>
           ))}
         </div>
 
-        <p className="mt-8 text-center text-[12.5px] leading-relaxed text-faint">
+        <p className="mt-8 text-center text-[12.5px] leading-relaxed text-subtle">
           Quoted from moderated user research sessions. Participants were compensated for their time.
         </p>
       </Container>
@@ -472,9 +472,9 @@ function How() {
  * $2,400. Smaller number, and the only one that is actually free.
  */
 const LEAPS = [
-  { tag: "Free money", tone: "text-cat-savings bg-cat-savings/10", t: "Capture your 401(k) match", d: "You’re at 3%, they match to 6%. On $80k that’s $2,400 a year your employer adds.", impact: "+$2,400", unit: "/year from them" },
-  { tag: "Idle cash", tone: "text-cat-wants bg-cat-wants/10", t: "Move $4,200 to a HYSA", d: "It’s earning 0.01% in checking today.", impact: "+$183", unit: "/year" },
-  { tag: "Debt first", tone: "text-cat-needs bg-cat-needs/10", t: "Hit the 22% APR card before investing", d: "No portfolio reliably beats 22%.", impact: "$1,240", unit: "saved" },
+  { tag: "Free money", tone: "text-teal-800 bg-cat-savings/10", t: "Capture your 401(k) match", d: "You’re at 3%, they match to 6%. On $80k that’s $2,400 a year your employer adds.", impact: "+$2,400", unit: "/year from them" },
+  { tag: "Idle cash", tone: "text-blue-800 bg-cat-wants/10", t: "Move $4,200 to a HYSA", d: "It’s earning 0.01% in checking today.", impact: "+$183", unit: "/year" },
+  { tag: "Debt first", tone: "text-orange-800 bg-cat-needs/10", t: "Hit the 22% APR card before investing", d: "No portfolio reliably beats 22%.", impact: "$1,240", unit: "saved" },
   { tag: "Long game", tone: "text-brand-700 bg-brand-700/10", t: "Open a Roth IRA at $200/mo", d: "Tax-free growth, and you’re early.", impact: "+$61k", unit: "by 60" },
 ]
 
@@ -500,7 +500,7 @@ function Leaps() {
                 </span>
                 <div className="-mt-1 shrink-0 text-right">
                   <div className={cn("text-[22px] font-extrabold leading-tight text-brand-700", NUM)}>{l.impact}</div>
-                  <div className="text-[11.5px] font-semibold text-faint">{l.unit}</div>
+                  <div className="text-[11.5px] font-semibold text-subtle">{l.unit}</div>
                 </div>
               </div>
               <h3 className="mb-1.5 text-[18.5px] font-extrabold leading-snug tracking-[-0.018em] text-ink">{l.t}</h3>
@@ -726,7 +726,7 @@ function NetWorthReveal() {
               parked in checking · {compact(idle[idle.length - 1])}
             </div>
 
-            <div className="mt-2 flex justify-between text-xs font-semibold text-faint">
+            <div className="mt-2 flex justify-between text-xs font-semibold text-subtle">
               <span>Now</span>
               <span>10 yrs</span>
               <span>20 yrs</span>
@@ -755,7 +755,7 @@ function NetWorthReveal() {
             </div>
           </div>
 
-          <p className="mt-4 text-center text-[11.5px] leading-relaxed text-faint">
+          <p className="mt-4 text-center text-[11.5px] leading-relaxed text-subtle">
             Illustrative: ${NW.start.toLocaleString()} starting balance, ${NW.monthly}/month, {(NW.rate * 100).toFixed(0)}%
             average annual return, versus {(NW.idleRate * 100).toFixed(1)}% in checking. Not a forecast. Your numbers
             will differ.
@@ -957,7 +957,7 @@ function Closing() {
                 site look like it is describing a product it does not have.
                 "You approve every move" is what the other two closing CTAs
                 already say, and it is true. */}
-            <p className="mt-4 text-[13.5px] text-faint">Free to start · No card · You approve every move</p>
+            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · You approve every move</p>
           </div>
         </Container>
       </Section>

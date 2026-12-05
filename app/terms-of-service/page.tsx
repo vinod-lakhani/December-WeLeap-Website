@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   WeLeap is not directed to children, and we do not knowingly collect personal information from anyone under 13. If we learn that we hold information from a child under 13, we will delete it. See our{' '}
-                  <Link href="/privacy-policy" className="text-primary-600 hover:underline">Privacy Policy</Link>{' '}
+                  <Link href="/privacy-policy" className="text-primary-600 underline underline-offset-2">Privacy Policy</Link>{' '}
                   for more.
                 </p>
               </section>
@@ -147,7 +147,7 @@ export default function TermsOfServicePage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>Data Use</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   We handle your data according to our{' '}
-                  <Link href="/privacy-policy" className="text-primary-600 hover:underline">Privacy Policy</Link>.
+                  <Link href="/privacy-policy" className="text-primary-600 underline underline-offset-2">Privacy Policy</Link>.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   You retain ownership of the information you provide. You authorize WeLeap to use your information to operate, personalize, secure, improve, and support the service.
@@ -204,7 +204,7 @@ export default function TermsOfServicePage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>Closing Your Account</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   You can close your account at any time from inside the app: go to <strong>Profile</strong>, then under <strong>Security &amp; Data</strong> choose <strong>Close my account</strong>. You do not need to contact us to do it. Closing your account is permanent, revokes any connected financial account access, and ends further communications. Separate controls in the same place let you download your data, or delete your data while keeping the account open. What happens to your data afterwards, and how long anything is kept, is set out in our{' '}
-                  <Link href="/privacy-policy" className="text-primary-600 hover:underline">Privacy Policy</Link>.
+                  <Link href="/privacy-policy" className="text-primary-600 underline underline-offset-2">Privacy Policy</Link>.
                 </p>
               </section>
 
@@ -222,7 +222,7 @@ export default function TermsOfServicePage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>Contact Us</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   If you have questions about these Terms, please contact us at:{' '}
-                  <a href="mailto:support@weleap.ai" className="text-primary-600 hover:underline">support@weleap.ai</a>
+                  <a href="mailto:support@weleap.ai" className="text-primary-600 underline underline-offset-2">support@weleap.ai</a>
                 </p>
               </section>
             </div>

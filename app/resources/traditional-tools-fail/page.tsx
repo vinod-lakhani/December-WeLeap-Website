@@ -144,7 +144,7 @@ export default function TraditionalToolsFailPage() {
               </p>
               <p>
                 Join our waitlist at{" "}
-                <a href="https://www.weleap.ai" className="text-brand-700 hover:text-brand-800">
+                <a href="https://www.weleap.ai" className="text-brand-700 underline underline-offset-2 hover:text-brand-800">
                   www.weleap.ai
                 </a>{" "}
                 and be first to try WeLeap's adaptive money system.
