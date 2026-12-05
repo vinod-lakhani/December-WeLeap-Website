@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
       <Section variant="brand" className="text-center" isHero>
         <Container maxWidth="narrow">
           <h1 className={cn(TYPOGRAPHY.h1, "text-white mb-3 md:mb-4")}>Privacy Policy</h1>
-          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: September 4, 2026</p>
+          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: December 5, 2026</p>
         </Container>
       </Section>
 
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
               <section className="space-y-3 md:space-y-4">
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>How We Share Information</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
-                  We may share information with trusted service providers that help us operate WeLeap, such as account connection providers, hosting providers, analytics providers, advertising measurement providers, customer support tools, SMS providers, and email delivery providers. We use PostHog and Google Analytics to understand how the product is used and improve it. We also use the Meta Pixel and Google Ads conversion tracking on our marketing pages to measure which ads bring people to WeLeap; these set cookies and report back to Meta and Google that an action such as a sign-up happened. We do not use them to build advertising audiences from your financial data, and no information you enter into a WeLeap calculator or connect through a financial account is sent to them.
+                  We may share information with trusted service providers that help us operate WeLeap, such as account connection providers, hosting providers, analytics providers, advertising measurement providers, customer support tools, SMS providers, and email delivery providers. We use PostHog and Google Analytics to understand how the product is used and improve it. We also use the Meta Pixel and Google Ads conversion tracking on our marketing pages to measure which ads bring people to WeLeap; these set cookies and report back to Meta and Google that an action such as a sign-up happened. We do not use them to build advertising audiences from your financial data, and no information you enter into a WeLeap calculator or connect through a financial account is sent to them. If you install the WeLeap iOS app from a Google ad, the app uses Google&rsquo;s on-device conversion measurement to tell whether that ad led to your sign-up: your email address is hashed on your device and is not sent to Google in readable form, and it is not used to build advertising audiences or to track you across other companies&rsquo; apps and websites.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   For example, we may use Plaid to help connect financial accounts, Twilio to send SMS/text messages, and Postmark to send email communications.
@@ -138,7 +138,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>What We Don't Do</h2>
                 <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.subtext, "text-gray-700")}>
                   <li>We do not sell your personal information.</li>
-                  <li>We do not run advertising or retargeting trackers on our site or app.</li>
+                  <li>We do not retarget you with ads or build advertising audiences from your data. The ad measurement described above only counts whether one of our own ads led to a visit or sign-up.</li>
                   <li>We do not access your financial accounts without your permission.</li>
                   <li>We do not sell your financial data.</li>
                   <li>We do not share your financial data with third parties for their own marketing purposes.</li>
@@ -205,7 +205,7 @@ export default function PrivacyPolicyPage() {
                   <li><strong>Right to know:</strong> to request the categories and specific pieces of personal information we have collected about you, the sources, the purposes, and the categories of third parties we disclose it to. You can get a copy yourself at any time using <strong>Download my data</strong> under Profile.</li>
                   <li><strong>Right to delete:</strong> to request deletion of the personal information we hold about you, subject to the exceptions the law allows. You can also do this yourself at any time using <strong>Delete my data</strong> or <strong>Close my account</strong> under Profile &mdash; see <strong>Closing Your Account</strong> above.</li>
                   <li><strong>Right to correct:</strong> to request that we correct inaccurate personal information.</li>
-                  <li><strong>Right to opt out of sale or sharing:</strong> we do not sell personal information, and we do not share it for cross-context behavioral advertising. We do not run advertising trackers on our site or app, so there is nothing here to opt out of. If that ever changes we will update this policy and provide a way to opt out before it does.</li>
+                  <li><strong>Right to opt out of sale or sharing:</strong> we do not sell personal information, and we do not share it for cross-context behavioral advertising. Our ad measurement only counts whether one of our own ads led to a visit or sign-up; we do not use it to retarget you or build advertising audiences, so there is nothing here to opt out of. If that ever changes we will update this policy and provide a way to opt out before it does.</li>
                   <li><strong>Right to limit use of sensitive personal information:</strong> financial account information is treated as sensitive personal information under California law. We use it only to provide the service you asked for, and not to infer characteristics about you.</li>
                   <li><strong>Right to non-discrimination:</strong> we will not deny you service, charge you a different price, or give you a lower quality of service for exercising any of these rights.</li>
                 </ul>
