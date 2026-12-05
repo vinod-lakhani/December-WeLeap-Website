@@ -36,6 +36,7 @@ export function MethodSteps({
   heading,
   intro,
   summary,
+  table,
   steps,
 }: {
   heading: string
@@ -60,6 +61,8 @@ export function MethodSteps({
    * dashes that only survive as JSX.
    */
   summary?: React.ReactNode
+  /** A worked-example table, rendered after the summary and before the steps. */
+  table?: React.ReactNode
   steps: readonly MethodStep[]
 }) {
   return (
@@ -85,6 +88,8 @@ export function MethodSteps({
             </p>
           )}
 
+          {table}
+
           <div className="space-y-8 md:space-y-10">
             {steps.map((s, i) => (
               <div key={s.t} className="flex gap-4 md:gap-5">
@@ -103,6 +108,59 @@ export function MethodSteps({
         </div>
       </Container>
     </Section>
+  )
+}
+
+/**
+ * A plain data table of worked examples, for the method section.
+ *
+ * Real <table> markup with a <caption> and scoped headers, server-rendered, so
+ * a screen reader announces each cell with its row and column and an answer
+ * engine can lift a row with its labels. The caption carries the assumptions,
+ * because a figure quoted without them is a different claim.
+ */
+export function ToolTable({
+  caption,
+  columns,
+  rows,
+}: {
+  caption: React.ReactNode
+  columns: readonly string[]
+  /** First cell of each row is its header. */
+  rows: readonly (readonly React.ReactNode[])[]
+}) {
+  return (
+    <div className="mb-10 overflow-x-auto md:mb-12">
+      <table className="w-full border-collapse text-left text-base tabular-nums">
+        <caption className="mb-3 caption-top text-left text-sm leading-relaxed text-subtle">{caption}</caption>
+        <thead>
+          <tr className="border-b-2 border-hairline">
+            {columns.map((c) => (
+              <th key={c} scope="col" className="px-3 py-2 text-sm font-semibold text-ink first:pl-0">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-b border-hairline">
+              {r.map((cell, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" className="py-2.5 pl-0 pr-3 font-semibold text-ink">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={j} className="px-3 py-2.5 text-subtle">
+                    {cell}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

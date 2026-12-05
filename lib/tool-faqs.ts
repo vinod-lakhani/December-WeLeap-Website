@@ -7,6 +7,8 @@ import {
   K401_EMPLOYEE_CAP,
   TAX_YEAR,
 } from '@/lib/allocator/constants'
+import { formatCurrency as usd } from '@/lib/rounding'
+import { RENT_ANSWER, RENT_TABLE_PLACE } from '@/lib/rentSalaryTable'
 
 /**
  * Question-and-answer copy for the calculator routes.
@@ -43,7 +45,7 @@ export const TOOL_FAQS: Record<string, readonly FaqItem[]> = {
   '/how-much-rent-can-i-afford': [
     {
       q: 'How much rent can I afford on my salary?',
-      a: 'A common starting point is the 30% rule: keep rent at or under 30% of income. The version worth using applies it to take-home pay rather than gross salary, because rent is paid out of what lands in your account, not out of what the offer letter says. On a $70,000 salary the gross-based version allows about $1,750 a month. This calculator applies a 28–35% band to take-home instead, which for someone losing roughly a quarter of their salary to tax works out at about $1,225 to $1,530 — and lower again in a high-tax state, or if you have monthly debt payments.',
+      a: `A common starting point is the 30% rule: keep rent at or under 30% of income. The version worth using applies it to take-home pay rather than gross salary, because rent is paid out of what lands in your account, not out of what the offer letter says. On a $70,000 salary the gross-based version allows about $1,750 a month. This calculator applies a 28–35% band to take-home instead, which for a single filer in ${RENT_TABLE_PLACE} works out at about ${usd(RENT_ANSWER.rentLow)} to ${usd(RENT_ANSWER.rentHigh)}, and lower again with monthly debt payments.`,
     },
     {
       q: 'Is the 30% rule on gross or net income?',

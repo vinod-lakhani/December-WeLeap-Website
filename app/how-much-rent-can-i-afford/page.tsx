@@ -2,7 +2,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { RentTool } from '@/components/RentTool'
 import { PageShell, Section, Container, SiteFooter } from '@/components/layout'
-import { MethodSteps, Caveat, ToolFaq, type MethodStep } from '@/components/ToolExplainer'
+import { MethodSteps, Caveat, ToolFaq, ToolTable, type MethodStep } from '@/components/ToolExplainer'
+import { formatCurrency as usd } from '@/lib/rounding'
+import { RENT_ANSWER, RENT_SALARY_TABLE, RENT_TABLE_PLACE } from '@/lib/rentSalaryTable'
+import { listingSiteRentMonthly } from '@/lib/rent'
 import { ToolBreadcrumb } from '@/components/ToolBreadcrumb'
 import { CAMPAIGN_ROBOTS, isCampaign } from '@/lib/campaign'
 import { ToolJsonLd } from '@/components/ToolJsonLd'
@@ -40,9 +43,9 @@ import { RelatedReading, type RelatedArticle } from '@/components/RelatedReading
  */
 
 const BASE_METADATA: Metadata = {
-  title: 'How much rent can I afford? Free calculator',
+  title: 'How Much Rent Can I Afford? Salary Table and Calculator',
   description:
-    'Turn a salary into a monthly rent range based on take-home pay, not gross — plus the cash you need upfront before you get keys. Free, no signup.',
+    'See how much rent fits salaries from $50K to $120K, based on take-home pay, not gross. Free calculator, no signup.',
   alternates: { canonical: '/how-much-rent-can-i-afford' },
   openGraph: {
     // Byte-identical to what `title` renders through the root layout's
@@ -50,9 +53,9 @@ const BASE_METADATA: Metadata = {
     // so a hand-written brand suffix silently drifts from the <title>. This
     // page had drifted: it was branched before the sweep that fixed the same
     // bug elsewhere, so it reintroduced it on the highest-volume route.
-    title: 'How much rent can I afford? Free calculator | WeLeap',
+    title: 'How Much Rent Can I Afford? Salary Table and Calculator | WeLeap',
     description:
-      'Turn a salary into a monthly rent range based on take-home pay, not gross — plus the cash you need upfront before you get keys.',
+      'See how much rent fits salaries from $50K to $120K, based on take-home pay, not gross. Free calculator, no signup.',
     url: '/how-much-rent-can-i-afford',
   },
 }
@@ -90,7 +93,7 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'Then the band is applied to net income, not gross',
-    d: 'This is where the answer here differs from most rent calculators. The 30% rule is conventionally quoted on gross salary, and that is the version listing sites and landlords use. But rent is paid out of what lands in your account, so this tool applies a 28–35% band to take-home instead — 28% at the low end, 35% at the high end, rounded to the nearest $25. For someone losing roughly a quarter of their salary to tax, that band works out to about 21% to 26% of gross. On a $70,000 salary the gross-based rule allows about $1,750 a month; the same arithmetic on take-home lands nearer $1,225 to $1,530. That gap is not a rounding error, and it is the difference between a lease that works and one that quietly does not.',
+    d: `This is where the answer here differs from most rent calculators. The 30% rule is conventionally quoted on gross salary, and that is the version listing sites and landlords use. But rent is paid out of what lands in your account, so this tool applies a 28–35% band to take-home instead — 28% at the low end, 35% at the high end, rounded to the nearest $25. For someone losing roughly a quarter of their salary to tax, that band works out to about 21% to 26% of gross. On a $70,000 salary the gross-based rule allows about $1,750 a month; the same arithmetic on take-home in ${RENT_TABLE_PLACE} lands at ${usd(RENT_ANSWER.rentLow)} to ${usd(RENT_ANSWER.rentHigh)}. That gap is not a rounding error, and it is the difference between a lease that works and one that quietly does not.`,
   },
   {
     t: 'It prices the cash you need before you get keys',
@@ -180,8 +183,9 @@ export default function HowMuchRentCanIAffordPage({
                 How much rent can I afford?
               </h1>
               <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-subtle">
-                Don&apos;t let rent break your first paycheck. Turn a salary into a rent range you can actually live
-                with — and see what life looks like before you sign a lease.
+                On a {usd(RENT_ANSWER.salary)} salary in {RENT_TABLE_PLACE}, rent of about {usd(RENT_ANSWER.rentLow)} to{' '}
+                {usd(RENT_ANSWER.rentHigh)} a month fits your take-home pay, not the{' '}
+                {usd(listingSiteRentMonthly(RENT_ANSWER.salary))} the 30% rule on gross allows.
               </p>
             </div>
           )}
@@ -215,6 +219,23 @@ export default function HowMuchRentCanIAffordPage({
             keys, which is normally a little over two months&apos; rent once the deposit, moving costs and the gap
             before your first paycheck are counted.
           </>
+        }
+        table={
+          <ToolTable
+            caption={
+              <>
+                What the calculator returns for a single filer in {RENT_TABLE_PLACE} with no monthly debt payments:
+                take-home after federal, New York State, New York City and FICA tax, and rent at 28% to 35% of it,
+                rounded to the nearest $25. Estimates only.
+              </>
+            }
+            columns={['Salary', 'Take-home a month', 'Rent range a month']}
+            rows={RENT_SALARY_TABLE.map((r) => [
+              usd(r.salary),
+              usd(r.takeHomeMonthly),
+              `${usd(r.rentLow)} to ${usd(r.rentHigh)}`,
+            ])}
+          />
         }
         steps={STEPS}
       />

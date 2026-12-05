@@ -262,7 +262,7 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/move-debt.png",
     slug: "credit_card_payoff",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
   },
   {
 

@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { formatCurrency as usd } from '@/lib/rounding'
+import { ANSWER } from '@/lib/offer/example'
 import type { Metadata } from 'next'
 import { OfferAnalysisTool } from '@/components/OfferAnalysisTool'
 import { OfferNumberChips } from '@/components/OfferNumberChips'
@@ -236,6 +238,11 @@ export default function OfferAnalysisPage({
             <p className="mb-6 text-base leading-relaxed text-subtle md:text-lg">
               Three figures come out, and they answer different questions. Mixing them up is the most common way an
               offer gets misjudged in either direction.
+            </p>
+            <p className="mb-6 text-base leading-relaxed text-subtle md:text-lg">
+              For example, a {usd(ANSWER.salary)} offer with a {ANSWER.matchUpToPct}% 401(k) match is worth{' '}
+              {usd(ANSWER.total)} a year before tax, as long as you put in the {ANSWER.matchUpToPct}% that earns the
+              match.
             </p>
 
             <dl className="space-y-6">
