@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
       <Section variant="brand" className="text-center" isHero>
         <Container maxWidth="narrow">
           <h1 className={cn(TYPOGRAPHY.h1, "text-white mb-3 md:mb-4")}>Privacy Policy</h1>
-          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: September 4, 2026</p>
+          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: December 5, 2026</p>
         </Container>
       </Section>
 
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
               <section className="space-y-3 md:space-y-4">
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>How We Share Information</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
-                  We may share information with trusted service providers that help us operate WeLeap, such as account connection providers, hosting providers, analytics providers, advertising measurement providers, customer support tools, SMS providers, and email delivery providers. We use PostHog and Google Analytics to understand how the product is used and improve it. We also use the Meta Pixel and Google Ads conversion tracking on our marketing pages to measure which ads bring people to WeLeap; these set cookies and report back to Meta and Google that an action such as a sign-up happened. We do not use them to build advertising audiences from your financial data, and no information you enter into a WeLeap calculator or connect through a financial account is sent to them.
+                  We may share information with trusted service providers that help us operate WeLeap, such as account connection providers, hosting providers, analytics providers, advertising measurement providers, customer support tools, SMS providers, and email delivery providers. We use PostHog and Google Analytics to understand how the product is used and improve it. We also use the Meta Pixel and Google Ads conversion tracking on our marketing pages to measure which ads bring people to WeLeap; these set cookies and report back to Meta and Google that an action such as a sign-up happened. We do not use them to build advertising audiences from your financial data, and no information you enter into a WeLeap calculator or connect through a financial account is sent to them. If you install the WeLeap iOS app from a Google ad, the app uses Google&rsquo;s on-device conversion measurement to tell whether that ad led to your sign-up: your email address is hashed on your device and is not sent to Google in readable form, and it is not used to build advertising audiences or to track you across other companies&rsquo; apps and websites.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   For example, we may use Plaid to help connect financial accounts, Twilio to send SMS/text messages, and Postmark to send email communications.
