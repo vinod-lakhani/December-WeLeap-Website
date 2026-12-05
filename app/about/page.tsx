@@ -109,7 +109,7 @@ export default function AboutPage() {
 
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Vinod Lakhani</h3>
-                  <p className="text-green-600 font-semibold mb-2">Co-founder & CEO</p>
+                  <p className="text-green-600 font-semibold mb-2">Founder & CEO</p>
                   <p className="text-gray-600 text-sm">
                     Father of three daughters — in early career, college, and high school
                   </p>
