@@ -5,6 +5,10 @@
  * $1,750/mo. On take-home it's $1,300 to $1,600. And you need about $4,000
  * before you get keys."
  *
+ * That middle figure is stale: it was written on 18 September, before NYC
+ * city tax was priced. The page now says $1,250 to $1,550 (pinned in
+ * example.test.ts), and the creative is being re-rendered to match.
+ *
  * Every figure is produced by the same functions that answer a real move —
  * calculateRentRange and calculateUpfrontCash — so the example cannot drift
  * away from what the calculator says. If a test in example.test.ts fails, the
@@ -22,6 +26,7 @@
 import { estimateTaxAnnual } from '@/lib/allocator/takeHome'
 import { STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/firstPaycheck/constants'
 import { localTaxAnnual } from '@/lib/localTax'
+import { measuredNetAnnualNY } from '@/lib/rentSalaryTable'
 import {
   calculateRentRange,
   calculateUpfrontCash,
@@ -36,18 +41,17 @@ export const EXAMPLE_MOVE = {
 } as const
 
 /**
- * Take-home from the local table, which is what the page paints first.
+ * Take-home as the page paints it first.
  *
- * The hero renders immediately off this and swaps in /api/tax when it answers,
- * because a page sold on a number cannot open on a spinner. For Austin the two
- * agreed to the dollar — Texas has no state tax, so the whole figure is
- * federal plus FICA and both sides compute it identically. New York does not
- * have that luxury, and the difference is documented in SETTLED below rather
- * than papered over.
+ * The hero renders immediately and swaps in /api/tax when it answers, because
+ * a page sold on a number cannot open on a spinner. For New York salaries the
+ * rent table has measured, that first paint is the measured net rather than
+ * the local estimate, which understated New York state tax and showed $1,225
+ * for half a second before the API settled on $1,250.
  */
 const takeHomeAnnual =
-  EXAMPLE_MOVE.salary -
-  estimateTaxAnnual(EXAMPLE_MOVE.salary, 0, 0, EXAMPLE_MOVE.stateCode) -
+  (measuredNetAnnualNY(EXAMPLE_MOVE.salary) ??
+    EXAMPLE_MOVE.salary - estimateTaxAnnual(EXAMPLE_MOVE.salary, 0, 0, EXAMPLE_MOVE.stateCode)) -
   // New York City's own income tax. Nothing upstream prices it — /api/tax
   // takes a state — and on this salary it is $190 a month, which moves the
   // band the ad quotes by a whole rounding step in both directions.
@@ -74,25 +78,17 @@ export const RENT_EXAMPLE = {
  * What the page settles on once /api/tax answers, and therefore what the ad
  * must quote.
  *
- * Nobody reads a page in the 500ms before the API responds, so the settled
- * figures are the ones a visitor will actually compare against the creative.
+ * Read from the measured New York nets in lib/rentSalaryTable.ts, the same
+ * figure the rent page's subhead, FAQ and table quote, so the campaign and
+ * the page cannot disagree. Measured 5 December 2026: net $55,329, which puts
+ * the band at $1,250 to $1,550. The Sep 18 measurement here was $55,276 and
+ * $1,225; API Ninjas moved, and the creative written before NYC city tax was
+ * priced ("$1,300 to $1,600") is older than both.
  *
- * Measured against the live route on 18 September 2026, $70,000 in NY:
- * federal $6,570, state $2,799, FICA $5,355, net $55,276 a year.
- *
- * The state figure is the whole delta. lib/firstPaycheck/calculation.ts holds
- * one effective rate per state, and its comments record those as percentages
- * OF GROSS — New York at 4.0%, which is exactly what the API charges. The
- * callers then apply that rate to TAXABLE income, after the federal standard
- * deduction, so $53,900 x 4% gives $2,156 against the API's $2,799. Every
- * local estimate in every tool understates state tax by the deduction times
- * the rate. That is worth fixing on its own terms, across all the tools that
- * read the table, rather than as a side effect of an ad campaign.
- *
- * Here it moves one number: the top of the band, by $25. The bottom of the
- * band and the upfront total are identical either way.
+ * The campaign hero now paints this same figure first (see
+ * RentCampaignHero), so there is no settling step a visitor can see.
  */
-const SETTLED_NET_ANNUAL = 55_276
+const SETTLED_NET_ANNUAL = measuredNetAnnualNY(EXAMPLE_MOVE.salary)!
 const settledMonthly =
   (SETTLED_NET_ANNUAL -
     localTaxAnnual(EXAMPLE_MOVE.city, EXAMPLE_MOVE.salary - STANDARD_DEDUCTION_2026_SINGLE)) /
