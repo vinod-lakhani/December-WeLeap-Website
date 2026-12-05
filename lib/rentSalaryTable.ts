@@ -27,6 +27,18 @@ const MEASURED_NET_ANNUAL_NY: Record<number, number> = {
   120_000: 87_688,
 }
 
+/**
+ * The measured New York net for a salary in the table, or undefined.
+ *
+ * Also the campaign hero's first paint for these salaries. Its local estimate
+ * understates New York state tax, so for $70,000 it painted $1,225 for the
+ * half second before /api/tax settled on $1,250. Starting from the measured
+ * figure means the number a visitor sees first is the one that stays.
+ */
+export function measuredNetAnnualNY(salary: number): number | undefined {
+  return MEASURED_NET_ANNUAL_NY[salary]
+}
+
 export const RENT_TABLE_PLACE = 'New York City'
 
 export interface RentTableRow {

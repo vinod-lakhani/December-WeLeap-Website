@@ -35,7 +35,7 @@ describe('the rent campaign example', () => {
     // Frame 3. The SETTLED figures, because those are what anybody reading the
     // page will see — the API answers long before a visitor has finished the
     // headline.
-    expect(RENT_EXAMPLE_SETTLED.rentLow).toBe(1_225)
+    expect(RENT_EXAMPLE_SETTLED.rentLow).toBe(1_250)
     expect(RENT_EXAMPLE_SETTLED.rentHigh).toBe(1_550)
   })
 
