@@ -56,3 +56,22 @@ export const EXAMPLE = {
   /** What the creative calls "the other $16.5k". */
   found: priced.totalPackage - EXAMPLE_OFFER.salary,
 } as const
+
+/**
+ * The worked answer under the calculator: a plain $75,000 offer with a 4%
+ * match, priced by the same function. No bonus or equity, so the only thing
+ * added to base is the match the employee contributes enough to collect.
+ */
+export const ANSWER_OFFER: OfferInputs = {
+  ...EXAMPLE_OFFER,
+  salary: 75_000,
+  bonusPct: 0,
+  matchUpToPct: 4,
+  rsuAnnual: 0,
+}
+
+export const ANSWER = {
+  salary: ANSWER_OFFER.salary,
+  matchUpToPct: ANSWER_OFFER.matchUpToPct,
+  total: computeOfferValue(ANSWER_OFFER, null)!.totalPackage,
+} as const

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { CreditCardPayoffTool } from '@/components/CreditCardPayoffTool'
 import { PageShell, Section, Container, SiteFooter } from '@/components/layout'
-import { MethodSteps, Caveat, ToolFaq, type MethodStep } from '@/components/ToolExplainer'
+import { MethodSteps, Caveat, ToolFaq, ToolTable, type MethodStep } from '@/components/ToolExplainer'
+import { formatCurrency as usd } from '@/lib/rounding'
+import { PAYOFF_EXAMPLE, PAYOFF_MINIMUM, PAYOFF_PLUS_200, PAYOFF_ROWS } from '@/lib/creditCardPayoff/example'
 import { ToolBreadcrumb } from '@/components/ToolBreadcrumb'
 import { ToolJsonLd } from '@/components/ToolJsonLd'
 import { ToolPageView } from '@/components/ToolPageView'
@@ -155,8 +157,9 @@ export default function CreditCardPayoffPage() {
               How long will it take to pay off my credit card?
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-subtle">
-              See when you&apos;ll be debt-free, what the balance costs you between now and then, and
-              how much sooner an extra payment gets you there.
+              At {PAYOFF_EXAMPLE.apr}% APR, a {usd(PAYOFF_EXAMPLE.balance)} balance on minimum payments takes about{' '}
+              {Math.round(PAYOFF_MINIMUM.months / 12)} years. Add {usd(PAYOFF_PLUS_200.extraMonthly)} a month and
+              it&apos;s gone in about {PAYOFF_PLUS_200.months} months.
             </p>
             {/* Self-contained on purpose — an answer engine lifts this
                 paragraph with no page around it, so it has to say what is
@@ -190,6 +193,23 @@ export default function CreditCardPayoffPage() {
             carrying a balance whose real question is whether the amount they can spare each month
             changes the answer by enough to matter.
           </>
+        }
+        table={
+          <ToolTable
+            caption={
+              <>
+                A {usd(PAYOFF_EXAMPLE.balance)} balance at {PAYOFF_EXAMPLE.apr}% APR, run through this calculator. The
+                minimum payment is 1% of the balance plus that month&rsquo;s interest, with a $25 floor, and any extra
+                is paid on top of it every month. Estimates only.
+              </>
+            }
+            columns={['Each month you pay', 'Months to pay off', 'Total interest']}
+            rows={PAYOFF_ROWS.map((r) => [
+              r.extraMonthly === 0 ? 'The minimum only' : `The minimum + ${usd(r.extraMonthly)}`,
+              r.months >= 24 ? `${r.months} (about ${Math.round(r.months / 12)} years)` : String(r.months),
+              usd(r.totalInterest),
+            ])}
+          />
         }
         steps={STEPS}
       />
