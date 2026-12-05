@@ -153,7 +153,7 @@ export function OfferCampaignHero({
                   {fc(calc.takeHomeMonthly)}
                   <span className="text-[0.4em] font-bold tracking-normal text-subtle">/mo</span>
                 </p>
-                <p className="mt-1.5 text-[13px] text-faint">after tax</p>
+                <p className="mt-1.5 text-[13px] text-subtle">after tax</p>
                 {exampleLine && <p className="mt-3 text-[13.5px] leading-relaxed text-subtle">{exampleLine}</p>}
               </div>
             ) : (
@@ -225,7 +225,7 @@ export function OfferCampaignHero({
         </button>
       </p>
 
-      <p className="mt-2.5 text-center text-[12.5px] text-faint">
+      <p className="mt-2.5 text-center text-[12.5px] text-subtle">
         Free · No account · Nothing to connect
       </p>
     </div>

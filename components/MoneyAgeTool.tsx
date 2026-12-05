@@ -32,6 +32,7 @@ import { track } from '@/lib/analytics'
 import { claimToolCompletion, useResultShown } from '@/lib/tool-funnel'
 import { nextRunIndex } from '@/lib/run-index'
 import { ToolFeedbackQuestionnaire } from '@/components/ToolFeedbackQuestionnaire'
+import { ResultAnnouncement } from '@/components/ResultAnnouncement'
 import { computeMoneyAge, priceMove } from '@/lib/moneyAge/calculation'
 import {
   INCOME_BANDS,
@@ -458,8 +459,11 @@ export function MoneyAgeTool() {
         ? `Your money is ${d} ${d === 1 ? 'year' : 'years'} ahead of you.`
         : `Your money is ${Math.abs(d)} ${Math.abs(d) === 1 ? 'year' : 'years'} behind you.`
 
+  const announcement = result ? `Your money age: ${result.moneyAge}.` : null
+
   return (
     <div className="space-y-4">
+      <ResultAnnouncement text={announcement} />
       {/* Q1 — age */}
       <Card className="border-[#D1D5DB] bg-white">
         <CardContent className="pt-6">
@@ -589,7 +593,7 @@ export function MoneyAgeTool() {
           <p className="text-sm text-gray-600">So far, your money age is</p>
           <p className="text-4xl font-bold text-[#3F6B42]">{result.moneyAge}</p>
           <p className="mt-1 text-sm text-[#111827]">{deltaLine(result.deltaYears)}</p>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-gray-600">
             One more question and a slider to go — both of them move this.
           </p>
         </div>
@@ -635,6 +639,7 @@ export function MoneyAgeTool() {
               value={ratePct}
               onChange={(e) => onSlider(parseInt(e.target.value, 10))}
               aria-label="Share of pay saved"
+              aria-valuetext={`${ratePct} percent, money age ${result.moneyAge}`}
               className="mt-4 w-full accent-[#3F6B42]"
             />
             <div className="mt-1 flex items-baseline justify-between">

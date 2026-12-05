@@ -91,7 +91,7 @@ export function RentFirstMove({
               ? `Show me where my ${formatCurrency(leapMonthly)}/mo should go →`
               : 'Create my free account →'}
           </Button>
-          <p className="mt-2 text-xs text-gray-500">Free · 2 minutes · No credit card.</p>
+          <p className="mt-2 text-xs text-gray-600">Free · 2 minutes · No credit card.</p>
         </div>
       </CardContent>
     </Card>

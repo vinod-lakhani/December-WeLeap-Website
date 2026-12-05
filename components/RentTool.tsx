@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -583,8 +584,13 @@ export function RentTool({ campaign = false, page = '/how-much-rent-can-i-afford
     firstMove: rentRangeHigh > rentRangeLow ? rentFirstMove(rentRangeLow, rentRangeHigh) : undefined,
   } : undefined;
 
+  const announcement = results && rentRange
+    ? `Rent range ${rentRange} a month. Take-home ${formatCurrency(takeHomeMonthly)} a month.`
+    : null;
+
   return (
     <div className="space-y-8">
+      <ResultAnnouncement text={announcement} />
       {campaign && (
         <RentCampaignHero
           salaryInput={salary}
@@ -891,7 +897,10 @@ export function RentTool({ campaign = false, page = '/how-much-rent-can-i-afford
                     Factor in debt (minimums only, optional)
                   </Label>
                   <button
+                    id="debt-toggle"
                     type="button"
+                    role="switch"
+                    aria-checked={debtEnabled}
                     onClick={() => {
                       setDebtEnabled(!debtEnabled);
                       if (!debtEnabled) {

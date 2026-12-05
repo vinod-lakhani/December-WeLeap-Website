@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ResultAnnouncement } from '@/components/ResultAnnouncement'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
@@ -157,8 +158,11 @@ export function SmartPurchaseTool() {
 
   const style = result ? CHOICE_STYLE[result.choice] : null
 
+  const announcement = result ? `The smarter move: ${result.headline}` : null
+
   return (
     <div className="space-y-5">
+      <ResultAnnouncement text={announcement} />
       {/* ── the purchase ─────────────────────────────────────── */}
       <Card className="border-hairline bg-white">
         <CardContent className="pt-6">
@@ -167,8 +171,9 @@ export function SmartPurchaseTool() {
           </h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="text-[12.5px] font-semibold text-ink">Price</Label>
+              <Label htmlFor="sp-price" className="text-[12.5px] font-semibold text-ink">Price</Label>
               <Input
+                id="sp-price"
                 type="number"
                 min="0"
                 step="1"
@@ -184,7 +189,7 @@ export function SmartPurchaseTool() {
             </div>
           </div>
 
-          <p className="mt-5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-faint">
+          <p className="mt-5 text-[12.5px] font-bold uppercase tracking-[0.08em] text-subtle">
             How can you pay for it?
           </p>
           <div className="mt-2.5 space-y-2.5">
@@ -216,6 +221,7 @@ export function SmartPurchaseTool() {
               <div className="ml-7 flex flex-wrap items-center gap-2.5 text-[14px] text-subtle">
                 <Input
                   type="number"
+                  aria-label="Plan length in months"
                   min="1"
                   max="60"
                   inputMode="numeric"
@@ -229,6 +235,7 @@ export function SmartPurchaseTool() {
                 <span>months at</span>
                 <Input
                   type="number"
+                  aria-label="Plan APR, percent"
                   min="0"
                   max="40"
                   step="0.01"
@@ -258,10 +265,11 @@ export function SmartPurchaseTool() {
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
-              <Label className="text-[12.5px] font-semibold text-ink">
+              <Label htmlFor="sp-cash" className="text-[12.5px] font-semibold text-ink">
                 Cash and savings you could reach today
               </Label>
               <Input
+                id="sp-cash"
                 type="number"
                 min="0"
                 step="100"
@@ -276,10 +284,11 @@ export function SmartPurchaseTool() {
               />
             </div>
             <div>
-              <Label className="text-[12.5px] font-semibold text-ink">
+              <Label htmlFor="sp-surplus" className="text-[12.5px] font-semibold text-ink">
                 Left over in a typical month
               </Label>
               <Input
+                id="sp-surplus"
                 type="number"
                 min="0"
                 step="50"
@@ -295,10 +304,11 @@ export function SmartPurchaseTool() {
             </div>
           </div>
           <div className="mt-3">
-            <Label className="text-[12.5px] font-semibold text-ink">
+            <Label htmlFor="sp-context" className="text-[12.5px] font-semibold text-ink">
               Right now, your money is mostly going towards
             </Label>
             <select
+              id="sp-context"
               value={context}
               onChange={(e) => {
                 markEngaged('context')
@@ -400,7 +410,7 @@ export function SmartPurchaseTool() {
             buttonLabel="Start my plan →"
           />
 
-          <p className="text-center text-[12px] leading-relaxed text-faint">
+          <p className="text-center text-[12px] leading-relaxed text-subtle">
             Estimates only, based on the five figures you entered. WeLeap is not a registered
             investment adviser and does not provide personalized investment advice.
           </p>
@@ -431,7 +441,7 @@ function OptionRow({ o, chosen }: { o: OptionOutcome; chosen: boolean }) {
         <span className="text-[15px] font-bold text-ink tabular-nums">
           {money(o.totalCost, 2)}
           {o.extraCost > 0 && (
-            <span className="ml-1.5 text-[13px] font-semibold text-orange-600">
+            <span className="ml-1.5 text-[13px] font-semibold text-orange-700">
               +{money(o.extraCost, 2)}
             </span>
           )}
@@ -448,7 +458,7 @@ function OptionRow({ o, chosen }: { o: OptionOutcome; chosen: boolean }) {
         <span>{o.commitment}</span>
       </div>
       {unusable && (
-        <p className="mt-2 text-[12.5px] font-semibold text-orange-600">
+        <p className="mt-2 text-[12.5px] font-semibold text-orange-700">
           {!o.available
             ? "You don't have the cash on hand for this one."
             : "The payments don't fit inside your monthly surplus."}

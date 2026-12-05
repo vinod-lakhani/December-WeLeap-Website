@@ -169,7 +169,7 @@ export default function CreditCardPayoffPage() {
 
           {/* YMYL disclosure — kept directly under the widget that produces the
               numbers it qualifies. */}
-          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-faint md:text-sm">
+          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-subtle md:text-sm">
             Free · No account needed · Estimates only
           </p>
         </Container>

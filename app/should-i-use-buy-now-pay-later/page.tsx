@@ -205,7 +205,7 @@ export default function SmartPurchaseCheckPage() {
             <SmartPurchaseTool />
           </div>
 
-          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-faint md:text-sm">
+          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-subtle md:text-sm">
             Free · No account needed · Nothing leaves your browser
           </p>
         </Container>
@@ -239,8 +239,14 @@ export default function SmartPurchaseCheckPage() {
             </p>
 
             {/* Its own scroll container — the page body must never scroll
-                sideways on a phone just because a table is wide. */}
-            <div className="overflow-x-auto rounded-card border border-hairline bg-white">
+                sideways on a phone just because a table is wide. Focusable so a
+                keyboard can scroll it too (axe: scrollable-region-focusable). */}
+            <div
+              className="overflow-x-auto rounded-card border border-hairline bg-white"
+              tabIndex={0}
+              role="region"
+              aria-label="Comparison of four ways to pay, scrolls sideways"
+            >
               <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
                 <caption className="sr-only">
                   Comparison of four ways to pay for a purchase: total cost, effect on cash flow, risk, and when each

@@ -82,7 +82,7 @@ export function BioLinks({ cards }: { cards: BioCard[] }) {
               {card.subtitle}
             </p>
             {card.slot !== 'app' && (
-              <p className="mt-1.5 text-[12px] font-semibold text-faint">Free, no login</p>
+              <p className="mt-1.5 text-[12px] font-semibold text-subtle">Free, no login</p>
             )}
           </a>
         </li>

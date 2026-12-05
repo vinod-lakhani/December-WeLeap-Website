@@ -188,7 +188,7 @@ export default function FirstPaycheckSetupPage({
           </div>
 
           {!campaign && (
-            <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-faint md:text-sm">
+            <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-subtle md:text-sm">
               Free · No account · We never store your documents · Estimates only
             </p>
           )}

@@ -224,7 +224,7 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
         >
           {device === 'ios' ? 'Download on the App Store' : 'Get it on Google Play'}
         </a>
-        <p className="mt-2.5 text-center text-[13.5px] text-faint">Free to start. Connecting a bank is optional.</p>
+        <p className="mt-2.5 text-center text-[13.5px] text-subtle">Free to start. Connecting a bank is optional.</p>
 
         {/* Proof under the button. Since 3 Nov 2026 the 9-second paycheck loop,
             not the 30-second tour: almost nobody watched the tour past a
@@ -252,7 +252,7 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
         >
           {device === 'ios' ? 'Download on the App Store' : 'Get it on Google Play'}
         </a>
-        <p className="mt-2.5 text-center text-[13.5px] text-faint">Free to start. Connecting a bank is optional.</p>
+        <p className="mt-2.5 text-center text-[13.5px] text-subtle">Free to start. Connecting a bank is optional.</p>
       </main>
     );
   }

@@ -67,7 +67,7 @@ export function SiteFooter() {
 
           {columns.map((col) => (
             <div key={col.h}>
-              <div className="mb-3.5 text-xs font-extrabold uppercase tracking-[0.1em] text-faint">{col.h}</div>
+              <div className="mb-3.5 text-xs font-extrabold uppercase tracking-[0.1em] text-subtle">{col.h}</div>
               <FooterLinkList links={col.links} />
             </div>
           ))}
@@ -78,8 +78,8 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 pt-2 md:flex-row">
-          <span className="text-[13.5px] text-faint">© 2026 WeLeap. All rights reserved.</span>
-          <span className="max-w-[620px] text-[12.5px] leading-relaxed text-faint md:text-right">
+          <span className="text-[13.5px] text-subtle">© 2026 WeLeap. All rights reserved.</span>
+          <span className="max-w-[620px] text-[12.5px] leading-relaxed text-subtle md:text-right">
             WeLeap is not a registered investment adviser and does not provide personalized investment advice.
           </span>
         </div>

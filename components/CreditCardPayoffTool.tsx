@@ -21,6 +21,7 @@ import {
 } from '@/lib/creditCardPayoff/calculation';
 import { formatCurrency } from '@/lib/rounding';
 import { AppCta } from '@/components/AppCta';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { computeInvestingImpact } from '@/lib/networthImpact/math';
 import { ToolFeedbackQuestionnaire } from '@/components/ToolFeedbackQuestionnaire';
 import { track } from '@/lib/analytics';
@@ -220,8 +221,16 @@ export function CreditCardPayoffTool() {
     }
   }, [hasValidInput, hasBalance, validCards, withExtraResult.months, withExtraResult.totalInterest]);
 
+  const announcement =
+    hasValidInput && hasBalance
+      ? `Debt-free by ${withExtraResult.debtFreeDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. ` +
+        `Total interest ${formatCurrency(withExtraResult.totalInterest)}.` +
+        (extraPayment > 0 && interestSaved > 0 ? ` You save ${formatCurrency(interestSaved)}.` : '')
+      : null;
+
   return (
     <div className="space-y-8">
+      <ResultAnnouncement text={announcement} />
       {/* Card Input */}
       <Card className="border-[#D1D5DB] bg-white">
         <CardHeader>
@@ -235,8 +244,9 @@ export function CreditCardPayoffTool() {
         <CardContent>
           <div className="flex flex-wrap gap-4 items-end">
             <div className="w-28 space-y-1">
-              <Label className="text-xs text-gray-500">Balance owed ($)</Label>
+              <Label htmlFor="ccp-balance" className="text-xs text-gray-500">Balance owed ($)</Label>
               <Input
+                id="ccp-balance"
                 type="number"
                 placeholder="0"
                 min={0}
@@ -250,8 +260,9 @@ export function CreditCardPayoffTool() {
               />
             </div>
             <div className="w-24 space-y-1">
-              <Label className="text-xs text-gray-500">APR (%)</Label>
+              <Label htmlFor="ccp-apr" className="text-xs text-gray-500">APR (%)</Label>
               <Input
+                id="ccp-apr"
                 type="number"
                 placeholder="0"
                 min={0}
@@ -290,7 +301,7 @@ export function CreditCardPayoffTool() {
               </p>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-[#111827]">
+                  <Label htmlFor="ccp-extra" className="text-[#111827]">
                     Extra per month
                   </Label>
                   <span className="text-lg font-semibold text-[#3F6B42]">
@@ -298,7 +309,9 @@ export function CreditCardPayoffTool() {
                   </span>
                 </div>
                 <input
+                  id="ccp-extra"
                   type="range"
+                  aria-valuetext={`${formatCurrency(extraPayment)} a month`}
                   min={0}
                   max={EXTRA_MAX}
                   step={EXTRA_STEP}
@@ -384,26 +397,26 @@ export function CreditCardPayoffTool() {
             </Card>
             <Card className="border-red-200 bg-red-50/50">
               <CardContent className="pt-6">
-                <p className="text-xs uppercase tracking-wider text-red-700/80 font-medium">
+                <p className="text-xs uppercase tracking-wider text-red-700 font-medium">
                   Interest paid
                 </p>
                 <p className="text-3xl font-serif font-bold text-red-800 mt-1">
                   {formatCurrency(withExtraResult.totalInterest)}
                 </p>
-                <p className="text-sm text-red-700/70 mt-1">
+                <p className="text-sm text-red-700 mt-1">
                   Total interest
                 </p>
               </CardContent>
             </Card>
             <Card className="border-green-200 bg-green-50/50">
               <CardContent className="pt-6">
-                <p className="text-xs uppercase tracking-wider text-green-800/80 font-medium">
+                <p className="text-xs uppercase tracking-wider text-green-800 font-medium">
                   You save
                 </p>
                 <p className="text-3xl font-serif font-bold text-green-800 mt-1">
                   {formatCurrency(interestSaved)}
                 </p>
-                <p className="text-sm text-green-800/70 mt-1">
+                <p className="text-sm text-green-800 mt-1">
                   {monthsSaved} months faster
                 </p>
               </CardContent>
@@ -493,7 +506,7 @@ export function CreditCardPayoffTool() {
               <p className="mt-1 text-[30px] font-extrabold leading-none tabular-nums text-[#111827]">
                 {formatCurrency(freedThirtyYear)}
               </p>
-              <p className="mt-1.5 text-xs text-gray-500">
+              <p className="mt-1.5 text-xs text-gray-600">
                 The {formatCurrency(freedMonthly)}/mo you free up, invested over 30 years at 7% a
                 year instead of servicing {card.apr}% APR.
               </p>

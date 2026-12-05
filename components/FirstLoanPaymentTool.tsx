@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { AppCta } from '@/components/AppCta'
 import { track } from '@/lib/analytics'
+import { ResultAnnouncement } from '@/components/ResultAnnouncement'
 import { claimToolCompletion, useResultShown } from '@/lib/tool-funnel'
 import { nextRunIndex } from '@/lib/run-index'
 import { US_STATES } from '@/lib/states'
@@ -271,8 +272,13 @@ export function FirstLoanPaymentTool() {
 
   const stateNamed = hasStateRate(state)
 
+  const announcement = result
+    ? `Your payment: ${money(result.payment)} a month. Your paycheck goes from ${money(result.takeHomeBefore)} to ${money(result.takeHomeAfter)}.`
+    : null
+
   return (
     <div className="mx-auto w-full max-w-[600px]">
+      <ResultAnnouncement text={announcement} />
       {/* ── The first frame ─────────────────────────────────────────────── */}
       <section className="rounded-2xl border-2 border-[#386641] bg-white px-5 py-5 sm:px-6 sm:py-6">
         {/* No headline here. The page h1 above already asks this question and
@@ -323,7 +329,7 @@ export function FirstLoanPaymentTool() {
 
             <p className="mt-3.5 text-[24px] font-extrabold leading-[1.2] tracking-[-0.03em] text-[#0C0F0C] sm:text-[26px]">
               Your paycheck goes from{' '}
-              <span className="font-semibold text-[#9AA39B] line-through">{money(result.takeHomeBefore)}</span> to{' '}
+              <span className="font-semibold text-subtle line-through">{money(result.takeHomeBefore)}</span> to{' '}
               <span className="text-[#386641]">{money(result.takeHomeAfter)}</span>.
             </p>
 
@@ -351,7 +357,7 @@ export function FirstLoanPaymentTool() {
         {/* Below the button, not between the answer and it. Ninety pixels of
             small print sitting in that gap was the difference between the
             button being on the first screen and off it. */}
-        <p className="mt-3.5 text-xs leading-relaxed text-[#9AA39B]">
+        <p className="mt-3.5 text-xs leading-relaxed text-subtle">
           Estimates. Standard {STANDARD_TERM_MONTHS / 12}-year plan, single filer, monthly take-home rather than one
           paycheck.{' '}
           {stateNamed
@@ -397,7 +403,7 @@ export function FirstLoanPaymentTool() {
                   one somebody gets by ignoring it. The contribution used to be
                   missing from this list while the card above recommended
                   making it, so the two disagreed by $164 on the same screen. */}
-              <p className="mt-1 text-[12.5px] text-[#9AA39B]">
+              <p className="mt-1 text-[12.5px] text-subtle">
                 Following the one move, with the {MATCH_DEFERRAL_PCT}% contribution running.
               </p>
               <dl className="mt-3 text-sm">
@@ -448,7 +454,7 @@ export function FirstLoanPaymentTool() {
                 </div>
               )}
 
-              <p className="mt-3 text-xs leading-relaxed text-[#9AA39B]">
+              <p className="mt-3 text-xs leading-relaxed text-subtle">
                 Over the full {STANDARD_TERM_MONTHS / 12} years this loan costs about{' '}
                 {money(result.interestTotal)} in interest if nothing changes.
               </p>

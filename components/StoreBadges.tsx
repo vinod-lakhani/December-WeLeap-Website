@@ -74,7 +74,7 @@ export function StoreBadges({
           className="relative inline-block cursor-default opacity-45 grayscale"
         >
           {img}
-          <span className="absolute inset-x-0 -bottom-4 text-center text-[10px] font-semibold uppercase tracking-wider text-faint">
+          <span className="absolute inset-x-0 -bottom-4 text-center text-[10px] font-semibold uppercase tracking-wider text-subtle">
             Coming soon
           </span>
         </span>

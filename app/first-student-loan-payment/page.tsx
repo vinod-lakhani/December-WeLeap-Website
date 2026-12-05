@@ -122,7 +122,7 @@ export default function FirstStudentLoanPaymentPage() {
             <FirstLoanPaymentTool />
           </div>
 
-          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-faint md:text-sm">
+          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-subtle md:text-sm">
             Free · No account · No bank connection · Estimates only
           </p>
         </Container>

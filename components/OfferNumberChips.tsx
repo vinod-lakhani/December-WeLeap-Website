@@ -198,7 +198,7 @@ export function OfferNumberChips() {
           </a>
         </div>
       ) : (
-        <p className="mt-2 text-center text-[12.5px] text-gray-400">
+        <p className="mt-2 text-center text-[12.5px] text-gray-500">
           {figures ? 'Hover or tap any of them to see your number and how it’s counted.' : 'Hover or tap any of them to see how it’s counted.'}
         </p>
       )}

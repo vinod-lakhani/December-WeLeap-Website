@@ -95,7 +95,7 @@ export default async function SharedClaimPage({ params }: Props) {
             />
           </div>
 
-          <p className="mt-4 text-[13.5px] text-faint">
+          <p className="mt-4 text-[13.5px] text-subtle">
             Free · About 60 seconds · No account, no email wall
           </p>
         </Container>

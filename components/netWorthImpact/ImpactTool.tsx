@@ -8,6 +8,7 @@ import { NumberCard } from './NumberCard';
 import { ToolFeedbackQuestionnaire } from '@/components/ToolFeedbackQuestionnaire';
 import { EarlyAccessDialog } from '@/components/early-access-dialog';
 import { AppCta } from '@/components/AppCta';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { computeImpacts } from '@/lib/networthImpact/math';
 import type { ImpactInputs, UseCase } from '@/lib/networthImpact/types';
 import { formatCurrencySigned, formatPercent } from '@/lib/format';
@@ -234,8 +235,15 @@ export function ImpactTool() {
     return () => clearTimeout(timer);
   }, [monthlyDelta, useCase, debtApr]);
 
+  // Quiet until something is touched: the opening figures are a default, not the visitor's.
+  const announcement = hasInteracted
+    ? `${formatCurrencySigned(monthlyDelta)} a month is worth ` +
+      horizons.map((h) => `${formatCurrencySigned(h.impact)} in ${h.years} ${h.years === 1 ? 'year' : 'years'}`).join(', ') + '.'
+    : null;
+
   return (
     <div className="space-y-8">
+      <ResultAnnouncement text={announcement} />
       <Card className="border-gray-200 bg-white">
         <CardHeader>
           <CardTitle className="text-xl text-[#111827]">Your monthly change</CardTitle>
@@ -250,6 +258,7 @@ export function ImpactTool() {
               <input
                 id="monthly-delta"
                 type="range"
+                aria-valuetext={`${formatCurrencySigned(monthlyDelta)} a month`}
                 min={MONTHLY_MIN}
                 max={MONTHLY_MAX}
                 step={MONTHLY_STEP}
@@ -320,6 +329,7 @@ export function ImpactTool() {
                 <input
                   id="debt-apr"
                   type="range"
+                  aria-valuetext={`${formatPercent(debtApr, 2)} APR`}
                   min={APR_MIN}
                   max={APR_MAX}
                   step={1}

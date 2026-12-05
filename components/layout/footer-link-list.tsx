@@ -38,7 +38,7 @@ export function FooterLinkList({ links }: { links: FooterLink[] }) {
             {isCurrent ? (
               <span
                 aria-current="page"
-                className="inline-flex min-h-11 items-center text-[14.5px] text-faint"
+                className="inline-flex min-h-11 items-center text-[14.5px] text-subtle"
               >
                 {l.t}
               </span>

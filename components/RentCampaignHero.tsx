@@ -219,7 +219,7 @@ export function RentCampaignHero({
           <div className="min-w-0 flex-1">
             <label
               htmlFor="rent-campaign-salary"
-              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-[#6B7C6E]"
+              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-subtle"
             >
               Salary
             </label>
@@ -242,7 +242,7 @@ export function RentCampaignHero({
           <div className="w-[42%] shrink-0">
             <label
               htmlFor="rent-campaign-city"
-              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-[#6B7C6E]"
+              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-subtle"
             >
               City
             </label>
@@ -275,7 +275,7 @@ export function RentCampaignHero({
           <div className="mt-3">
             <label
               htmlFor="rent-campaign-state"
-              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-[#6B7C6E]"
+              className="block text-[12px] font-bold uppercase tracking-[0.07em] text-subtle"
             >
               State
             </label>
@@ -311,7 +311,7 @@ export function RentCampaignHero({
               <p className="mt-1.5 text-[clamp(2rem,9vw,2.75rem)] font-extrabold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {fc(rent.low)}&ndash;{fc(rent.high)}
               </p>
-              <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-faint">
+              <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.08em] text-subtle">
                 a month
               </p>
             </div>
@@ -422,7 +422,7 @@ export function RentCampaignHero({
             {/* One line of small print, not two boxes of it. The deposit
                 assumption and the example label used to be stacked grey
                 blocks totalling six lines directly under the numbers. */}
-            <p className="mt-3 text-[12px] leading-relaxed text-faint">
+            <p className="mt-3 text-[12px] leading-relaxed text-subtle">
               One month&rsquo;s deposit assumed, so treat it as a floor.
               {isExample && ' Change the salary above to make these yours.'}
             </p>
@@ -468,7 +468,7 @@ export function RentCampaignHero({
         </button>
       </p>
 
-      <p className="mt-2 text-center text-[12.5px] text-faint">Free · No account · Nothing to connect</p>
+      <p className="mt-2 text-center text-[12.5px] text-subtle">Free · No account · Nothing to connect</p>
     </div>
   )
 }

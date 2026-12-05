@@ -33,16 +33,16 @@ export function CategoryComparison({ className }: { className?: string }) {
             <p className={cn('text-[17px] font-extrabold text-ink', c.isUs && 'text-brand-700')}>
               {c.what}
             </p>
-            <p className="mt-0.5 text-[13.5px] text-faint">{c.examples}</p>
+            <p className="mt-0.5 text-[13.5px] text-subtle">{c.examples}</p>
             <dl className="mt-3 space-y-2.5">
               <div>
-                <dt className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-faint">
+                <dt className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-subtle">
                   What it does
                 </dt>
                 <dd className="mt-0.5 text-[15px] leading-relaxed text-subtle">{c.does}</dd>
               </div>
               <div>
-                <dt className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-faint">
+                <dt className="text-[12.5px] font-bold uppercase tracking-[0.06em] text-subtle">
                   What it doesn&apos;t
                 </dt>
                 <dd className="mt-0.5 text-[15px] leading-relaxed text-subtle">{c.misses}</dd>

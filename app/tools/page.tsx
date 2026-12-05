@@ -50,7 +50,7 @@ function HubBreadcrumb() {
     <>
       <JsonLd data={toolsBreadcrumbSchema()} />
       <nav aria-label="Breadcrumb" className="mb-5">
-        <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] text-faint">
+        <ol className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] text-subtle">
           <li>
             <Link href="/" className="hover:text-brand-700 hover:underline underline-offset-2">
               Home
@@ -181,7 +181,7 @@ export default function ToolsPage() {
                 </Button>
               </EarlyAccessDialog>
             </div>
-            <p className="mt-4 text-[13.5px] text-faint">Free to start · No card · You approve every move</p>
+            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · You approve every move</p>
           </div>
 
           <div className="mx-auto mt-16 max-w-4xl">
@@ -207,7 +207,7 @@ export default function ToolsPage() {
             <CategoryComparison />
           </div>
 
-          <p className="mt-10 text-center text-[13px] leading-relaxed text-faint">
+          <p className="mt-10 text-center text-[13px] leading-relaxed text-subtle">
             These tools give estimates to help you think, not financial advice. WeLeap is not a registered investment
             adviser.
           </p>

@@ -138,7 +138,7 @@ function StepwisePrimaryCard({
               <p>30-year compounded value: ~{formatCurrencyShort(impactHsaAtYear30)}</p>
             </div>
           )}
-          <p className="text-xs text-gray-400 mt-1">Assumes 7% real return.</p>
+          <p className="text-xs text-gray-500 mt-1">Assumes 7% real return.</p>
           <p className="text-xs text-gray-500 mt-3">
             Additional optimizations unlock as your buffer fills.
           </p>
@@ -221,7 +221,7 @@ function PrimaryCard({
               If you wait 12 months: –{formatCurrencyShort(costOfDelay12Mo)}
             </p>
           )}
-          <p className="text-xs text-gray-400 mt-1">Assumes 7% real return.</p>
+          <p className="text-xs text-gray-500 mt-1">Assumes 7% real return.</p>
         </CardContent>
       </Card>
     );
@@ -256,7 +256,7 @@ function PrimaryCard({
               <p>30-year compounded value: ~{formatCurrencyShort(impactHsaAtYear30)}</p>
             </div>
           )}
-          <p className="text-xs text-gray-400 mt-1">Assumes 7% real return.</p>
+          <p className="text-xs text-gray-500 mt-1">Assumes 7% real return.</p>
         </CardContent>
       </Card>
     );
@@ -285,7 +285,7 @@ function PrimaryCard({
             counted — enough to compound, and not so much that the rest of this plan has
             nothing to work with.
           </p>
-          <p className="text-xs text-gray-400 mt-1">Assumes 7% real return.</p>
+          <p className="text-xs text-gray-500 mt-1">Assumes 7% real return.</p>
         </CardContent>
       </Card>
     );
@@ -443,7 +443,7 @@ function SupportingCard({
             {leap.impactText ?? 'Lowers the chance you need high-interest credit.'}
           </p>
           {leap.timelineText && (
-            <p className="text-[10px] text-gray-400 mt-0.5">On pace: {leap.timelineText}</p>
+            <p className="text-[10px] text-gray-500 mt-0.5">On pace: {leap.timelineText}</p>
           )}
           {leap.cta?.action === 'unlock' && (
             <Button
@@ -855,7 +855,7 @@ function PayrollCard({
           {showImpact && costOfDelay12Mo != null && costOfDelay12Mo > 0 && (
             <p className="text-[10px] text-gray-600 mt-0.5">If you wait 12 months: –{formatCurrencyShort(costOfDelay12Mo)}</p>
           )}
-          <p className="text-[10px] text-gray-400 mt-0.5">Assumes 7% real return.</p>
+          <p className="text-[10px] text-gray-500 mt-0.5">Assumes 7% real return.</p>
         </CardContent>
       </Card>
     );
@@ -892,7 +892,7 @@ function PayrollCard({
           {!maxed && showImpact && costOfDelayHsa12Mo != null && costOfDelayHsa12Mo > 0 && (
             <p className="text-[10px] text-gray-600 mt-0.5">If you wait 12 months: –{formatCurrencyShort(costOfDelayHsa12Mo)}</p>
           )}
-          {!maxed && <p className="text-[10px] text-gray-400 mt-0.5">Assumes 7% real return.</p>}
+          {!maxed && <p className="text-[10px] text-gray-500 mt-0.5">Assumes 7% real return.</p>}
         </CardContent>
       </Card>
     );

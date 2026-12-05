@@ -154,7 +154,7 @@ export function ToolFaq({
               </div>
             ))}
           </div>
-          <p className="mt-10 text-center text-[13.5px] leading-relaxed text-faint">
+          <p className="mt-10 text-center text-[13.5px] leading-relaxed text-subtle">
             Estimates to help you think, not financial advice.{' '}
             <Link href="/tools" className="underline underline-offset-2 hover:text-brand-700">
               See all {TOOL_COUNT} free calculators

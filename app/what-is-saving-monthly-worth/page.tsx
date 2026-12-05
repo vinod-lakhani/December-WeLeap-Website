@@ -202,7 +202,7 @@ export default function NetWorthImpactPage() {
             <ImpactTool />
           </div>
 
-          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-faint md:text-sm">
+          <p className="mx-auto mt-6 max-w-2xl text-center text-xs text-subtle md:text-sm">
             Free · No account needed · Nothing leaves your browser
           </p>
         </Container>
@@ -238,8 +238,14 @@ export default function NetWorthImpactPage() {
             </p>
 
             {/* Its own scroll container — the page body must never scroll
-                sideways on a phone just because a table is wide. */}
-            <div className="overflow-x-auto rounded-card border border-hairline bg-white">
+                sideways on a phone just because a table is wide. Focusable so a
+                keyboard can scroll it too (axe: scrollable-region-focusable). */}
+            <div
+              className="overflow-x-auto rounded-card border border-hairline bg-white"
+              tabIndex={0}
+              role="region"
+              aria-label="Future value table, scrolls sideways"
+            >
               <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
                 <caption className="sr-only">
                   Future value of monthly contributions invested at an assumed 7% return, after 1, 10 and 30 years,
@@ -268,7 +274,7 @@ export default function NetWorthImpactPage() {
               </table>
             </div>
 
-            <p className="mx-auto mt-6 max-w-2xl text-center text-[13.5px] leading-relaxed text-faint">
+            <p className="mx-auto mt-6 max-w-2xl text-center text-[13.5px] leading-relaxed text-subtle">
               Illustrations of one assumption, not projections of your account. They assume the contribution never
               misses a month and the return arrives smoothly, and no real thirty years works that way.
             </p>

@@ -41,7 +41,11 @@ const config: Config = {
         lime: "#a7c957",
         canvas: "#f6f5f0",
         ink: { DEFAULT: "#10201a", soft: "#33443c" },
-        subtle: "#6b7a72",
+        // 4.76:1 on canvas, 5.19:1 on white. Was #6b7a72 at 4.13:1, under
+        // the WCAG AA 4.5 floor for body text.
+        subtle: "#62706a",
+        // 2.3:1 on canvas, 2.5:1 on white. Borders and decoration only;
+        // anything a person has to read uses `subtle`.
         faint: "#9aa7a0",
         hairline: "#e7e5dd",
         cat: { needs: "#ff9f40", wants: "#36a2eb", savings: "#4bc0c0" },
