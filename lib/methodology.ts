@@ -123,6 +123,10 @@ const TAX = {
   fica: `Social Security is ${pct(FICA_SOCIAL_SECURITY)} of wages up to ${usd(SS_WAGE_BASE_2026)}. Medicare is ${pct(FICA_MEDICARE)} of all wages.`,
   state: 'State tax is one effective rate per state, fitted to API Ninjas results for a single filer. With no state chosen, it uses a 4% national blend.',
   pretax: 'A 401(k) deferral lowers income tax but not Social Security or Medicare. An HSA contribution through payroll lowers both.',
+  // Not "an effective 4.2%": lib/localTax.ts charges 4.2% of gross less the
+  // federal standard deduction, which is about 3.25% of gross at $70,000.
+  // Quoting the rate without its base reads as above the top bracket.
+  nyc: 'In New York City, we add city income tax, fitted to the city’s resident brackets (3.078% to 3.876%). Between $50,000 and $100,000, it lands within about $85 a year of the exact brackets.',
   api: 'Once you pick a state, take-home comes from API Ninjas. Until it answers, or if it cannot, our own model fills in.',
 }
 
@@ -134,7 +138,7 @@ export const TOOL_METHODS: ToolMethod[] = [
       TAX.federal,
       TAX.fica,
       TAX.state,
-      'For a job in New York City, we add city income tax at an effective 4.2%, fitted to the city’s resident brackets.',
+      TAX.nyc,
       `The 401(k) match is the match rate times what you defer up to the match cap. Deferrals stop at the ${usd(K401_EMPLOYEE_CAP)} employee limit, so the match does too.`,
       'Bonus, equity and the ESPP discount are taxed at your effective rate on base salary.',
       `Paid time off counts only above ${MARKET_PTO_DAYS} days, the US average. Each extra day is worth your salary divided by ${WORKING_DAYS} working days.`,
@@ -206,7 +210,7 @@ export const TOOL_METHODS: ToolMethod[] = [
       'Take-home comes from API Ninjas for federal, state and FICA tax. If it cannot answer, our own model fills in.',
       TAX.federal,
       TAX.fica,
-      'In New York City, we add city income tax at an effective 4.2%, fitted to the city’s resident brackets.',
+      TAX.nyc,
       'Your rent range is 28% to 35% of take-home, after any monthly debt payments, rounded to $25.',
       'The listing-site comparison is 30% of gross pay, the rule most rent calculators use.',
       `Cash to move in is two months of rent (first month and deposit), plus ${UPFRONT.gapDays} days of living costs at ${UPFRONT.gapSpendRate * 100}% of take-home, plus ${usd(UPFRONT.movingSetup)} for moving and setup.`,
