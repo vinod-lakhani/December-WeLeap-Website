@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -223,8 +224,17 @@ export function EmergencyFundTool() {
     });
   }, [step, result, effectiveMonthlySavings]);
 
+  const announcement =
+    step === 'results' && result
+      ? `Target ${formatCurrency(displayTarget)}, ${displayMonths} months of expenses.` +
+        (monthsToTarget !== null && monthsToTarget > 0
+          ? ` About ${monthsToTarget >= 12 ? `${Math.round(monthsToTarget / 12)} years` : `${monthsToTarget} ${monthsToTarget === 1 ? 'month' : 'months'}`} to get there.`
+          : '')
+      : null;
+
   return (
     <div className="space-y-8">
+      <ResultAnnouncement text={announcement} />
       {/* Step 1: Landing CTA */}
       {step === 'landing' && (
         <Card className="border-[#D1D5DB] bg-white text-center py-12 md:py-16">
@@ -294,7 +304,7 @@ export function EmergencyFundTool() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[#111827]">How stable is your income?</Label>
+              <Label htmlFor="ef-stability" className="text-[#111827]">How stable is your income?</Label>
               <Select
                 value={incomeStability}
                 onValueChange={(v) => {
@@ -303,6 +313,7 @@ export function EmergencyFundTool() {
                 }}
               >
                 <SelectTrigger
+                  id="ef-stability"
                   className="border-[#D1D5DB]"
                   onFocus={() => handleFormStart('income_stability')}
                 >
@@ -319,7 +330,7 @@ export function EmergencyFundTool() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[#111827]">Do you have dependents?</Label>
+              <Label htmlFor="ef-dependents" className="text-[#111827]">Do you have dependents?</Label>
               <Select
                 value={hasDependents}
                 onValueChange={(v) => {
@@ -328,6 +339,7 @@ export function EmergencyFundTool() {
                 }}
               >
                 <SelectTrigger
+                  id="ef-dependents"
                   className="border-[#D1D5DB]"
                   onFocus={() => handleFormStart('has_dependents')}
                 >
@@ -359,7 +371,7 @@ export function EmergencyFundTool() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[#111827]">
+              <Label htmlFor="ef-ccdebt" className="text-[#111827]">
                 Do you currently carry credit card debt month to month?
               </Label>
               <Select
@@ -370,6 +382,7 @@ export function EmergencyFundTool() {
                 }}
               >
                 <SelectTrigger
+                  id="ef-ccdebt"
                   className="border-[#D1D5DB]"
                   onFocus={() => handleFormStart('credit_card_debt')}
                 >
@@ -553,10 +566,11 @@ export function EmergencyFundTool() {
                     </p>
                   )}
                   <div className="pt-2">
-                    <Label className="text-sm text-gray-600">
+                    <Label htmlFor="ef-monthly" className="text-sm text-gray-600">
                       Enter how much you can save per month toward your emergency fund
                     </Label>
                     <Input
+                      id="ef-monthly"
                       type="number"
                       placeholder={`e.g. ${suggestedSavings}`}
                       value={monthlySavings}
@@ -646,7 +660,7 @@ export function EmergencyFundTool() {
                           {formatCurrency(m.targetDollars)}
                         </span>
                         {reached && (
-                          <span className="text-sm text-green-600 font-medium">✓ Reached</span>
+                          <span className="text-sm text-green-700 font-medium">✓ Reached</span>
                         )}
                       </div>
                     </div>
@@ -672,6 +686,8 @@ export function EmergencyFundTool() {
                 </div>
                 <input
                   type="range"
+                  aria-label="Target, in months of expenses"
+                  aria-valuetext={`${displayMonths} months, ${formatCurrency(displayTarget)}`}
                   min={2}
                   max={6}
                   step={0.5}

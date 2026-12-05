@@ -29,6 +29,7 @@ import { useTaxEstimate } from '@/lib/tax/useTaxEstimate'
 import { OfferLetterUpload } from '@/components/OfferLetterUpload'
 import { ToolFeedbackQuestionnaire } from '@/components/ToolFeedbackQuestionnaire'
 import { AppCta } from '@/components/AppCta'
+import { ResultAnnouncement } from '@/components/ResultAnnouncement'
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { claimToolCompletion, useResultShown } from '@/lib/tool-funnel'
 import { TermQuestion, TermSummary } from '@/components/TermQuestion'
@@ -423,8 +424,13 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
       </div>
     )
 
+  // Quiet on a campaign landing until the example salary is changed: those figures are not the visitor's.
+  const onExample = campaign && salary === PAYCHECK_EXAMPLE.salary.toLocaleString('en-US')
+  const announcement = plan && !onExample ? `Your first full paycheck, about ${money(plan.takeHomePerCheck)}.` : null
+
   return (
     <div className="space-y-4">
+      <ResultAnnouncement text={announcement} />
       {/* ── The first screen ──────────────────────────────────────────────
           Measured at 375x812: the upload block sat at 509px and the first
           field a visitor could fill — Start date — at 1,140px, 328px below the
@@ -462,7 +468,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
               {variant === 'default' ? 'What does the offer pay?' : 'Your salary'}
             </Label>
             <div className="relative mt-1.5">
-              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-400">$</span>
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg text-gray-500">$</span>
               <Input
                 id="fp-salary"
                 ref={salaryRef}
@@ -470,7 +476,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
                 onChange={(e) => { markEngaged('salary'); noteEdit('salary'); setSalary(e.target.value) }}
                 className="h-14 border-[#3F6B42] pl-9 text-2xl font-bold tracking-[-0.02em] text-[#3F6B42]"
               />
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500">
                 per year
               </span>
             </div>
@@ -508,7 +514,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-400">Or type it in</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500">Or type it in</span>
             <div className="h-px flex-1 bg-gray-200" />
           </div>
           <p className="text-sm text-gray-600">
@@ -537,7 +543,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
             </div>
             <div>
               <Label htmlFor="fp-state" className="text-[#111827]">
-                State <span className="font-normal text-gray-400">(optional)</span>
+                State <span className="font-normal text-gray-500">(optional)</span>
               </Label>
               <select
                 id="fp-state" value={state} className={SELECT}
@@ -597,18 +603,19 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
                 clipped line at 375px. The value is the thing being typed into
                 a form, so it keeps its emphasis at either width. */}
             <dl className="mt-3">
+              {/* A grid, not nested flex boxes: a <dl> may hold only <dt>/<dd>
+                  pairs or a <div> wrapping them, and the old inner wrapper put
+                  the term a level too deep for screen readers to pair it. */}
               {rows.map((r) => (
                 <div
                   key={r.k}
-                  className="flex flex-col gap-1 border-t border-gray-200 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                  className="grid gap-y-0.5 border-t border-gray-200 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4"
                 >
-                  <div className="min-w-0 sm:order-1">
-                    <dt className="text-[15px] font-semibold text-[#111827]">{r.k}</dt>
-                    <dd className="mt-0.5 text-[13px] leading-relaxed text-gray-600">{r.d}</dd>
-                  </div>
-                  <div className="text-[17px] font-extrabold tabular-nums text-[#3F6B42] sm:order-2 sm:shrink-0 sm:text-right">
+                  <dt className="min-w-0 text-[15px] font-semibold text-[#111827]">{r.k}</dt>
+                  <dd className="min-w-0 text-[13px] leading-relaxed text-gray-600 sm:col-start-1">{r.d}</dd>
+                  <dd className="mt-0.5 text-[17px] font-extrabold tabular-nums text-[#3F6B42] sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:text-right">
                     {r.v}
-                  </div>
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { Section, Container } from '@/components/layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -694,8 +695,12 @@ export function AllocatorTool() {
   const intent = prefill?.intent ?? null;
   const showBanner = !!prefill && !!intent;
 
+  // The wizard swaps one card for the next in place; this says which step arrived. Quiet on the first.
+  const announcement = currentStep > 0 ? `Step ${currentStep + 1} of ${STACK_STEPS.length}: ${STACK_STEPS[currentStep].title}.` : null;
+
   return (
     <>
+      <ResultAnnouncement text={announcement} />
       {/* The hero above this — breadcrumb, h1, intro — is server-rendered, so
           this section opens flush against it rather than re-applying the nav
           offset it used to own. The `md:` duplicates are load-bearing: Section
@@ -812,7 +817,7 @@ export function AllocatorTool() {
                     already contributing near the maximum. */}
                 <div className="pt-2 border-t border-gray-200">
                   <Label htmlFor="w-age" className="text-[#111827]">
-                    Your age <span className="text-gray-400 font-normal">(optional)</span>
+                    Your age <span className="text-gray-500 font-normal">(optional)</span>
                   </Label>
                   <Input
                     id="w-age"
@@ -861,7 +866,7 @@ export function AllocatorTool() {
                       placeholder="e.g. 85000"
                       value={wSalary}
                       onChange={(e) => { noteStubEdit('salary'); markEngaged('salary'); setWSalary(e.target.value); }}
-                      className="mt-1 border-[#D1D5DB] placeholder:text-gray-400"
+                      className="mt-1 border-[#D1D5DB] placeholder:text-gray-500"
                     />
                   </div>
                   <div>
@@ -1044,9 +1049,11 @@ export function AllocatorTool() {
                 {STACK_STEPS.map((step, i) => (
                   <span
                     key={step.id}
+                    aria-current={i === currentStep ? 'step' : undefined}
                     className={cn(
                       'text-sm font-medium',
-                      i === currentStep ? 'text-[#3F6B42]' : i < currentStep ? 'text-gray-500' : 'text-gray-400'
+                      // The page is canvas, where gray-500 is 4.43:1 and gray-400 2.3:1; 600/700 keep done darker than to-come.
+                      i === currentStep ? 'text-[#3F6B42]' : i < currentStep ? 'text-gray-700' : 'text-gray-600'
                     )}
                   >
                     {step.name}
@@ -1054,7 +1061,7 @@ export function AllocatorTool() {
                   </span>
                 ))}
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-600 mt-1">
                 We'll ask a few questions so we can split your money the right way.
               </p>
             </div>
@@ -1137,13 +1144,13 @@ export function AllocatorTool() {
                   <CardTitle className="text-xl text-[#111827]">{STACK_STEPS[1].title}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-gray-600">
+                  <p id="w-high-apr-q" className="text-gray-600">
                     Do you carry a credit card balance month-to-month?
                   </p>
                   <p className="text-xs text-gray-500">
                     We'll send 40% of what's left (after your safety buffer) to high-APR debt until it's gone.
                   </p>
-                  <div className="flex gap-4">
+                  <div className="flex gap-4" role="radiogroup" aria-labelledby="w-high-apr-q">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"
@@ -1198,7 +1205,7 @@ export function AllocatorTool() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-gray-600">
+                  <p id="w-hsa-q" className="text-gray-600">
                     Do you have an HSA-eligible health plan? (HSA = triple tax advantage for long-term investing.)
                   </p>
                   {/* Answered rather than hidden. The question stays on screen
@@ -1211,7 +1218,7 @@ export function AllocatorTool() {
                       on an eligible plan. Change it if that is wrong.
                     </p>
                   )}
-                  <div className="flex gap-4">
+                  <div className="flex gap-4" role="radiogroup" aria-labelledby="w-hsa-q">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="radio"

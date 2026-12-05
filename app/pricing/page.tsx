@@ -133,7 +133,7 @@ export default function PricingPage() {
               </EarlyAccessDialog>
             </div>
 
-            <p className="mt-5 text-center text-[13.5px] text-faint">
+            <p className="mt-5 text-center text-[13.5px] text-subtle">
               Free to start · No card · You approve every move
             </p>
           </div>

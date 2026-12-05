@@ -130,7 +130,7 @@ export default function BioPage({
             ))}
           </nav>
 
-          <p className="mx-auto mt-4 max-w-[360px] text-[11.5px] leading-relaxed text-faint">
+          <p className="mx-auto mt-4 max-w-[360px] text-[11.5px] leading-relaxed text-subtle">
             WeLeap is not a registered investment adviser and does not provide personalized
             investment advice.
           </p>

@@ -51,7 +51,7 @@ export function AppDownloadCta({
               unoptimized
               className="rounded-lg border border-hairline"
             />
-            <span className="max-w-[130px] text-[13px] leading-snug text-faint">
+            <span className="max-w-[130px] text-[13px] leading-snug text-subtle">
               Scan to download on your phone
             </span>
           </div>

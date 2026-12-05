@@ -110,7 +110,7 @@ export function FirstPaycheckCampaignHero({
           {isExample ? 'Now type yours' : 'What the job pays'}
         </label>
         <div className="relative mt-1.5">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-gray-400">$</span>
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-gray-500">$</span>
           <input
             id="fp-salary"
             ref={inputRef}
@@ -122,7 +122,7 @@ export function FirstPaycheckCampaignHero({
             onFocus={(e) => e.currentTarget.select()}
             className="h-14 w-full rounded-xl border-2 border-[#3F6B42] pl-9 text-2xl font-extrabold tracking-[-0.02em] text-[#3F6B42] outline-none focus-visible:ring-2 focus-visible:ring-[#A7C957]"
           />
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500">
             per year
           </span>
         </div>
@@ -163,7 +163,7 @@ export function FirstPaycheckCampaignHero({
               <p className="mt-1 text-[clamp(2.4rem,11vw,3.2rem)] font-extrabold leading-none tracking-[-0.03em] text-ink tabular-nums">
                 {fc(plan.takeHomePerCheck)}
               </p>
-              <p className="mt-1 text-[13px] text-faint">{PERIOD_PHRASE[payFrequency]}, once everything is set</p>
+              <p className="mt-1 text-[13px] text-subtle">{PERIOD_PHRASE[payFrequency]}, once everything is set</p>
             </div>
 
             {/* The card closes on the gain, not the shrinkage.
@@ -209,7 +209,7 @@ export function FirstPaycheckCampaignHero({
       {/* The deadline is a property of the situation rather than something the
           page invents, and it is the reason this tool is worth opening today
           rather than bookmarking. Stated as the guess it is. */}
-      <p className="mt-2.5 text-center text-[12.5px] text-faint">
+      <p className="mt-2.5 text-center text-[12.5px] text-subtle">
         Most enrolment windows close about {TYPICAL_ENROLLMENT_WINDOW_DAYS} days after you start · Free · No account
       </p>
     </div>

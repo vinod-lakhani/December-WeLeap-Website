@@ -66,7 +66,7 @@ export function TextRibbitLink({ code }: { code: string | null }) {
           {copied ? 'Copied' : 'Copy text'}
         </button>
       </div>
-      <p className="mt-6 text-sm text-faint">iPhone only for now. Reply STOP any time.</p>
+      <p className="mt-6 text-sm text-subtle">iPhone only for now. Reply STOP any time.</p>
     </div>
   )
 }

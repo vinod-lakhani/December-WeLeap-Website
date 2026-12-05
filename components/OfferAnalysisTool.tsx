@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ResultAnnouncement } from '@/components/ResultAnnouncement';
 import { track } from '@/lib/analytics';
 import { nextRunIndex } from '@/lib/run-index';
 import { trackLeapShown } from '@/lib/leap-shown';
@@ -703,23 +704,9 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
   const shownInputs = campaignDemo ? offerInputs : enteredInputs;
   const shown = campaignDemo ? calc : calcEntered;
 
-  /**
-   * The sentence the hidden status region reads out. Written 500ms after the
-   * inputs settle, so a screen reader hears the result once per change rather
-   * than on every drag frame of a slider, which is what aria-live on the
-   * visible total would do. Never for a campaign landing's example: those
-   * figures are not the visitor's.
-   */
-  const [announcement, setAnnouncement] = useState('');
-  const announceTotal = campaignDemo || !shown ? null : shown.totalPackage;
-  const announceTakeHome = campaignDemo || !shown ? null : shown.takeHomeMonthly;
-  useEffect(() => {
-    if (announceTotal === null || announceTakeHome === null) return;
-    const t = setTimeout(() => setAnnouncement(
-      `Total package ${fc(announceTotal)}. Estimated take-home ${fc(announceTakeHome)} a month.`,
-    ), 500);
-    return () => clearTimeout(t);
-  }, [announceTotal, announceTakeHome]);
+  // Never for a campaign landing's example: those figures are not the visitor's.
+  const announcement = campaignDemo || !shown ? null
+    : `Total package ${fc(shown.totalPackage)}. Estimated take-home ${fc(shown.takeHomeMonthly)} a month.`;
 
   /**
    * Hand the figures the result card shows to the "7 numbers in your offer"
@@ -1324,7 +1311,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
 
   return (
     <div className="w-full max-w-[600px] mx-auto">
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+      <ResultAnnouncement text={announcement} />
 
       {/* Running total: a PROGRESS indicator while filling the form, not the
           conclusion. Deliberately drops the "+$X more" delta — that framing

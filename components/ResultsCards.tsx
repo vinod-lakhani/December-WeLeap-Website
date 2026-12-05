@@ -335,7 +335,7 @@ export function ResultsCards({
               </p>
               <p className="mt-3 text-[15px] text-subtle">
                 On {formatCurrency(takeHomeMonthly)}/mo take-home
-                <span className="text-faint"> · {formatCurrency(takeHomeAnnual)} a year after tax</span>
+                <span className="text-subtle"> · {formatCurrency(takeHomeAnnual)} a year after tax</span>
               </p>
 
               {/* Share belongs with the number it's about, and it leads with
@@ -512,7 +512,7 @@ export function ResultsCards({
                         </div>
                       </div>
                       {formattedStartDate && (
-                        <p className="border-t border-hairline pt-2 text-xs text-faint">
+                        <p className="border-t border-hairline pt-2 text-xs text-subtle">
                           Based on a {formattedStartDate} start date and typical move-in timing. This is where
                           many new grads get squeezed.
                         </p>

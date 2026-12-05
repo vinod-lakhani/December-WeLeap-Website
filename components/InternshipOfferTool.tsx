@@ -29,6 +29,7 @@ import { ExplainRow } from '@/components/ExplainRow'
 import { InternshipLetterUpload } from '@/components/InternshipLetterUpload'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ResultAnnouncement } from '@/components/ResultAnnouncement'
 import { track } from '@/lib/analytics'
 import {
   computeInternship,
@@ -65,7 +66,7 @@ const SELECT =
   'mt-1 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-base disabled:bg-gray-50 md:text-sm'
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
-  return <p className="mb-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-gray-400">{children}</p>
+  return <p className="mb-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-gray-500">{children}</p>
 }
 
 function NumField({
@@ -111,7 +112,7 @@ function NumField({
           }}
         />
         {suffix && (
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-400">
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-gray-500">
             {suffix}
           </span>
         )}
@@ -501,8 +502,15 @@ export function InternshipOfferTool() {
     track('internship_compare_cleared', { tool: TOOL })
   }
 
+  const leaves = (r: InternshipResult) => (r.leftAfterHousing < 0 ? `−${fc(-r.leftAfterHousing)}` : fc(r.leftAfterHousing))
+  const announcement = result
+    ? `What the term leaves: ${leaves(result)}. ${fc(result.takeHome)} lands across ${result.months.toFixed(1)} months.` +
+      (resultB ? ` The second offer leaves ${leaves(resultB)}.` : '')
+    : null
+
   return (
     <div className="mx-auto w-full max-w-[600px]">
+      <ResultAnnouncement text={announcement} />
       {/* ── The offer ──────────────────────────────────────────────────── */}
       <section className="rounded-2xl border-2 border-[#386641] bg-white p-5 md:p-6">
         <InternshipLetterUpload onParsed={onLetterA} />
@@ -606,7 +614,7 @@ export function InternshipOfferTool() {
           </div>
         </>
       ) : (
-        <p className="mt-4 text-center text-[14px] text-gray-500">
+        <p className="mt-4 text-center text-[14px] text-gray-600">
           Put in the pay and the answer appears here — what the term leaves after housing.
         </p>
       )}
@@ -654,7 +662,7 @@ function Row({
       className="border-b border-gray-100 py-2.5"
       labelClassName={cn('text-[14px]', muted ? 'text-gray-500' : 'text-gray-700')}
       label={label}
-      note={note && <p className="text-[12px] leading-snug text-gray-400">{note}</p>}
+      note={note && <p className="text-[12px] leading-snug text-gray-500">{note}</p>}
       value={<p className={cn('text-[14.5px] font-bold tabular-nums', muted ? 'text-gray-500' : 'text-gray-900')}>{value}</p>}
       explain={explain}
     />
@@ -752,7 +760,7 @@ function Breakdown({
         </p>
       )}
 
-      <p className="mt-4 border-t border-gray-100 pt-3 text-[12.5px] leading-relaxed text-gray-400">
+      <p className="mt-4 border-t border-gray-100 pt-3 text-[12.5px] leading-relaxed text-gray-500">
         Annualised, this rate would be {fc(r.annualised)} a year. A comparison aid for holding it against a
         full-time offer — and the number that makes $45/hr sound like $93,000. Not what you will earn.
       </p>
@@ -787,7 +795,7 @@ function RetirementCard({ r, inputs }: { r: InternshipResult; inputs: Internship
             Left invested, one summer of that is about <strong className="font-bold">{fc(r.retirementLater)}</strong> in{' '}
             {RETIREMENT_YEARS} years.
           </p>
-          <p className="mt-0.5 text-[12px] text-gray-400">
+          <p className="mt-0.5 text-[12px] text-gray-500">
             At {Math.round(RETIREMENT_RETURN * 100)}% a year, before fees. A planning figure, not a promise.
           </p>
         </>
@@ -873,11 +881,11 @@ function Comparison({
                 <th className="px-2 py-2 text-left text-[12px] font-bold uppercase tracking-wide text-gray-500">For the term</th>
                 <th className={head}>
                   First
-                  <span className="block text-[11.5px] font-medium normal-case tracking-normal text-gray-400">{cityA || 'no city set'}</span>
+                  <span className="block text-[11.5px] font-medium normal-case tracking-normal text-gray-500">{cityA || 'no city set'}</span>
                 </th>
                 <th className={head}>
                   Second
-                  <span className="block text-[11.5px] font-medium normal-case tracking-normal text-gray-400">{cityB || 'no city set'}</span>
+                  <span className="block text-[11.5px] font-medium normal-case tracking-normal text-gray-500">{cityB || 'no city set'}</span>
                 </th>
               </tr>
             </thead>
