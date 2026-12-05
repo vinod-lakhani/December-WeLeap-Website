@@ -14,11 +14,11 @@ import { ArticleJsonLd } from '@/components/ArticleJsonLd'
 export const metadata: Metadata = {
   title: 'The rent check panic',
   description:
-    'The gap between signing a lease and realising what it left you — and how to see it before you sign.',
+    'The gap between signing a lease and realising what it left you, and how to see it before you sign.',
   alternates: { canonical: '/resources/the-rent-check-panic' },
   openGraph: {
     title: 'The rent check panic | WeLeap',
-    description: 'The gap between signing a lease and realising what it left you — and how to see it before you sign.',
+    description: 'The gap between signing a lease and realising what it left you, and how to see it before you sign.',
     url: '/resources/the-rent-check-panic',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -80,7 +80,7 @@ export default function TheRentCheckPanicPage() {
                 <li>Decide how much to save, when to spend, and where to optimize</li>
               </ul>
               <p>
-                If you get it wrong? You pay the price — in fees, missed opportunities, and mental stress. Meanwhile, the system profits from your mistakes.
+                If you get it wrong? You pay the price in fees, missed opportunities, and mental stress. Meanwhile, the system profits from your mistakes.
               </p>
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>The Solution: A New Approach to Your Paycheck</h3>

@@ -72,7 +72,7 @@ export function RentFirstMove({
         )}
 
         <p className="text-sm text-gray-700">
-          That&apos;s the whole decision. Left alone it disappears into everyday spending — WeLeap gives it a job
+          That&apos;s the whole decision. Left alone it disappears into everyday spending. WeLeap gives it a job
           first.
         </p>
 

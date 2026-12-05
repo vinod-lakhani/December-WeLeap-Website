@@ -38,7 +38,7 @@ export default function FinancialAutopilotPage() {
           </Link>
 
           <h1 className={cn(TYPOGRAPHY.h1, "text-gray-900 mb-4 md:mb-6")}>
-            Financial Autopilot Isn't Lazy — It's Smart
+            Financial Autopilot Isn't Lazy. It's Smart.
           </h1>
           <p className={cn(TYPOGRAPHY.body, "text-gray-600 mb-4")}>
             True automation turns your priorities into rules that run in the background, freeing up brain-space while
@@ -67,7 +67,7 @@ export default function FinancialAutopilotPage() {
               <p>
                 Imagine a world where your money works for you, effortlessly. Where savings grow, bills are paid, and
                 investments mature, all without constant oversight. This isn't a fantasy; it's the power of financial
-                autopilot, and it's not lazy—it's incredibly smart.
+                autopilot, and it's not lazy. It's incredibly smart.
               </p>
               <p>
                 Many people equate "autopilot" with a lack of control or a passive approach to money. In reality, true

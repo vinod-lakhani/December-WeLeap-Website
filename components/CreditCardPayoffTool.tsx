@@ -238,7 +238,7 @@ export function CreditCardPayoffTool() {
             What do you owe?
           </CardTitle>
           <p className="text-sm text-gray-600">
-            Enter the balance—the amount you owe on your credit card—and the interest rate (APR). We&apos;ll map out your payoff timeline.
+            Enter the balance (the amount you owe on your credit card) and the interest rate (APR). We&apos;ll map out your payoff timeline.
           </p>
         </CardHeader>
         <CardContent>
@@ -531,7 +531,7 @@ export function CreditCardPayoffTool() {
             bullets={[
               'Your payoff date, tracked as the balance actually moves',
               'A plan that funds the extra payment without wrecking the rest',
-              'When the card clears, the payment gets redirected \u2014 not absorbed',
+              'When the card clears, the payment gets redirected, not absorbed',
             ]}
             image={{
               // The debt Leap, not the 401(k) match one — a match screenshot on a
@@ -551,14 +551,14 @@ export function CreditCardPayoffTool() {
             eventName="credit_card_payoff_feedback_submitted"
             question="Does this payoff timeline feel achievable?"
             buttonLabels={{
-              yes: '✅ Yes — this feels right',
+              yes: '✅ Yes, this feels right',
               not_sure: '🤔 Not sure',
               no: "❌ Doesn't feel relevant",
             }}
             feedbackResponseMessages={{
-              yes: "Great — let's build the rest of your plan.",
-              not_sure: 'No worries — your full plan will show the tradeoffs and alternatives.',
-              no: "Got it — your full plan will show the next best move.",
+              yes: "Great, let's build the rest of your plan.",
+              not_sure: 'No worries. Your full plan will show the tradeoffs and alternatives.',
+              no: "Got it. Your full plan will show the next best move.",
             }}
             onFeedbackSubmitted={() => {}}
           />

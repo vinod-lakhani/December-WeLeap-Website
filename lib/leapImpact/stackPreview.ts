@@ -45,10 +45,10 @@ export function getStackPreviewSteps(
   const matchCaptured = !hasEmployerMatch || current401kPct >= matchPct;
   const step2: StackPreviewStep = {
     stepNumber: 2,
-    name: matchCaptured ? '401(k) Match — captured ✅' : '401(k) Match',
+    name: matchCaptured ? '401(k) Match: captured ✅' : '401(k) Match',
     why: matchCaptured
-      ? 'Guaranteed return — you’re capturing it.'
-      : 'Guaranteed return ("free money") — capture your full match next.',
+      ? 'Guaranteed return. You’re capturing it.'
+      : 'Guaranteed return ("free money"). Capture your full match next.',
     status: matchCaptured ? 'completed' : 'in_progress',
   };
 

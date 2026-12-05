@@ -141,7 +141,7 @@ export function offerClaimFootnote(claim: OfferClaim): string {
       return 'Both offers, after tax in their own state and after rent in their own city.'
     case 'uplift':
       return claim.components
-        ? `An offer has seven numbers — mine had ${claim.components}.`
+        ? `An offer has seven numbers. Mine had ${claim.components}.`
         : SEVEN_NUMBERS
     case 'method':
       return SEVEN_NUMBERS
@@ -163,7 +163,7 @@ export function offerClaimSupporting(claim: OfferClaim): string {
     case 'compare_method':
       return 'Two offers rarely differ only in salary. Tax is set by the state you work in and rent by the city you live in, so the package that pays more is regularly not the one that leaves more.'
     default:
-      return 'Base salary is most of what people think an offer is worth. Bonus, employer match, equity, HSA, healthcare and PTO are the rest — and they are where offers actually differ.'
+      return 'Base salary is most of what people think an offer is worth. Bonus, employer match, equity, HSA, healthcare and PTO are the rest, and they are where offers actually differ.'
   }
 }
 

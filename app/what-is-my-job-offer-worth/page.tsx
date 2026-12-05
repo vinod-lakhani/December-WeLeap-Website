@@ -32,7 +32,7 @@ import { RelatedReading, type RelatedArticle } from '@/components/RelatedReading
 const BASE_METADATA: Metadata = {
   title: 'What is my job offer really worth? Free calculator',
   description:
-    'See what a job offer is worth beyond base salary — bonus, 401(k) match, benefits, equity and PTO — plus monthly take-home after tax and local rent.',
+    'See what a job offer is worth beyond base salary: bonus, 401(k) match, benefits, equity and PTO. Plus monthly take-home after tax and local rent.',
   alternates: { canonical: '/what-is-my-job-offer-worth' },
   openGraph: {
     // Brand spelled out, and kept byte-identical to `title` above. `openGraph`
@@ -42,7 +42,7 @@ const BASE_METADATA: Metadata = {
     // was a real audit finding on this page.
     title: 'What is my job offer really worth? Free calculator | WeLeap',
     description:
-      'See what a job offer is worth beyond base salary — bonus, 401(k) match, benefits, equity and PTO — plus monthly take-home after tax and local rent.',
+      'See what a job offer is worth beyond base salary: bonus, 401(k) match, benefits, equity and PTO. Plus monthly take-home after tax and local rent.',
     url: '/what-is-my-job-offer-worth',
   },
 }
@@ -76,7 +76,7 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'Then it prices the six things that aren’t salary',
-    d: 'Bonus target, employer 401(k) match, health and HSA contributions, equity, and paid time off. A dollar-for-dollar match up to 5% of an $80,000 salary is $4,000 a year you only receive if you contribute — that is a bigger swing than most negotiated salary increases.',
+    d: 'Bonus target, employer 401(k) match, health and HSA contributions, equity, and paid time off. A dollar-for-dollar match up to 5% of an $80,000 salary is $4,000 a year you only receive if you contribute. That is a bigger swing than most negotiated salary increases.',
   },
   {
     t: 'It puts housing next to the offer',
@@ -84,7 +84,7 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'And it shows the total against the number in the letter',
-    d: 'Base salary is typically 70% to 90% of what an offer is worth. The gap between the two figures is what you would be giving up by taking the higher base — or what you would be gaining by taking the lower one.',
+    d: 'Base salary is typically 70% to 90% of what an offer is worth. The gap between the two figures is what you would be giving up by taking the higher base, or what you would be gaining by taking the lower one.',
   },
 ]
 
@@ -98,7 +98,7 @@ const STEPS: readonly MethodStep[] = [
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/what-is-my-internship-offer-worth',
-    why: 'Weighing an internship rather than a full-time role? The package has none of the parts above — no match, no equity — and the question is different: what you clear for the term, and what housing leaves.',
+    why: 'Weighing an internship rather than a full-time role? The package has none of the parts above: no match, no equity. The question is different, too: what you clear for the term, and what housing leaves.',
   },
   {
     href: '/how-much-rent-can-i-afford',
@@ -252,7 +252,7 @@ export default function OfferAnalysisPage({
                 <dd className="text-base leading-relaxed text-subtle md:text-lg">
                   Everything the employer gives you in a year, before tax: base, bonus at target, the match you would
                   capture, employer HSA money and equity vesting, less what you pay for health cover. This is the
-                  number to quote in a negotiation and the number to compare against another offer — but it is not
+                  number to quote in a negotiation and the number to compare against another offer, but it is not
                   money you can spend, because most of it is either taxed, locked in a retirement account or dependent
                   on a share price.
                 </dd>
@@ -261,7 +261,7 @@ export default function OfferAnalysisPage({
                 <dt className="mb-1.5 text-lg font-semibold text-ink">Monthly take-home</dt>
                 <dd className="text-base leading-relaxed text-subtle md:text-lg">
                   Base salary after estimated federal tax, state tax and FICA, divided by twelve. This is the number to
-                  plan a life against — rent, bills, everything. If rent is more than about 30% of it the calculator
+                  plan a life against: rent, bills, everything. If rent is more than about 30% of it the calculator
                   flags it, and over 35% it hands you the rent tool rather than just warning you.
                 </dd>
               </div>
@@ -270,7 +270,7 @@ export default function OfferAnalysisPage({
                 <dd className="text-base leading-relaxed text-subtle md:text-lg">
                   What the offer leaves you to build with each month: the savings share of your take-home, plus
                   employer contributions, plus after-tax bonus and equity. It moves when you drag the needs and wants
-                  sliders, which is the point — the offer sets the ceiling, and how you live sets where inside it you
+                  sliders, which is the point. The offer sets the ceiling, and how you live sets where inside it you
                   land.
                 </dd>
               </div>
@@ -295,12 +295,12 @@ export default function OfferAnalysisPage({
               This calculator answers the second and third precisely. It does not answer the first, and it is worth
               being blunt about that: nothing here holds salary benchmark data, so it cannot tell you whether $115,000
               is the market rate for your role in your city. For that you need a site that collects reported salaries
-              by company and level. Bring that number here afterwards — knowing the market rate tells you whether to
+              by company and level. Bring that number here afterwards. Knowing the market rate tells you whether to
               push on base, and this tells you whether pushing on base is even where the money is.
             </p>
             <p className="mb-4 text-base leading-relaxed text-subtle md:text-lg">
               On the parts it can see, three things separate a strong package from a large base salary. A 401(k) match
-              is the only line in an offer that is an immediate, guaranteed return on your own money — and it is
+              is the only line in an offer that is an immediate, guaranteed return on your own money, and it is
               forfeited quietly if you never raise your contribution rate. Equity is compensation but not income: RSUs
               in a listed company have a price and a vesting schedule, options in a private company have a scenario.
               And the state and the city do more to your monthly number than most negotiable amounts do, which is why
@@ -339,7 +339,7 @@ export default function OfferAnalysisPage({
               {[
                 {
                   t: 'Total package, not base salary',
-                  d: 'Both offers are priced in full — bonus target, match terms, employer HSA, the annual vesting value of any equity, and paid time off above the market fifteen days. Offers quoted a few thousand apart routinely land closer together once all of that is counted, and they routinely swap places.',
+                  d: 'Both offers are priced in full: bonus target, match terms, employer HSA, the annual vesting value of any equity, and paid time off above the market fifteen days. Offers quoted a few thousand apart routinely land closer together once all of that is counted, and they routinely swap places.',
                 },
                 {
                   t: 'Monthly take-home in each offer’s own state',
@@ -347,7 +347,7 @@ export default function OfferAnalysisPage({
                 },
                 {
                   t: 'What is left after rent in each city',
-                  d: 'Monthly take-home minus market rent for each city. This is the figure that decides how the two offers feel to live on, and it is the one a base-salary comparison never shows — the bigger package is often not the one that leaves you more.',
+                  d: 'Monthly take-home minus market rent for each city. This is the figure that decides how the two offers feel to live on, and it is the one a base-salary comparison never shows. The bigger package is often not the one that leaves you more.',
                 },
                 {
                   t: 'Then weigh what has no dollar value',
@@ -383,7 +383,7 @@ export default function OfferAnalysisPage({
         from="offer"
         items={RELATED}
         heading="What to work out next"
-        intro="An offer sets the ceiling. These three decide where inside it you land — and each one starts from a number this page already produced."
+        intro="An offer sets the ceiling. These three decide where inside it you land. Each one starts from a number this page already produced."
       />
 
       <RelatedReading from="offer" items={RELATED_READING} />
@@ -405,14 +405,14 @@ export default function OfferAnalysisPage({
               representation of what you will actually be paid or what any investment will return. Tax is estimated
               for a single filer using federal brackets, your state&apos;s income tax and FICA. It does not model
               filing jointly, dependants, pre-tax deductions such as your own 401(k) or HSA contributions, itemised
-              deductions, or the local and city income taxes that apply in places like New York City — all of which
+              deductions, or the local and city income taxes that apply in places like New York City, all of which
               move the real number. Bonus and equity are taxed at your estimated effective rate rather than at
               supplemental withholding rates.
             </p>
             <p className="text-[15px] leading-relaxed text-subtle">
               Rent figures are market estimates for a metro area, not quotes for a specific apartment. Equity is shown
               at the value you enter, which for a private company is a scenario rather than a price. WeLeap is not a
-              registered investment adviser and does not provide personalized investment or tax advice — for your own
+              registered investment adviser and does not provide personalized investment or tax advice. For your own
               situation, speak to a licensed professional.
             </p>
           </div>

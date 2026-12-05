@@ -66,11 +66,11 @@ export const metadata: Metadata = {
 const STEPS: readonly MethodStep[] = [
   {
     t: 'Each way of paying is priced as a total, not as a monthly figure',
-    d: 'Paying cash costs the sticker price and takes all of it out today. An interest-free split costs the sticker price too — the total is identical, only the timing moves. A monthly plan is priced with the standard amortised payment formula, so at any APR above zero the total comes out above the sticker price and the difference is shown as its own number. Comparing the four on total cost rather than on the monthly payment is the whole point: the monthly figure is the one that makes the most expensive option look like the cheapest.',
+    d: 'Paying cash costs the sticker price and takes all of it out today. An interest-free split costs the sticker price too. The total is identical, only the timing moves. A monthly plan is priced with the standard amortised payment formula, so at any APR above zero the total comes out above the sticker price and the difference is shown as its own number. Comparing the four on total cost rather than on the monthly payment is the whole point: the monthly figure is the one that makes the most expensive option look like the cheapest.',
   },
   {
     t: 'Pay in 4 is measured fortnightly, because that is how you pay it',
-    d: 'The four instalments fall two weeks apart, so the plan is finished in eight weeks and a month carries about 2.14 of them rather than one. On a $900 purchase that is $225 due today and $225 every two weeks — quoting the same commitment as a monthly run rate would give $482 a month, which is arithmetically correct and completely unrecognisable to the person paying it. The calculator checks that fortnightly load against your monthly surplus and rules the option out when it does not fit.',
+    d: 'The four instalments fall two weeks apart, so the plan is finished in eight weeks and a month carries about 2.14 of them rather than one. On a $900 purchase that is $225 due today and $225 every two weeks. Quoting the same commitment as a monthly run rate would give $482 a month, which is arithmetically correct and completely unrecognisable to the person paying it. The calculator checks that fortnightly load against your monthly surplus and rules the option out when it does not fit.',
   },
   {
     t: 'What decides it is the share of your cash, not the price',
@@ -82,7 +82,7 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: '“Wait” is one of the four outputs, not a polite decline',
-    d: 'Three situations produce it. There is no route that fits — the cash is not there and no repayment schedule sits inside your monthly surplus. Or you are clearing high-interest debt and cannot cover the purchase outright, in which case a second commitment slows down the first. Or financing is the only option open and its interest is above the threshold above, in which case the calculator divides the price by your monthly surplus and tells you how many months saving for it outright would take. A calculator that can never return "wait" is a financing brochure.',
+    d: 'Three situations produce it. There is no route that fits: the cash is not there and no repayment schedule sits inside your monthly surplus. Or you are clearing high-interest debt and cannot cover the purchase outright, in which case a second commitment slows down the first. Or financing is the only option open and its interest is above the threshold above, in which case the calculator divides the price by your monthly surplus and tells you how many months saving for it outright would take. A calculator that can never return "wait" is a financing brochure.',
   },
 ]
 
@@ -144,7 +144,7 @@ const OPTIONS = [
     option: 'Wait',
     cost: 'Nothing, plus whatever the price does',
     cashflow: 'Untouched',
-    risk: 'You might not want it as much later — which is information',
+    risk: 'You might not want it as much later, which is information',
     when: 'Buying it now would set back something that matters more',
   },
 ] as const
@@ -158,7 +158,7 @@ const OPTIONS = [
 const RELATED_READING: readonly RelatedArticle[] = [
   {
     href: '/resources/awareness-to-action',
-    why: 'The calculator settles one purchase. This is the pattern underneath it — why reviewing spending after the fact so rarely changes the next decision.',
+    why: 'The calculator settles one purchase. This is the pattern underneath it: why reviewing spending after the fact so rarely changes the next decision.',
   },
 ]
 
@@ -218,8 +218,8 @@ export default function SmartPurchaseCheckPage() {
         summary={
           <>
             A genuine interest-free plan costs nothing extra, so the real question is what the cash it frees up is
-            doing instead. This free calculator compares four ways to fund a purchase — paying cash, splitting it into
-            four instalments, a monthly payment plan, or waiting — against the price, the savings you could actually
+            doing instead. This free calculator compares four ways to fund a purchase (paying cash, splitting it into
+            four instalments, a monthly payment plan, or waiting) against the price, the savings you could actually
             reach today, and what you normally have spare in a month. It returns one recommendation with the
             arithmetic behind it, and it will say &ldquo;wait&rdquo; when none of the funding routes fits. Built for
             people whose pay covers the month with something left over, and whose question is which way of paying

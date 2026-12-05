@@ -28,7 +28,7 @@ import { PAYCHECK_VARIANTS, TAX_YEAR_FIRST_PAYCHECK, type PaycheckVariant } from
  */
 
 const DESCRIPTION =
-  'Starting a new job? Upload your offer letter and benefits guide and get the exact numbers for the 401(k), HSA and W-4 boxes — per paycheck, before your enrolment window closes. Free, no account.'
+  'Starting a new job? Upload your offer letter and benefits guide and get the exact numbers for the 401(k), HSA and W-4 boxes, per paycheck, before your enrolment window closes. Free, no account.'
 
 const BASE_METADATA: Metadata = {
   title: 'What do I type into my benefits forms? First paycheck setup',
@@ -75,15 +75,15 @@ export function generateMetadata({
 const STEPS: readonly MethodStep[] = [
   {
     t: 'The 401(k) number is your match cap, and nothing above it',
-    d: 'The percentage this tool tells you to type is exactly the point where your employer stops matching. That is the one number in your first week with an unambiguous answer: below it you are declining money that is offered to you, and the match is not paid retroactively for months you skipped. What to contribute ABOVE the match is a genuinely different question that depends on high-interest debt, whether you have a cash buffer, and what else is on your plate — and inventing an answer to it from four form fields would be worse than not answering it. That is what the money plan is for.',
+    d: 'The percentage this tool tells you to type is exactly the point where your employer stops matching. That is the one number in your first week with an unambiguous answer: below it you are declining money that is offered to you, and the match is not paid retroactively for months you skipped. What to contribute ABOVE the match is a genuinely different question that depends on high-interest debt, whether you have a cash buffer, and what else is on your plate. Inventing an answer to it from four form fields would be worse than not answering it. That is what the money plan is for.',
   },
   {
     t: 'Roth or traditional is decided by the bracket you land in after contributing',
-    d: `We take your salary, subtract the ${TAX_YEAR_FIRST_PAYCHECK} standard deduction and your pre-tax contributions, and read the marginal bracket that remains — the rate your next dollar is taxed at, not your average rate. Below 22%, Roth is usually stronger, because you are likely paying the lowest rate you will ever pay and qualified withdrawals later are untaxed. At 22% and above, the deduction today usually wins. The order matters: your own contributions can push you across that line, so reading the bracket before them would give the opposite answer for anybody sitting just above it.`,
+    d: `We take your salary, subtract the ${TAX_YEAR_FIRST_PAYCHECK} standard deduction and your pre-tax contributions, and read the marginal bracket that remains: the rate your next dollar is taxed at, not your average rate. Below 22%, Roth is usually stronger, because you are likely paying the lowest rate you will ever pay and qualified withdrawals later are untaxed. At 22% and above, the deduction today usually wins. The order matters: your own contributions can push you across that line, so reading the bracket before them would give the opposite answer for anybody sitting just above it.`,
   },
   {
     t: 'An HSA dollar costs less than a 401(k) dollar, and this is why',
-    d: 'A 401(k) contribution escapes income tax but not FICA — Social Security and Medicare still come out of it. An HSA contribution made through payroll escapes both. That is a difference of 7.65 cents on every dollar, permanently, in the HSA’s favour, and it holds regardless of your bracket. Most explanations treat the two as equivalent pre-tax buckets, which understates the HSA every time. The figures on this page price each one separately for exactly that reason.',
+    d: 'A 401(k) contribution escapes income tax but not FICA. Social Security and Medicare still come out of it. An HSA contribution made through payroll escapes both. That is a difference of 7.65 cents on every dollar, permanently, in the HSA’s favour, and it holds regardless of your bracket. Most explanations treat the two as equivalent pre-tax buckets, which understates the HSA every time. The figures on this page price each one separately for exactly that reason.',
   },
   {
     t: 'Everything is converted to your actual pay period',
@@ -91,7 +91,7 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'The enrolment date is a prompt to check, not an answer',
-    d: 'Thirty days from your start date is the common default, so that is what we show. It is not a rule — plans set their own windows and some are two weeks. The date on this page exists to make you go and find the real one in your benefits email, and it is labelled as a guess everywhere it appears, because being confidently wrong about this costs somebody a year of coverage.',
+    d: 'Thirty days from your start date is the common default, so that is what we show. It is not a rule. Plans set their own windows and some are two weeks. The date on this page exists to make you go and find the real one in your benefits email, and it is labelled as a guess everywhere it appears, because being confidently wrong about this costs somebody a year of coverage.',
   },
 ]
 
@@ -103,26 +103,26 @@ const STEPS: readonly MethodStep[] = [
 const HERO: Record<PaycheckVariant, { h1: string; sub: string }> = {
   default: {
     h1: 'What do I type into my benefits forms?',
-    sub: "New job? Type your salary and we'll show you the exact numbers for each box — the 401k percentage that captures your match, Roth or traditional, your W-4, and what your first check will be. Have the offer letter and benefits guide? Upload them and skip the typing.",
+    sub: "New job? Type your salary and we'll show you the exact numbers for each box: the 401k percentage that captures your match, Roth or traditional, your W-4, and what your first check will be. Have the offer letter and benefits guide? Upload them and skip the typing.",
   },
   match: {
     h1: 'How much should you put in your 401k to get the full match?',
-    sub: 'Type your salary. Add your match formula if you know it — the number updates. Nothing to upload.',
+    sub: 'Type your salary. Add your match formula if you know it. The number updates. Nothing to upload.',
   },
   paycheck: {
     h1: 'What will your first paycheck actually be?',
-    sub: "Type your salary and state. See what comes out for federal tax, FICA, your 401k and HSA — and the match you'd leave behind.",
+    sub: "Type your salary and state. See what comes out for federal tax, FICA, your 401k and HSA, and the match you'd leave behind.",
   },
 }
 
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/how-should-i-split-my-paycheck',
-    why: 'This page tells you the one number your first week demands: enough to capture the match. What to do with everything above it — buffer, debt, retirement, and in what order — is the question this one answers.',
+    why: 'This page tells you the one number your first week demands: enough to capture the match. What to do with everything above it (buffer, debt, retirement, and in what order) is the question this one answers.',
   },
   {
     href: '/what-is-my-job-offer-worth',
-    why: 'Still deciding between offers, or want to know what the package is actually worth before you sign? This prices the whole thing — base, bonus, match, equity, HSA and PTO — as one annual figure.',
+    why: 'Still deciding between offers, or want to know what the package is actually worth before you sign? This prices the whole thing (base, bonus, match, equity, HSA and PTO) as one annual figure.',
   },
   {
     href: '/how-much-rent-can-i-afford',
@@ -205,7 +205,7 @@ export default function FirstPaycheckSetupPage({
             a benefits guide nobody reads. This tool reads it for you: the 401(k) percentage that captures your
             full match, whether Roth or traditional is stronger at your bracket, what to put in the HSA box per
             paycheck, and what your first full check should be. It is built for the thirty days after a start
-            date, and it is worth nothing outside them &mdash; which is why everything it returns is shaped like
+            date, and it is worth nothing outside them, which is why everything it returns is shaped like
             the form rather than like a plan.
           </>
         }

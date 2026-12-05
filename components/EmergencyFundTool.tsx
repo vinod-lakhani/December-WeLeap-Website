@@ -434,7 +434,7 @@ export function EmergencyFundTool() {
               {hasMetTarget && (
                 <div className="rounded-lg bg-green-50 border border-green-200 p-4">
                   <p className="text-sm font-semibold text-green-800 mb-1">
-                    Congratulations — you&apos;ve hit your target.
+                    Congratulations, you&apos;ve hit your target.
                   </p>
                   <p className="text-sm text-green-700">
                     You have{' '}
@@ -445,7 +445,7 @@ export function EmergencyFundTool() {
                           : `${(savingsNum / expensesNum).toFixed(1)} months`
                         : 'a solid buffer'}
                     </strong>{' '}
-                    of expenses saved. Keep it up — your emergency fund is in good shape.
+                    of expenses saved. Keep it up. Your emergency fund is in good shape.
                   </p>
                 </div>
               )}
@@ -514,18 +514,18 @@ export function EmergencyFundTool() {
               {hasMetTarget ? (
                 <>
                   <p className="text-base text-gray-700">
-                    You&apos;ve reached your emergency fund target. Keep it up — maintaining this
+                    You&apos;ve reached your emergency fund target. Keep it up. Maintaining this
                     buffer is just as important as building it.
                   </p>
                   <div className="rounded-lg bg-gray-50 p-4 space-y-2">
                     <p className="text-sm text-gray-700">
-                      <strong>Your current fund:</strong> {formatCurrency(savingsNum)} (
-                      {expensesNum > 0
-                        ? (savingsNum / expensesNum).toFixed(1) === '1.0'
-                          ? '1 month'
-                          : `${(savingsNum / expensesNum).toFixed(1)} months`
-                        : '—'}
-                      {' '}of expenses)
+                      <strong>Your current fund:</strong> {formatCurrency(savingsNum)}
+                      {expensesNum > 0 &&
+                        ` (${
+                          (savingsNum / expensesNum).toFixed(1) === '1.0'
+                            ? '1 month'
+                            : `${(savingsNum / expensesNum).toFixed(1)} months`
+                        } of expenses)`}
                     </p>
                     <p className="text-sm text-gray-700">
                       <strong>Your target:</strong> {formatCurrency(displayTarget)} ({displayMonths}{' '}
@@ -555,8 +555,8 @@ export function EmergencyFundTool() {
                       But your first milestone is{' '}
                       <strong>
                         1 month of expenses ({formatCurrency(firstMilestone.targetDollars)})
-                      </strong>{' '}
-                      — which you could reach in{' '}
+                      </strong>
+                      , which you could reach in{' '}
                       <strong>
                         {monthsToFirstMilestone >= 12
                           ? `${Math.round(monthsToFirstMilestone / 12)} year${Math.round(monthsToFirstMilestone / 12) > 1 ? 's' : ''}`
@@ -605,7 +605,7 @@ export function EmergencyFundTool() {
             headline={hasMetTarget ? 'Now put the next dollar to work' : 'Want help actually getting there?'}
             body={
               hasMetTarget
-                ? 'Your buffer is done. The money that was filling it is now free — where it goes next is the decision that compounds.'
+                ? 'Your buffer is done. The money that was filling it is now free. Where it goes next is the decision that compounds.'
                 : 'Knowing the target is the easy part. WeLeap makes sure the monthly amount actually leaves your account.'
             }
             bullets={
@@ -653,7 +653,7 @@ export function EmergencyFundTool() {
                         <span className="font-medium text-[#111827]">
                           {m.months} {m.months === 1 ? 'month' : 'months'}
                         </span>
-                        <span className="text-gray-600 ml-2">— {m.label}</span>
+                        <span className="text-gray-600 ml-2">({m.label})</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-medium text-[#111827]">
@@ -749,14 +749,14 @@ export function EmergencyFundTool() {
             eventName="emergency_fund_feedback_submitted"
             question="Does this target feel realistic for you?"
             buttonLabels={{
-              yes: '✅ Yes — this feels right',
+              yes: '✅ Yes, this feels right',
               not_sure: '🤔 Not sure',
               no: "❌ Doesn't feel relevant",
             }}
             feedbackResponseMessages={{
-              yes: "Great — let's build the rest of your plan.",
-              not_sure: 'No worries — your full plan will show the tradeoffs and alternatives.',
-              no: "Got it — your full plan will show the next best move.",
+              yes: "Great, let's build the rest of your plan.",
+              not_sure: 'No worries. Your full plan will show the tradeoffs and alternatives.',
+              no: "Got it. Your full plan will show the next best move.",
             }}
             onFeedbackSubmitted={() => {}}
           />

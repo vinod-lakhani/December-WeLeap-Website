@@ -333,7 +333,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
             ? `If your plan matches ${EXAMPLE_MATCH_RATE}% up to ${EXAMPLE_MATCH_CAP}%, for example, that's ${money(matchPerCheck)} a check and ${money(plan.employerMatchAnnual)} a year you'd leave behind by not enrolling. Answer the match question above to make this yours.`
             : plan.contributionPct > 0
               ? `Captures the full match. ${money(plan.contributionPerCheck)} per check before tax, about ${money(plan.contributionCostPerCheck)} out of take-home.`
-              : 'No employer match on this plan, so there is no amount you have to hit. What to contribute is a wider question — the money plan answers it.',
+              : 'No employer match on this plan, so there is no amount you have to hit. What to contribute is a wider question. The money plan answers it.',
         },
         {
           k: 'Roth or traditional',
@@ -347,13 +347,13 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
           ? [{
               k: 'HSA contribution',
               v: `${money(plan.hsaPerCheck)} per check`,
-              d: `A starting point of ${money(plan.hsaAnnualTarget)} a year, not the ${money(plan.hsaCeilingAnnual)} limit — the deductible is what the HSA is for, so filling it before you have a cash buffer is the wrong order. Pre-tax and FICA-free, so it costs about ${money(plan.hsaCostPerCheck)} out of take-home, cheaper per dollar than the 401(k).`,
+              d: `A starting point of ${money(plan.hsaAnnualTarget)} a year, not the ${money(plan.hsaCeilingAnnual)} limit. The deductible is what the HSA is for, so filling it before you have a cash buffer is the wrong order. Pre-tax and FICA-free, so it costs about ${money(plan.hsaCostPerCheck)} out of take-home, cheaper per dollar than the 401(k).`,
             }]
           : []),
         {
           k: 'W-4',
           v: 'Single, no extra withholding',
-          d: 'The standard answer for one job and no dependants. If you have a second job, a working spouse or dependants, use the IRS withholding estimator instead — those cases change it.',
+          d: 'The standard answer for one job and no dependants. If you have a second job, a working spouse or dependants, use the IRS withholding estimator instead. Those cases change it.',
         },
         {
           k: 'Your first full paycheck, about',
@@ -585,7 +585,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
             <div className="rounded-xl bg-[#FBF2E0] px-4 py-3 text-sm leading-relaxed text-[#6B3F00]">
               <strong>Your enrollment window likely closes {dateLabel(plan.enrollmentDeadline)}.</strong>{' '}
               Most employers give about {TYPICAL_ENROLLMENT_WINDOW_DAYS} days from your start date, but plans set
-              their own and some are shorter. Check your benefits email for the real date — this one is a guess.
+              their own and some are shorter. Check your benefits email for the real date. This one is a guess.
             </div>
           )}
         </CardContent>
@@ -640,7 +640,7 @@ export function FirstPaycheckTool({ campaign = false, variant = 'default' }: Fir
                  middle and wrong for any particular person — worth one line and
                  a way to fix it, rather than a silent approximation. */
               <p className="mt-4 rounded-lg bg-[#3F6B42]/[0.06] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#2f5233]">
-                <span className="font-bold">No state set,</span> so this assumes a 4% state tax — about the
+                <span className="font-bold">No state set,</span> so this assumes a 4% state tax. That is about the
                 national middle, and wrong for you if you are in Texas or California. Set it below and these
                 numbers sharpen.
               </p>

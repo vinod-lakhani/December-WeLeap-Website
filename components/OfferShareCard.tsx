@@ -216,7 +216,7 @@ export function OfferShareCard({
 
                 <p className="text-sm text-[#111827]/80">
                   An offer has <strong>7 numbers</strong>
-                  {componentsCounted ? <> — mine had {componentsCounted}</> : null}. Most people only read one.
+                  {componentsCounted ? <> (mine had {componentsCounted})</> : null}. Most people only read one.
                 </p>
               </>
             )}

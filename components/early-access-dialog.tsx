@@ -63,7 +63,7 @@ export function EarlyAccessDialog({
         <div className="space-y-2">
           <h2 className="text-2xl font-bold text-gray-900">Create your free account</h2>
           <p className="text-gray-600 mt-2">
-            Get your AI financial sidekick in about 2 minutes. No waitlist — start today.
+            Get your AI financial sidekick in about 2 minutes. No waitlist. Start today.
           </p>
         </div>
         <div className="mt-4">

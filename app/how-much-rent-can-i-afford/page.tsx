@@ -85,19 +85,19 @@ export function generateMetadata({
 const STEPS: readonly MethodStep[] = [
   {
     t: 'Your salary becomes take-home pay first',
-    d: 'You enter an annual salary and where you will be living. The calculator estimates federal income tax, that state’s income tax and FICA — Social Security at 6.2% of wages and Medicare at 1.45% — then divides what is left by twelve. The state moves that monthly figure more than almost anything else in the decision: nine states levy no tax on wage income at all, and the highest-tax states sit at the other end of the range.',
+    d: 'You enter an annual salary and where you will be living. The calculator estimates federal income tax, that state’s income tax and FICA (Social Security at 6.2% of wages and Medicare at 1.45%), then divides what is left by twelve. The state moves that monthly figure more than almost anything else in the decision: nine states levy no tax on wage income at all, and the highest-tax states sit at the other end of the range.',
   },
   {
     t: 'Debt minimums come out before the percentage is applied',
-    d: 'Switch on the debt toggle and your total monthly minimum payments — student loans, a car payment, credit card minimums — are subtracted from take-home before anything else happens. Because the rent band is a share of what is left rather than of the whole paycheck, every $100 of minimum payments takes $28 to $35 off the top of your rent range.',
+    d: 'Switch on the debt toggle and your total monthly minimum payments (student loans, a car payment, credit card minimums) are subtracted from take-home before anything else happens. Because the rent band is a share of what is left rather than of the whole paycheck, every $100 of minimum payments takes $28 to $35 off the top of your rent range.',
   },
   {
     t: 'Then the band is applied to net income, not gross',
-    d: `This is where the answer here differs from most rent calculators. The 30% rule is conventionally quoted on gross salary, and that is the version listing sites and landlords use. But rent is paid out of what lands in your account, so this tool applies a 28–35% band to take-home instead — 28% at the low end, 35% at the high end, rounded to the nearest $25. For someone losing roughly a quarter of their salary to tax, that band works out to about 21% to 26% of gross. On a $70,000 salary the gross-based rule allows about $1,750 a month; the same arithmetic on take-home in ${RENT_TABLE_PLACE} lands at ${usd(RENT_ANSWER.rentLow)} to ${usd(RENT_ANSWER.rentHigh)}. That gap is not a rounding error, and it is the difference between a lease that works and one that quietly does not.`,
+    d: `This is where the answer here differs from most rent calculators. The 30% rule is conventionally quoted on gross salary, and that is the version listing sites and landlords use. But rent is paid out of what lands in your account, so this tool applies a 28–35% band to take-home instead: 28% at the low end, 35% at the high end, rounded to the nearest $25. For someone losing roughly a quarter of their salary to tax, that band works out to about 21% to 26% of gross. On a $70,000 salary the gross-based rule allows about $1,750 a month; the same arithmetic on take-home in ${RENT_TABLE_PLACE} lands at ${usd(RENT_ANSWER.rentLow)} to ${usd(RENT_ANSWER.rentHigh)}. That gap is not a rounding error, and it is the difference between a lease that works and one that quietly does not.`,
   },
   {
     t: 'It prices the cash you need before you get keys',
-    d: 'The monthly number is the one people can afford. The upfront number is the one that catches them out. The calculator adds a security deposit of one month’s rent, first month’s rent, about $600 of moving and setup costs, and living costs across the roughly two-week gap between your start date and your first paycheck — then shows the total as a range across the low and high end of your rent band. In practice that is a little over two months’ rent before you have bought a single piece of furniture.',
+    d: 'The monthly number is the one people can afford. The upfront number is the one that catches them out. The calculator adds a security deposit of one month’s rent, first month’s rent, about $600 of moving and setup costs, and living costs across the roughly two-week gap between your start date and your first paycheck. It then shows the total as a range across the low and high end of your rent band. In practice that is a little over two months’ rent before you have bought a single piece of furniture.',
   },
   {
     t: 'Bonus and variable income are left out on purpose',
@@ -115,7 +115,7 @@ const STEPS: readonly MethodStep[] = [
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/what-is-my-job-offer-worth',
-    why: 'The rent range above is a percentage of one salary figure. If that salary is still an offer you are weighing, this prices the whole package — bonus target, employer 401(k) match, benefits, equity and PTO — and returns the monthly take-home that this band is a percentage of.',
+    why: 'The rent range above is a percentage of one salary figure. If that salary is still an offer you are weighing, this prices the whole package (bonus target, employer 401(k) match, benefits, equity and PTO) and returns the monthly take-home that this band is a percentage of.',
   },
   {
     href: '/credit-card-payoff',
@@ -214,7 +214,7 @@ export default function HowMuchRentCanIAffordPage({
         summary={
           <>
             This free calculator estimates federal, state and FICA tax for the state you will be working in,
-            subtracts any monthly debt minimums, and applies a 28&ndash;35% band to what is left &mdash; take-home
+            subtracts any monthly debt minimums, and applies a 28&ndash;35% band to what is left: take-home
             pay, not gross salary. The familiar 30% rule is quoted on gross income, which is why the number here is
             usually lower than the one a listing site gives you. It then shows the cash you need before you get
             keys, which is normally a little over two months&apos; rent once the deposit, moving costs and the gap
@@ -294,7 +294,7 @@ export default function HowMuchRentCanIAffordPage({
                   Rent at or below the middle of your band, and the upfront figure already sitting in an account rather
                   than going on credit. The gap between the two ends of the band is real money every month, so the
                   calculator also shows what that difference would compound to over thirty years at a 7% annual real
-                  return — a planning assumption, not a prediction, and the reason the choice between two apartments
+                  return: a planning assumption, not a prediction, and the reason the choice between two apartments
                   is worth more than it looks.
                 </dd>
               </div>
@@ -317,8 +317,8 @@ export default function HowMuchRentCanIAffordPage({
         what the apartment actually includes. Utilities, internet, renters insurance, parking, pet rent and the cost of
         the commute are all housing costs that sit outside the rent line, and a cheaper place with none of them
         included can cost more to live in than a pricier one where heat and water are covered. It also cannot see the
-        landlord&apos;s own rule — most screen on gross income, commonly asking that you earn about three times the
-        monthly rent, or forty times it annually in some markets — so a range built on take-home pay will usually be
+        landlord&apos;s own rule. Most screen on gross income, commonly asking that you earn about three times the
+        monthly rent, or forty times it annually in some markets. So a range built on take-home pay will usually be
         stricter than what you would be approved for.
       </Caveat>
 
@@ -328,7 +328,7 @@ export default function HowMuchRentCanIAffordPage({
         from="rent"
         items={RELATED}
         heading="What to work out next"
-        intro="A rent number is one line in a monthly budget. These three decide whether it holds — and each one starts from a figure this page has already produced."
+        intro="A rent number is one line in a monthly budget. These three decide whether it holds. Each one starts from a figure this page has already produced."
       />
 
       <RelatedReading from="rent" items={RELATED_READING} />
@@ -351,8 +351,8 @@ export default function HowMuchRentCanIAffordPage({
               jointly, dependants, pre-tax deductions such as your own 401(k) or HSA contributions, itemised
               deductions, or the local and city income taxes that apply in places like New York City. Rent figures are
               market estimates for a metro area, not quotes for a specific apartment, and the 28&ndash;35% band is a
-              convention rather than a lender or landlord requirement. WeLeap is not a registered investment adviser —
-              for guidance on your own situation, speak to a licensed professional.
+              convention rather than a lender or landlord requirement. WeLeap is not a registered investment adviser.
+              For guidance on your own situation, speak to a licensed professional.
             </p>
           </div>
         </Container>

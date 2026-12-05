@@ -1227,7 +1227,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
         <>
           {headline === 'example' && (
             <p className="mb-3 inline-block rounded-full bg-canvas px-3 py-1 text-[12px] font-semibold text-subtle">
-              Example from the ad — replace with your numbers
+              Example from the ad: replace with your numbers
             </p>
           )}
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-700">
@@ -1515,7 +1515,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           <p className="text-sm font-bold text-[#111827]">Some numbers are still missing.</p>
           <p className="mt-1 text-[13px] leading-relaxed text-gray-700">
             {missingAsks.length === 1 ? 'It is' : 'These are'} left out of the total rather than
-            guessed, so the number below is lower than your real package. Add what you know — each
+            guessed, so the number below is lower than your real package. Add what you know. Each
             field is marked.
           </p>
           {/* A list, not a sentence. On a letter that states only salary and
@@ -1571,13 +1571,13 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           )}
           <div>
             <Label htmlFor="offer-state" className="text-sm font-semibold text-gray-700 mb-1.5 block">
-              Work state <span className="font-normal text-gray-500">(optional — improves tax accuracy)</span><FieldSource {...sourceOf('jobState')} src={fromLetter.jobState} />
+              Work state <span className="font-normal text-gray-500">(optional, improves tax accuracy)</span><FieldSource {...sourceOf('jobState')} src={fromLetter.jobState} />
             </Label>
             <Select value={jobState} onValueChange={(val) => {
               setJobState(val);
               trackFieldChange('state', val);
             }}>
-              <SelectTrigger id="offer-state"><SelectValue placeholder="— select state —" /></SelectTrigger>
+              <SelectTrigger id="offer-state"><SelectValue placeholder="Select state" /></SelectTrigger>
               <SelectContent>
                 {US_STATES.map(s => <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>)}
               </SelectContent>
@@ -1599,7 +1599,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
 
       {salary > 0 && (<>
       {/* ── 2. Bonus ──────────────────────────────────────────────────────── */}
-      <Section num={2} title="Bonus Target" subtitle="Annual performance bonus — not guaranteed but real comp" annualValue={calc?.annualBonus} example={!touched.bonusPct && !fromLetter.bonusPct}>
+      <Section num={2} title="Bonus Target" subtitle="Annual performance bonus. Not guaranteed, but real comp" annualValue={calc?.annualBonus} example={!touched.bonusPct && !fromLetter.bonusPct}>
         {(() => {
           const view = termView.bonus ?? (entered.has('bonusPct') ? 'summary' : 'ask');
           const answer = (a: 'yes' | 'different' | 'no') =>
@@ -1661,7 +1661,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       </Section>
 
       {/* ── 3. 401k match ─────────────────────────────────────────────────── */}
-      <Section num={3} title="401k Match" subtitle="Free money — often the most-missed line in an offer" annualValue={calc?.annual401kMatch} example={!touched.matchRatePct && !touched.matchUpToPct && !fromLetter.matchRatePct}>
+      <Section num={3} title="401k Match" subtitle="Free money. Often the most-missed line in an offer" annualValue={calc?.annual401kMatch} example={!touched.matchRatePct && !touched.matchUpToPct && !fromLetter.matchRatePct}>
         {(() => {
           const matchAnswered = entered.has('matchRatePct') || entered.has('matchUpToPct');
           const view = termView.match ?? (matchAnswered ? 'summary' : 'ask');
@@ -1780,10 +1780,10 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
       </Section>
 
       {/* ── 5. Equity ─────────────────────────────────────────────────────── */}
-      <Section num={5} title="Equity" subtitle="RSUs and ESPP — often the biggest gap between base and total comp" annualValue={calc ? rsuAnnual + calc.annualEspp : null}>
+      <Section num={5} title="Equity" subtitle="RSUs and ESPP. Often the biggest gap between base and total comp" annualValue={calc ? rsuAnnual + calc.annualEspp : null}>
         <div className="space-y-4">
           <div>
-            <Label htmlFor="offer-rsu" className="text-sm font-semibold text-gray-700 mb-1 block">RSU grant — annual vesting value<FieldSource {...sourceOf('rsuAnnual')} src={fromLetter.rsuAnnual} /></Label>
+            <Label htmlFor="offer-rsu" className="text-sm font-semibold text-gray-700 mb-1 block">RSU grant: annual vesting value<FieldSource {...sourceOf('rsuAnnual')} src={fromLetter.rsuAnnual} /></Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">$</span>
               <Input id="offer-rsu" type="text" inputMode="numeric" placeholder="0" value={rsuAnnual || ''}
@@ -1890,7 +1890,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               setCity(val);
               trackFieldChange('city', val);
             }} disabled={!jobState || loadingMetros}>
-              <SelectTrigger id="offer-city"><SelectValue placeholder={loadingMetros ? "Loading..." : jobState ? "— select city —" : "— select state first —"} /></SelectTrigger>
+              <SelectTrigger id="offer-city"><SelectValue placeholder={loadingMetros ? "Loading..." : jobState ? "Select city" : "Select state first"} /></SelectTrigger>
               <SelectContent>
                 {metroOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
               </SelectContent>
@@ -1916,7 +1916,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               : calc.rentPct <= 35 ? 'bg-yellow-50 text-yellow-700 border border-yellow-300'
               : 'bg-red-50 text-red-700 border border-red-300'
             }`}>
-              {calc.rentPct}% of take-home — {calc.rentPct <= 30 ? 'healthy range ✓' : calc.rentPct <= 35 ? 'a bit stretched' : 'over the 35% threshold'}
+              {calc.rentPct}% of take-home: {calc.rentPct <= 30 ? 'healthy range ✓' : calc.rentPct <= 35 ? 'a bit stretched' : 'over the 35% threshold'}
             </div>
 
             {/* A warning with nowhere to go is just a scold. Over 35% we hand
@@ -1951,11 +1951,11 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                           </>
                         ) : marketRentComparison === 'below' ? (
                           <>
-                            <strong>Good news:</strong> Typical rents fall below your safe range — you may have more room to save or upgrade your living space.
+                            <strong>Good news:</strong> Typical rents fall below your safe range. You may have more room to save or upgrade your living space.
                           </>
                         ) : (
                           <>
-                            <strong>Heads up:</strong> Typical rents overlap your safe range — being intentional about location and space tradeoffs matters.
+                            <strong>Heads up:</strong> Typical rents overlap your safe range. Being intentional about location and space tradeoffs matters.
                           </>
                         )}
                       </p>
@@ -1988,17 +1988,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               { id: 'bonus', label: `Bonus target (${shownInputs.bonusPct}%)`, value: shown.annualBonus, show: shownInputs.bonusPct > 0,
                 explain: <>Salary × the {shownInputs.bonusPct}% target. A target, not a promise: most bonuses depend on how the company and you perform, so this assumes it pays out in full. Taxed as income when it is paid.</> },
               { id: 'match', label: `401k match`, value: shown.annual401kMatch, show: shownInputs.matchUpToPct > 0,
-                explain: <>Employer money you get only if you contribute. Up to {shownInputs.matchUpToPct}% of salary, matched at {shownInputs.matchRatePct}% — so this assumes you put in at least {shownInputs.matchUpToPct}%. Contribute less and you leave the difference behind; the match never backfills.</> },
+                explain: <>Employer money you get only if you contribute. Up to {shownInputs.matchUpToPct}% of salary, matched at {shownInputs.matchRatePct}%. So this assumes you put in at least {shownInputs.matchUpToPct}%. Contribute less and you leave the difference behind; the match never backfills.</> },
               { id: 'hsa', label: 'Employer HSA', value: shown.annualHsa, show: shownInputs.hsaMonthly > 0,
                 explain: <>What the employer puts into your health savings account: the monthly figure × 12. It comes with a high-deductible health plan, is yours to keep if you leave, and is not taxed going in or coming out for medical costs.</> },
               { id: 'premium', label: 'Healthcare premium', value: shown.annualHealthcare, show: shownInputs.healthcarePremium > 0,
-                explain: <>What comes out of your paycheck for health insurance, × 12. A cost, so it reduces the package — two offers with the same salary can differ by thousands here.</> },
+                explain: <>What comes out of your paycheck for health insurance, × 12. A cost, so it reduces the package. Two offers with the same salary can differ by thousands here.</> },
               { id: 'equity', label: 'RSUs (annual vesting)', value: shownInputs.rsuAnnual, show: shownInputs.rsuAnnual > 0,
                 explain: <>The equity that vests in a year, at the value the letter states. Counted at face value: on the day it vests the shares can be worth more or less, and the value is taxed as income then. If the grant vests over four years, this is one year of it.</> },
               { id: 'espp', label: 'ESPP discount', value: shown.annualEspp, show: shownInputs.showEspp && shown.annualEspp > 0,
                 explain: <>Only the discount counts, not the shares: salary × the {shownInputs.esppContrib}% you contribute × the {shownInputs.esppDiscount}% discount. That is the money you make by buying company stock below market, if you sell when you can.</> },
               { id: 'pto', label: `PTO (+${shownInputs.ptoDays - MARKET_PTO_DAYS} days)`, value: shown.ptoValue, show: shown.ptoValue > 0,
-                explain: <>Days off above the {MARKET_PTO_DAYS}-day norm, valued at a day of your pay — salary ÷ 260 working days. Paid time off is pay for days you do not work, so extra days are worth real money.</> },
+                explain: <>Days off above the {MARKET_PTO_DAYS}-day norm, valued at a day of your pay (salary ÷ 260 working days). Paid time off is pay for days you do not work, so extra days are worth real money.</> },
               // The two terms most offers have and most visitors have not typed: named, not guessed.
               { id: 'bonus_missing', label: 'Bonus target', value: 0, show: !campaignDemo && !entered.has('bonusPct'), missing: true },
               { id: 'match_missing', label: '401k match', value: 0, show: !campaignDemo && !entered.has('matchRatePct') && !entered.has('matchUpToPct'), missing: true },
@@ -2108,8 +2108,8 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               <p className="text-xs text-gray-500">
                 {savingsPct >= 20
                   ? 'Emergency fund, 401k beyond match, investments. Auto-calculated from remaining %.'
-                  : savingsPct >= 10 ? 'A bit tight — most financial plans target at least 20% for wealth building.'
-                  : 'Below 10% — consider reducing needs or wants to build meaningful savings.'}
+                  : savingsPct >= 10 ? 'A bit tight. Most financial plans target at least 20% for wealth building.'
+                  : 'Below 10%. Consider reducing needs or wants to build meaningful savings.'}
               </p>
             </div>
 
@@ -2178,7 +2178,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                 Comparing this against another offer?
               </span>
               <span className="mt-1 block text-[13.5px] leading-relaxed text-gray-500">
-                Add the second one and see both priced side by side — including what each leaves after rent,
+                Add the second one and see both priced side by side. That includes what each leaves after rent,
                 which is where they usually swap places.
               </span>
             </button>
@@ -2207,7 +2207,7 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
                 </p>
                 <p className="text-xs text-gray-500 mt-1.5">
                   You only get it if you contribute at least {shownInputs.matchUpToPct}%. Most plans let you change this
-                  any time — but it doesn&apos;t backdate.
+                  any time, but it doesn&apos;t backdate.
                 </p>
               </div>
             ) : (
@@ -2327,8 +2327,8 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
               no: 'Lower than I thought',
             }}
             feedbackResponseMessages={{
-              yes: "That gap is the point — your plan starts from the real number.",
-              not_sure: "Good — you already know what you're working with.",
+              yes: "That gap is the point. Your plan starts from the real number.",
+              not_sure: "Good, you already know what you're working with.",
               no: "Worth knowing before you sign. Your plan works from the real number.",
             }}
             extraTrackParams={{ scale: 'expectation' }}

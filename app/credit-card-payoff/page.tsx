@@ -81,19 +81,19 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'The minimum payment is modelled the way most US issuers set it',
-    d: 'One percent of the balance plus that month’s interest, with a $25 floor, and never more than the balance plus its interest. On $5,000 at 22% that is $141.67 — of which $91.67 is interest and $50 comes off what you owe. The structure is the problem rather than the size: because the minimum is a percentage of the balance, it shrinks as the balance shrinks, so the plan decelerates exactly as it should be speeding up. Run that forward twelve months and you have paid $1,609.55 while the balance has fallen $568.08. This is a common US convention rather than a rule every issuer follows, so check your own statement.',
+    d: 'One percent of the balance plus that month’s interest, with a $25 floor, and never more than the balance plus its interest. On $5,000 at 22% that is $141.67, of which $91.67 is interest and $50 comes off what you owe. The structure is the problem rather than the size: because the minimum is a percentage of the balance, it shrinks as the balance shrinks, so the plan decelerates exactly as it should be speeding up. Run that forward twelve months and you have paid $1,609.55 while the balance has fallen $568.08. This is a common US convention rather than a rule every issuer follows, so check your own statement.',
   },
   {
     t: 'Anything above the minimum goes entirely to principal',
-    d: 'The extra payment has no interest to cover, because the minimum already covered it, so every dollar of it reduces the balance — and it reduces next month’s interest too, which is why the effect compounds instead of adding up. That is what makes the slider so violent at the low end. On $5,000 at 22%, minimum payments alone take 230 months and cost about $8,100 in interest; $10 a month on top brings that to 150 months and about $5,747; $50 brings it to 67 months and about $2,830; $100 brings it to 40 months and about $1,767. The balance is run to zero twice — once on the minimum alone, once with your extra — and the chart draws both, so the gap between where the two lines land is the time you buy.',
+    d: 'The extra payment has no interest to cover, because the minimum already covered it, so every dollar of it reduces the balance, and it reduces next month’s interest too, which is why the effect compounds instead of adding up. That is what makes the slider so violent at the low end. On $5,000 at 22%, minimum payments alone take 230 months and cost about $8,100 in interest; $10 a month on top brings that to 150 months and about $5,747; $50 brings it to 67 months and about $2,830; $100 brings it to 40 months and about $1,767. The balance is run to zero twice (once on the minimum alone, once with your extra), and the chart draws both, so the gap between where the two lines land is the time you buy.',
   },
   {
     t: 'With more than one card, the cheapest order is highest APR first',
-    d: 'The form above runs one card at a time, but the engine underneath it takes a set of them, and where the extra payment lands is a real decision. Sending it to the highest APR — the avalanche method — costs the least total interest and is the ordering used here; sending it to the smallest balance is the snowball, which clears individual cards sooner. What neither name tells you is that the two objectives can point in opposite directions. On a book of $6,000 at 11.99% and $1,800 at 28.99% with $100 extra, avalanche takes 56 months against 55 for paying the biggest balance down first — one month longer, because retiring the small card early would have removed its minimum payment — while paying $733.65 less in interest. Speed and cost are not the same target, and this calculator optimizes cost.',
+    d: 'The form above runs one card at a time, but the engine underneath it takes a set of them, and where the extra payment lands is a real decision. Sending it to the highest APR (the avalanche method) costs the least total interest and is the ordering used here; sending it to the smallest balance is the snowball, which clears individual cards sooner. What neither name tells you is that the two objectives can point in opposite directions. On a book of $6,000 at 11.99% and $1,800 at 28.99% with $100 extra, avalanche takes 56 months against 55 for paying the biggest balance down first (one month longer, because retiring the small card early would have removed its minimum payment), while paying $733.65 less in interest. Speed and cost are not the same target, and this calculator optimizes cost.',
   },
   {
     t: 'And the last figure is what the payment becomes once the card clears',
-    d: 'The month a card is paid off, the money you were sending it does not reappear in your budget — it was already gone, which makes that month the easiest time there is to redirect it. The calculator shows the freed-up amount, your minimum plus your extra, and what that same monthly figure would come to over thirty years at an assumed 7% annual real return. That rate is the convention long-run projections use, not a prediction and not a product on offer.',
+    d: 'The month a card is paid off, the money you were sending it does not reappear in your budget. It was already gone, which makes that month the easiest time there is to redirect it. The calculator shows the freed-up amount, your minimum plus your extra, and what that same monthly figure would come to over thirty years at an assumed 7% annual real return. That rate is the convention long-run projections use, not a prediction and not a product on offer.',
   },
 ]
 
@@ -115,7 +115,7 @@ const RELATED: readonly RelatedTool[] = [
   },
   {
     href: '/how-should-i-split-my-paycheck',
-    why: 'The extra payment has to come from somewhere, and the honest question is what it displaces — an employer match, a retirement contribution, the buffer. This takes a real paycheck and works out the order, so the extra payment you entered above has a place in the rest of the month rather than sitting outside it.',
+    why: 'The extra payment has to come from somewhere, and the honest question is what it displaces: an employer match, a retirement contribution, the buffer. This takes a real paycheck and works out the order, so the extra payment you entered above has a place in the rest of the month rather than sitting outside it.',
   },
 ]
 
@@ -185,11 +185,11 @@ export default function CreditCardPayoffPage() {
         summary={
           <>
             On minimum payments alone the answer is usually years longer than people expect: a $5,000
-            balance at 22% APR takes about 230 months &mdash; a little over 19 years &mdash; and costs
+            balance at 22% APR takes about 230 months (a little over 19 years) and costs
             roughly $8,100 in interest. Adding $100 a month on top brings that to 40 months and about
             $1,767. This free credit card payoff calculator takes your balance and your rate, models the
-            minimum payment the way most US issuers set it &mdash; 1% of the balance plus that
-            month&rsquo;s interest, with a $25 floor &mdash; and returns your debt-free date, the total
+            minimum payment the way most US issuers set it (1% of the balance plus that
+            month&rsquo;s interest, with a $25 floor) and returns your debt-free date, the total
             interest, and how both move with any extra payment you add. It is built for people already
             carrying a balance whose real question is whether the amount they can spare each month
             changes the answer by enough to matter.
@@ -276,7 +276,7 @@ export default function CreditCardPayoffPage() {
             <p className="text-base leading-relaxed text-subtle md:text-lg">
               A minimum payment is not a slow version of paying the card off. It is the smallest amount that
               keeps the account current, and it is built as that month&rsquo;s interest plus about 1% of the
-              balance &mdash; so on $5,000 at 22%, $91.67 of the $141.67 is rent on the debt and $50 is
+              balance. So on $5,000 at 22%, $91.67 of the $141.67 is rent on the debt and $50 is
               repayment. Thirty-five cents in the dollar reaches the balance. An extra payment is the
               opposite: the interest is already covered, so all of it reaches the balance, and it lowers next
               month&rsquo;s interest as well. That difference in composition, not the difference in size, is
@@ -297,7 +297,7 @@ export default function CreditCardPayoffPage() {
         which is the assumption most likely to break: any new spending restarts part of the timeline, and
         annual or late fees are added to the balance without appearing here. It does not model a promotional
         0% rate ending and reverting to a standard APR, a variable APR moving, a balance transfer, or a
-        consolidation loan. Nor can it see what else the extra payment was going to do this month &mdash; an
+        consolidation loan. Nor can it see what else the extra payment was going to do this month. An
         employer 401(k) match you would forfeit, or an emergency fund at zero, are both cases where the
         highest-interest balance is not automatically the right destination. Every figure here is an estimate
         for planning: the minimum-payment formula used is a common US convention rather than your

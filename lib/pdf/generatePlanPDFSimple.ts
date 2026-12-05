@@ -89,7 +89,7 @@ export async function generatePlanPDFBuffer(planData: PlanData): Promise<Buffer>
         const footerY = pageHeight - bottomMargin - 12; // 12pt padding from bottom margin
         
         doc.fontSize(7).font('Times-Roman').fillColor('#9ca3af');
-        doc.text('Educational estimate — not financial advice. Numbers may vary based on withholding, benefits, and timing.', 
+        doc.text('Educational estimate, not financial advice. Numbers may vary based on withholding, benefits, and timing.', 
           50, footerY, { 
             align: 'center', 
             width: pageWidth 
@@ -177,7 +177,7 @@ export async function generatePlanPDFBuffer(planData: PlanData): Promise<Buffer>
         doc.fontSize(6).font('Times-Roman').fillColor('#6b7280').text(`State: -${formatCurrency(planData.taxBreakdown.stateTaxAnnual)}`, 60 + 130, yPos);
         doc.fontSize(6).font('Times-Roman').fillColor('#6b7280').text(`FICA: -${formatCurrency(planData.taxBreakdown.ficaTaxAnnual)}`, 60 + 260, yPos);
         yPos += 12;
-        doc.fontSize(6).font('Times-Italic').fillColor('#9ca3af').text('Estimate only — real withholding varies.', 60, yPos);
+        doc.fontSize(6).font('Times-Italic').fillColor('#9ca3af').text('Estimate only. Real withholding varies.', 60, yPos);
         yPos += 18;
       } else {
         // Fallback if no tax breakdown
@@ -237,7 +237,7 @@ export async function generatePlanPDFBuffer(planData: PlanData): Promise<Buffer>
         doc.fontSize(28).font('Times-Bold').fillColor('#111827').text(`${formatCurrency(planData.upfrontCashLow)}–${formatCurrency(planData.upfrontCashHigh)}`, 55, panelY + 28);
         
         // Subhead
-        doc.fontSize(8).font('Times-Roman').fillColor('#6b7280').text('This is why the first few weeks can feel tight — even with a good salary.', 55, panelY + 55);
+        doc.fontSize(8).font('Times-Roman').fillColor('#6b7280').text('This is why the first few weeks can feel tight, even with a good salary.', 55, panelY + 55);
         
         // 2-column breakdown
         const col1X = 55;
@@ -287,7 +287,7 @@ export async function generatePlanPDFBuffer(planData: PlanData): Promise<Buffer>
         doc.fontSize(11).font('Times-Bold').fillColor('#111827').text(`${formatCurrency(planData.budgetBreakdown.savings)}`, 50 + structColWidth * 2, yPos + 37);
         
         yPos += 55;
-        doc.fontSize(7).font('Times-Roman').fillColor('#6b7280').text('This isn\'t a rule — it\'s a baseline to keep you steady while everything is new.', 50, yPos);
+        doc.fontSize(7).font('Times-Roman').fillColor('#6b7280').text('This isn\'t a rule. It\'s a baseline to keep you steady while everything is new.', 50, yPos);
         doc.fontSize(6).font('Times-Italic').fillColor('#9ca3af').text('Small, consistent moves beat perfect planning.', 50, yPos + 10);
         yPos += 22;
       }

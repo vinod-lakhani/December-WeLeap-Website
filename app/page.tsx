@@ -16,9 +16,9 @@ import { HOME_FAQS } from "@/lib/home-faqs"
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
-    title: "WeLeap — Your AI Financial Sidekick",
+    title: "WeLeap: Your AI Financial Sidekick",
     description:
-      "One clear money move at a time — so you always know what to do next. WeLeap looks at your full financial picture and gives you the single next step.",
+      "One clear money move at a time, so you always know what to do next. WeLeap looks at your full financial picture and gives you the single next step.",
     url: "/",
   },
 }

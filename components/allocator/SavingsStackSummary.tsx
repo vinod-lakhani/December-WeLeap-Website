@@ -92,7 +92,7 @@ function StepwisePrimaryCard({
             Increase 401(k) from {formatPct(preTax401k.currentPct)} → {formatPct(preTax401k.targetPct)}
           </p>
           <p className="mt-0.5 text-sm text-gray-600">
-            Your #1 move from Leap Impact — apply this first.
+            Your #1 move from Leap Impact. Apply this first.
           </p>
           {contributionSplit401k && contributionSplit401k.employer > 0 && (
             <div className="mt-1 text-xs text-[#3F6B42]">
@@ -196,7 +196,7 @@ function PrimaryCard({
             Increase 401(k) from {formatPct(leap.currentValue ?? 0)} → {formatPct(leap.targetValue ?? 0)}
           </p>
           <p className="mt-1 text-sm text-gray-600">
-            Unlocks employer match — free money that compounds for decades.
+            Unlocks employer match: free money that compounds for decades.
           </p>
           {contributionSplit401k && contributionSplit401k.employer > 0 && (
             <div className="mt-2 text-sm text-[#3F6B42]">
@@ -282,7 +282,7 @@ function PrimaryCard({
               match, so the sentence can name the arithmetic it comes from. */}
           <p className="mt-1 text-sm text-gray-600">
             That puts 15% of your pay into retirement once your employer&apos;s match is
-            counted — enough to compound, and not so much that the rest of this plan has
+            counted. That is enough to compound, and not so much that the rest of this plan has
             nothing to work with.
           </p>
           <p className="text-xs text-gray-500 mt-1">Assumes 7% real return.</p>
@@ -743,7 +743,7 @@ function MoneyStructureSummary({
                   {routing.efAlloc > 0 ? (
                     <li>{formatDollars(routing.efAlloc)} → Safety buffer (40%)</li>
                   ) : routing.efFunded ? (
-                    <li className="text-gray-500">Safety buffer already funded — its 40% goes below</li>
+                    <li className="text-gray-500">Safety buffer already funded, so its 40% goes below</li>
                   ) : null}
                   {routing.debtAlloc > 0 && (
                     <li>{formatDollars(routing.debtAlloc)} → High-APR debt (40% of remainder)</li>
@@ -755,7 +755,7 @@ function MoneyStructureSummary({
                       60/40 not holding and has nothing to attribute it to. */}
                   {routing.retirementCapped && (
                     <li className="text-gray-500">
-                      Retirement stops at this year&apos;s contribution limit — the rest goes to
+                      Retirement stops at this year&apos;s contribution limit. The rest goes to
                       brokerage, which has none.
                     </li>
                   )}

@@ -374,8 +374,8 @@ export function RentCampaignHero({
                 removed to stop three figures stacking up there. */}
             <p className="mt-3.5 text-[13.5px] leading-relaxed text-subtle">
               Listing sites would have said{' '}
-              <span className="font-semibold text-gray-500 line-through">{fc(listing)}</span> &mdash; 30% of your
-              salary before tax. But rent is paid out of take-home, which is{' '}
+              <span className="font-semibold text-gray-500 line-through">{fc(listing)}</span> (30% of your
+              salary before tax). But rent is paid out of take-home, which is{' '}
               <span className="font-semibold text-ink">{fc(takeHomeMonthly)} a month</span>
               {hasLocalTax(city) ? <> after {city}&rsquo;s city income tax as well</> : null}, and the range
               above is 28&ndash;35% of that.

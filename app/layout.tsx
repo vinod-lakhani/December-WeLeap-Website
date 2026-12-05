@@ -54,11 +54,11 @@ export const metadata: Metadata = {
     },
   },
   title: {
-    default: 'WeLeap — Your AI Financial Sidekick',
+    default: 'WeLeap: Your AI Financial Sidekick',
     template: '%s | WeLeap',
   },
   description:
-    'WeLeap is your AI financial sidekick. It looks at your full financial picture and gives you one clear next step — a Leap — so you are never guessing what to do next.',
+    'WeLeap is your AI financial sidekick. It looks at your full financial picture and gives you one clear next step, called a Leap, so you are never guessing what to do next.',
   applicationName: 'WeLeap',
   // No `icons` block: the favicon is `app/icon.png`, the App Router file
   // convention, which emits the link tag with the right type and dimensions

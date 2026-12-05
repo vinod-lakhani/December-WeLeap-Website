@@ -31,12 +31,12 @@ import { RelatedReading, type RelatedArticle } from '@/components/RelatedReading
 export const metadata: Metadata = {
   title: "What's my money age? Free calculator",
   description:
-    'Your money might be older than you are. Four taps and a slider turn your age, income and savings into one number — and show what moves it. Free, no account needed.',
+    'Your money might be older than you are. Four taps and a slider turn your age, income and savings into one number, and show what moves it. Free, no account needed.',
   alternates: { canonical: '/whats-my-money-age' },
   openGraph: {
     title: "What's my money age? Free calculator | WeLeap",
     description:
-      'Your money might be older than you are. Four taps and a slider turn your age, income and savings into one number — and show what moves it. Free, no account needed.',
+      'Your money might be older than you are. Four taps and a slider turn your age, income and savings into one number, and show what moves it. Free, no account needed.',
     url: '/whats-my-money-age',
   },
 }
@@ -52,38 +52,38 @@ export const metadata: Metadata = {
 const STEPS: readonly MethodStep[] = [
   {
     t: 'We build one imaginary saver, and compare you to them',
-    d: 'Not to a survey, not to your friends, and not to a national average of balances. Your money age is the age at which a single reference saver would have held what you hold. Everything below describes that one person, because once you know who they are the number is fully determined — there is no adjustment, no curve anyone drew, and nothing to tune after the fact.',
+    d: 'Not to a survey, not to your friends, and not to a national average of balances. Your money age is the age at which a single reference saver would have held what you hold. Everything below describes that one person, because once you know who they are the number is fully determined. There is no adjustment, no curve anyone drew, and nothing to tune after the fact.',
   },
   {
     t: 'That saver has a career, so their pay rises the way real pay does',
-    d: 'They start work at 22 earning less than you do now, and their salary grows until it reaches your current income at your current age. This is pay growth, not investment growth — the two are separate and the next step covers the other one. How fast their pay rises comes from the Bureau of Labor Statistics: real earnings grow about 6.2% a year through the early twenties, 4.1% from 25 to 29, 3.3% from 30 to 34, 3.1% from 35 to 39, and only 0.7% after 40. We use that schedule rather than one averaged rate, because a single number is something we would have picked and this is something somebody published. The shortcut worth avoiding is assuming they earned your current salary every year since 22 — that makes them impossible, since nobody earns their age-35 salary at 22, and it raises the bar the longer your career has run.',
+    d: 'They start work at 22 earning less than you do now, and their salary grows until it reaches your current income at your current age. This is pay growth, not investment growth. The two are separate and the next step covers the other one. How fast their pay rises comes from the Bureau of Labor Statistics: real earnings grow about 6.2% a year through the early twenties, 4.1% from 25 to 29, 3.3% from 30 to 34, 3.1% from 35 to 39, and only 0.7% after 40. We use that schedule rather than one averaged rate, because a single number is something we would have picked and this is something somebody published. The shortcut worth avoiding is assuming they earned your current salary every year since 22. That makes them impossible, since nobody earns their age-35 salary at 22, and it raises the bar the longer your career has run.',
   },
   {
     t: 'They save 12.1% of their pay, every year, counting their employer',
-    d: 'This is the number that sets the bar, so it is sourced rather than chosen: 12.1% is the average total participant contribution rate — employee plus employer — from Vanguard’s How America Saves 2026, covering roughly five million retirement plan participants in the 2025 plan year. Employee-only contributions average 7.6%. We use the total because the savings rate you enter also counts your employer’s money, and the bar has to count the same things the input does or the comparison is meaningless. Worth being plain about whose average this is: it describes people who already have a workplace retirement plan and are contributing to it, not the whole working population. That makes it a deliberately demanding bar. Measured against everyone, including people with no plan at all, almost anyone saving anything would look ahead — which would be a more flattering number and a far less useful one.',
+    d: 'This is the number that sets the bar, so it is sourced rather than chosen: 12.1% is the average total participant contribution rate (employee plus employer) from Vanguard’s How America Saves 2026, covering roughly five million retirement plan participants in the 2025 plan year. Employee-only contributions average 7.6%. We use the total because the savings rate you enter also counts your employer’s money, and the bar has to count the same things the input does or the comparison is meaningless. Worth being plain about whose average this is: it describes people who already have a workplace retirement plan and are contributing to it, not the whole working population. That makes it a deliberately demanding bar. Measured against everyone, including people with no plan at all, almost anyone saving anything would look ahead. That would be a more flattering number and a far less useful one.',
   },
   {
-    t: 'Their balance grows 5% a year above inflation — this is the investment return, not their pay',
-    d: 'Two different rates are at work and it is easy to run them together: the step above is how fast their salary rises, and this one is what their invested balance earns. Their contributions compound at 5% real, which produces a rising balance for every age. Your money age is the point on that curve where their balance equals yours — your retirement accounts, investments, savings and cash, minus any credit card balance. Because there is no closed-form way to invert a growing annuity, the answer is found by bisection: the same arithmetic run about sixty times, narrowing on the age.',
+    t: 'Their balance grows 5% a year above inflation. This is the investment return, not their pay',
+    d: 'Two different rates are at work and it is easy to run them together: the step above is how fast their salary rises, and this one is what their invested balance earns. Their contributions compound at 5% real, which produces a rising balance for every age. Your money age is the point on that curve where their balance equals yours: your retirement accounts, investments, savings and cash, minus any credit card balance. Because there is no closed-form way to invert a growing annuity, the answer is found by bisection: the same arithmetic run about sixty times, narrowing on the age.',
   },
   {
     t: 'Your income and savings are read from a band, or from an exact figure if you give one',
-    d: 'The savings ranges are deliberately log-spaced rather than even, because the accumulation curve is steep at the bottom and flat at the top: five thousand dollars moves the answer a full year when you are starting out and barely registers later, so the fine resolution belongs at the low end. Bands have a real limit, though. Each doubling of your savings is worth two to three years of money age, so any range wide enough to be useful carries years of error at its top, and an open-ended top band is worse still. Income has the same problem running the other way, because a lower income means a lower bar — so understating it makes the answer look better than it is. Both questions therefore accept an exact amount instead of a range, and if you enter one we use it.',
+    d: 'The savings ranges are deliberately log-spaced rather than even, because the accumulation curve is steep at the bottom and flat at the top: five thousand dollars moves the answer a full year when you are starting out and barely registers later, so the fine resolution belongs at the low end. Bands have a real limit, though. Each doubling of your savings is worth two to three years of money age, so any range wide enough to be useful carries years of error at its top, and an open-ended top band is worse still. Income has the same problem running the other way, because a lower income means a lower bar, so understating it makes the answer look better than it is. Both questions therefore accept an exact amount instead of a range, and if you enter one we use it.',
   },
   {
     t: 'Then years are added or subtracted for what you are putting away now',
-    d: 'Saving more than 12.1% adds years, saving less subtracts them, capped at ten in either direction so that one estimated input cannot swamp the balance you actually hold. This term is why a contribution change moves your money age the moment you make it, rather than years later once it has compounded — and it is why the slider does anything at all. It also produces the property that makes the whole number interpretable: save exactly the reference rate, hold exactly what the reference saver holds, and your money age is your own age.',
+    d: 'Saving more than 12.1% adds years, saving less subtracts them, capped at ten in either direction so that one estimated input cannot swamp the balance you actually hold. This term is why a contribution change moves your money age the moment you make it, rather than years later once it has compounded. It is also why the slider does anything at all. It also produces the property that makes the whole number interpretable: save exactly the reference rate, hold exactly what the reference saver holds, and your money age is your own age.',
   },
   {
     t: 'One thing this does that will look like a bug: a raise lowers your money age',
-    d: 'The bar is a share of what you earn, not a fixed dollar figure. Earn more and the reference saver is putting away more every year, so they reach any given balance sooner — which means your savings represent fewer of their years. That is deliberate, because the alternative is comparing a $45,000 earner and a $145,000 earner against the same dollar target. But it does mean a pay rise on its own moves the number the wrong way, and it is better to say so here than to let you discover it and assume the calculator is broken.',
+    d: 'The bar is a share of what you earn, not a fixed dollar figure. Earn more and the reference saver is putting away more every year, so they reach any given balance sooner. That means your savings represent fewer of their years. That is deliberate, because the alternative is comparing a $45,000 earner and a $145,000 earner against the same dollar target. But it does mean a pay rise on its own moves the number the wrong way, and it is better to say so here than to let you discover it and assume the calculator is broken.',
   },
 ]
 
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/how-should-i-split-my-paycheck',
-    why: 'The slider on this page shows what saving more does to your money age. This one answers the question that immediately follows — which account the extra should go into, in what order, and how much of it your employer will match.',
+    why: 'The slider on this page shows what saving more does to your money age. This one answers the question that immediately follows: which account the extra should go into, in what order, and how much of it your employer will match.',
   },
   {
     href: '/how-much-emergency-fund-do-i-need',
@@ -122,7 +122,7 @@ export default function MoneyAgePage() {
               What&apos;s my money age?
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-subtle">
-              Your money might be older than you are — or a lot younger. Four questions and a slider
+              Your money might be older than you are, or a lot younger. Four questions and a slider
               turn what you earn and what you&apos;ve saved into a single number, and show you the one
               move that changes it most.
             </p>
@@ -150,8 +150,8 @@ export default function MoneyAgePage() {
           <>
             Your money age is the age at which one reference saver would have held what you hold. That
             saver starts at 22 on a lower salary than you earn now, grows into your income by your age,
-            puts away 12.1% of their pay every year &mdash; the average total contribution rate, employee
-            plus employer, from Vanguard&rsquo;s <em>How America Saves 2026</em> &mdash; and earns 5% a year
+            puts away 12.1% of their pay every year (the average total contribution rate, employee
+            plus employer, from Vanguard&rsquo;s <em>How America Saves 2026</em>) and earns 5% a year
             above inflation. Where your savings sit on their balance curve gives most of the number, and
             saving more or less than they do adds or subtracts the rest. Nothing here needs an account, a
             bank connection or a document.
@@ -166,7 +166,7 @@ export default function MoneyAgePage() {
             <Caveat label="What this number is not">
               It is not a comparison against other people your age. A real peer comparison needs a
               distribution of savings by age and income, and the most recent public source for that
-              &mdash; the Federal Reserve&rsquo;s Survey of Consumer Finances &mdash; is from 2022,
+              (the Federal Reserve&rsquo;s Survey of Consumer Finances) is from 2022,
               reports households rather than individuals, and publishes its youngest bracket as
               &ldquo;under 35&rdquo;, which is too coarse to separate a 24-year-old from a
               34-year-old. Rather than invent a peer line, this tool compares you to a reference

@@ -80,12 +80,12 @@ const STEPS: readonly MethodStep[] = [
     d: 'Clearing a balance at 22% APR is a guaranteed 22% return, which beats any expected market return. Forty percent of what is left after the buffer goes here while any high-APR balance exists, and this step switches itself off once it is clear.',
   },
   {
-    t: 'Then tax-advantaged accounts — HSA, then retirement',
+    t: 'Then tax-advantaged accounts: HSA, then retirement',
     d: `An HSA is untaxed going in, untaxed as it grows and untaxed coming out for medical costs, which no other US account does. The ${TAX_YEAR} limits this tool uses are $${HSA_LIMIT_SINGLE.toLocaleString('en-US')} for self-only cover and $${HSA_LIMIT_FAMILY.toLocaleString('en-US')} for family, with the 401(k) employee deferral capped at $${K401_EMPLOYEE_CAP.toLocaleString('en-US')}.`,
   },
   {
     t: 'Then whatever is left, split between retirement and investing',
-    d: 'Only at this point does the answer become "invest the rest", and by then the four higher-return moves above have already been made. The split is shown as percentages of your actual surplus, not of gross salary — two people on the same salary in different states with different rents have very different amounts to allocate.',
+    d: 'Only at this point does the answer become "invest the rest", and by then the four higher-return moves above have already been made. The split is shown as percentages of your actual surplus, not of gross salary. Two people on the same salary in different states with different rents have very different amounts to allocate.',
   },
 ];
 
@@ -100,7 +100,7 @@ const STEPS: readonly MethodStep[] = [
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/how-much-emergency-fund-do-i-need',
-    why: 'Step two of the plan above is a safety buffer, and this page assumes three months of essentials. This one works out how many months your own situation actually calls for — a stable salary and a cheap lease is not the same problem as variable income.',
+    why: 'Step two of the plan above is a safety buffer, and this page assumes three months of essentials. This one works out how many months your own situation actually calls for. A stable salary and a cheap lease is not the same problem as variable income.',
   },
   {
     href: '/credit-card-payoff',
@@ -121,7 +121,7 @@ const RELATED: readonly RelatedTool[] = [
 const RELATED_READING: readonly RelatedArticle[] = [
   {
     href: '/resources/income-allocation',
-    why: 'The same order in longer form — why each step sits where it does, rather than simply what the order is.',
+    why: 'The same order in longer form: why each step sits where it does, rather than simply what the order is.',
   },
   {
     href: '/resources/adaptable-money-system',
@@ -222,7 +222,7 @@ export default function AllocatorPage() {
             <p className="mb-4 text-base leading-relaxed text-subtle md:text-lg">
               That is why the ordering above is not simply &ldquo;debt, then investing&rdquo;. An employer match sits
               above both, because capturing it is an immediate return on the money you contribute and it is forfeited
-              for every pay period you contribute below the cap — a match you skip this year is not recoverable next
+              for every pay period you contribute below the cap. A match you skip this year is not recoverable next
               year. A small safety buffer sits above the debt for a different reason: without one, the next car repair
               goes back onto the card you were clearing, so skipping straight to debt tends to be slower than funding a
               buffer first. And low-rate debt does not behave like credit card debt at all; a balance costing less than
@@ -245,7 +245,7 @@ export default function AllocatorPage() {
               >
                 emergency fund target calculator
               </Link>
-              . None of this is a judgement about your situation — it is the arithmetic of which rate is larger.
+              . None of this is a judgement about your situation. It is the arithmetic of which rate is larger.
             </p>
             <p className="mt-4 text-base leading-relaxed text-subtle md:text-lg">
               Starting your first job? The 

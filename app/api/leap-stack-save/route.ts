@@ -135,7 +135,7 @@ export async function POST(request: NextRequest) {
           <p style="color: #6B7280; font-size: 14px; line-height: 1.6; margin-top: 32px;">
             This link opens your money plan with your numbers. You can return anytime.
           </p>
-          <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 24px;">— WeLeap</p>
+          <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 24px;">WeLeap</p>
         </div>
       `,
     });

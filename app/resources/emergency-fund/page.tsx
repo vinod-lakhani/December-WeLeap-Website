@@ -82,7 +82,7 @@ export default function EmergencyFundPage() {
               <p>
                 Car breaks down. Medical emergency. Sudden job loss. Life has a way of throwing curveballs when you least
                 expect them. Without an emergency fund, these unexpected expenses can spiral into debt, stress, and
-                financial instability. An emergency fund is your financial safety net—the foundation that keeps you secure
+                financial instability. An emergency fund is your financial safety net: the foundation that keeps you secure
                 when life gets uncertain.
               </p>
 
@@ -92,7 +92,7 @@ export default function EmergencyFundPage() {
 
               <p>
                 Most Americans don't have $400 in savings for an emergency. This means when crisis hits, they're forced to
-                rely on credit cards, payday loans, or borrowing from family—all of which create more financial stress and
+                rely on credit cards, payday loans, or borrowing from family, all of which create more financial stress and
                 long-term damage.
               </p>
 
@@ -241,7 +241,7 @@ export default function EmergencyFundPage() {
                 <div className="bg-red-50 p-4 md:p-6 rounded-lg">
                   <h4 className={cn("text-lg font-semibold text-gray-900 mb-2", TYPOGRAPHY.h3)}>❌ Investing It Too Aggressively</h4>
                   <p>
-                    Your emergency fund isn't for growth—it's for stability. Keep it liquid and safe, not tied up in
+                    Your emergency fund isn't for growth. It's for stability. Keep it liquid and safe, not tied up in
                     stocks that could drop 20% right when you need the money.
                   </p>
                 </div>
@@ -275,7 +275,7 @@ export default function EmergencyFundPage() {
               <div className="bg-brand-50 p-6 md:p-8 rounded-lg my-6 md:my-8">
                 <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mb-4")}>Your Takeaway</h3>
                 <p>
-                  An emergency fund isn't just about money—it's about peace of mind, freedom, and security. Start small,
+                  An emergency fund isn't just about money. It's about peace of mind, freedom, and security. Start small,
                   be consistent, and automate the process. Your future self will thank you when life throws its next
                   curveball.
                 </p>
@@ -286,7 +286,7 @@ export default function EmergencyFundPage() {
                 <Link href="/how-much-emergency-fund-do-i-need" className="text-brand-700 hover:text-brand-800 underline">
                   Find your personalized emergency fund target
                 </Link>
-                {' '}— or join the WeLeap waitlist at www.weleap.ai to start securing your future today.
+                , or join the WeLeap waitlist at www.weleap.ai to start securing your future today.
               </p>
             </div>
           </article>

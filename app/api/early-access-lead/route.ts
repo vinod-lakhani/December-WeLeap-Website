@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
     const { error: emailError } = await resend.emails.send({
       from: fromEmail,
       to: email.trim(),
-      subject: 'Your full money plan is ready — execution in ~2 weeks',
+      subject: 'Your full money plan is ready (execution in ~2 weeks)',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #374151;">
           <p style="color: #111827; font-size: 18px; font-weight: 600; margin-bottom: 24px;">You're on the early access list.</p>
@@ -155,8 +155,8 @@ export async function POST(request: NextRequest) {
 
           <p style="color: #6B7280; font-size: 14px; line-height: 1.6; margin-top: 24px;">Want to rerun your numbers? <a href="${leapToolUrl}" style="color: #3F6B42;">Open the Leap tool</a></p>
 
-          <p style="color: #9CA3AF; font-size: 12px; line-height: 1.5; margin-top: 32px;">Assumes ${RETURN_ASSUMPTION_PCT}% real return. Planning only today — execution launches soon.</p>
-          <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 24px;">— WeLeap</p>
+          <p style="color: #9CA3AF; font-size: 12px; line-height: 1.5; margin-top: 32px;">Assumes ${RETURN_ASSUMPTION_PCT}% real return. Planning only today. Execution launches soon.</p>
+          <p style="color: #111827; font-size: 16px; line-height: 1.6; margin-top: 24px;">WeLeap</p>
         </div>
       `,
     });

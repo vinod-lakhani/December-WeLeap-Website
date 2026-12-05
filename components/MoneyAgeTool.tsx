@@ -561,7 +561,7 @@ export function MoneyAgeTool() {
               Everything you&apos;ve got saved, added up.
             </p>
             <p className="mt-1 text-sm text-gray-600">
-              Retirement, investments, savings, cash. A rough number is fine — this is the one that
+              Retirement, investments, savings, cash. A rough number is fine. This is the one that
               moves the answer most.
             </p>
             <BandOrExact
@@ -594,7 +594,7 @@ export function MoneyAgeTool() {
           <p className="text-4xl font-bold text-[#3F6B42]">{result.moneyAge}</p>
           <p className="mt-1 text-sm text-[#111827]">{deltaLine(result.deltaYears)}</p>
           <p className="mt-1 text-xs text-gray-600">
-            One more question and a slider to go — both of them move this.
+            One more question and a slider to go. Both of them move this.
           </p>
         </div>
       )}
@@ -627,7 +627,7 @@ export function MoneyAgeTool() {
               How much of your pay are you putting away?
             </p>
             <p className="mt-1 text-sm text-gray-600">
-              Retirement contributions, savings, all of it — including anything your employer puts
+              Retirement contributions, savings, all of it, including anything your employer puts
               in.
             </p>
             <input
@@ -734,7 +734,7 @@ export function MoneyAgeTool() {
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">
                     That is {move.gain} {move.gain === 1 ? 'year' : 'years'}
                     {result.deltaYears < 0 && move.gain >= Math.abs(result.deltaYears)
-                      ? ' — enough to close the gap entirely.'
+                      ? ', enough to close the gap entirely.'
                       : result.deltaYears < 0
                         ? `, which closes ${move.gain} of the ${Math.abs(result.deltaYears)} you are behind.`
                         : ' further ahead.'}{' '}
@@ -744,7 +744,7 @@ export function MoneyAgeTool() {
               ) : (
                 <p className="mt-2 text-sm text-gray-600">
                   At your numbers this doesn&apos;t move your money age enough to show. It still
-                  changes what you hold — it just needs longer to register here.
+                  changes what you hold. It just needs longer to register here.
                 </p>
               )}
             </CardContent>
@@ -762,7 +762,7 @@ export function MoneyAgeTool() {
               See what order to do the rest in.
             </p>
             <p className="mt-1 text-sm leading-relaxed text-gray-600">
-              There are four more moves after this one and they have an order — match, buffer,
+              There are four more moves after this one and they have an order: match, buffer,
               debt, retirement. The plan works out which of them your money should reach first.
             </p>
             <a

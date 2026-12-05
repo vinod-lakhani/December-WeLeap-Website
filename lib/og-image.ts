@@ -39,5 +39,5 @@ export const DEFAULT_OG_IMAGE = {
   width: OG_SIZE.width,
   height: OG_SIZE.height,
   type: OG_CONTENT_TYPE,
-  alt: 'WeLeap — free money tools that answer one question at a time',
+  alt: 'WeLeap: free money tools that answer one question at a time',
 }

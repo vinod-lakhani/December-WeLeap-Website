@@ -77,7 +77,7 @@ export const metadata: Metadata = {
 const STEPS: readonly MethodStep[] = [
   {
     t: 'Everyone starts at three months of essential expenses',
-    d: 'Essentials means rent, utilities, groceries, insurance, transport and minimum debt payments — not your whole income and not your whole spending. Sizing the fund against income means saving for discretionary spending you would cut on day one of an actual emergency, which inflates the target by a third or more for most people and makes it feel unreachable. Every adjustment below is expressed in months of that essentials figure, so the accuracy of the whole answer rests on the second field in the form.',
+    d: 'Essentials means rent, utilities, groceries, insurance, transport and minimum debt payments, not your whole income and not your whole spending. Sizing the fund against income means saving for discretionary spending you would cut on day one of an actual emergency, which inflates the target by a third or more for most people and makes it feel unreachable. Every adjustment below is expressed in months of that essentials figure, so the accuracy of the whole answer rests on the second field in the form.',
   },
   {
     t: 'How predictable your income is moves the number most',
@@ -85,19 +85,19 @@ const STEPS: readonly MethodStep[] = [
   },
   {
     t: 'Then three smaller factors are added on top of that',
-    d: 'If your essential expenses come to more than 65% of your income the target gains a month, and above 80% it gains a month and a half — there is less slack in the budget to absorb a shock, so more of it has to be pre-funded. Dependants add a month, because you cannot cut back the way you can when the only person affected is you. Carrying a credit card balance month to month adds half a month, and carrying one occasionally adds a quarter: an emergency met with no buffer goes straight onto the card and makes the balance you already have worse. All four factors are additive, and none of them cancel each other out.',
+    d: 'If your essential expenses come to more than 65% of your income the target gains a month, and above 80% it gains a month and a half. There is less slack in the budget to absorb a shock, so more of it has to be pre-funded. Dependants add a month, because you cannot cut back the way you can when the only person affected is you. Carrying a credit card balance month to month adds half a month, and carrying one occasionally adds a quarter: an emergency met with no buffer goes straight onto the card and makes the balance you already have worse. All four factors are additive, and none of them cancel each other out.',
   },
   {
     t: 'The total is rounded to the nearest half month, then capped at six',
-    d: 'The base and the adjustments are summed, rounded to the nearest half month, and held between two and six. Two of those bounds behave very differently. Because nothing in the model subtracts, the recommendation never comes out below three — the two-month floor exists only so the scenario slider has somewhere to go if you decide the recommendation is more than you want to hold in cash. The cap at the other end binds regularly: freelance income, essentials above 80% of income, dependants and a carried card balance sum to eight months, and the calculator returns six.',
+    d: 'The base and the adjustments are summed, rounded to the nearest half month, and held between two and six. Two of those bounds behave very differently. Because nothing in the model subtracts, the recommendation never comes out below three. The two-month floor exists only so the scenario slider has somewhere to go if you decide the recommendation is more than you want to hold in cash. The cap at the other end binds regularly: freelance income, essentials above 80% of income, dependants and a carried card balance sum to eight months, and the calculator returns six.',
   },
   {
     t: 'Months become dollars, and dollars become three milestones',
-    d: 'The target in months is multiplied by your monthly essentials to give the figure you are actually saving toward, and your current savings are shown against it as a percentage. The same arithmetic then produces the stages: one month of expenses as a basic cushion, three months as a solid buffer where the target is above three, and the full target last. Most of the protection arrives at the first stage — one month of essentials is what stops a car repair becoming a credit card balance — which is the reason the number is broken up rather than presented as one intimidating figure.',
+    d: 'The target in months is multiplied by your monthly essentials to give the figure you are actually saving toward, and your current savings are shown against it as a percentage. The same arithmetic then produces the stages: one month of expenses as a basic cushion, three months as a solid buffer where the target is above three, and the full target last. Most of the protection arrives at the first stage: one month of essentials is what stops a car repair becoming a credit card balance. That is the reason the number is broken up rather than presented as one intimidating figure.',
   },
   {
     t: 'The timeline comes from what you can actually put aside',
-    d: 'Enter a monthly amount and the remaining gap is divided by it, rounded up to the next whole month. Leave it blank and the calculator suggests 10% of whatever is left after your essentials, rounded to the nearest $25, never below $25 and never above $500 — a deliberately conservative figure, because a plan that assumes every spare dollar goes to the fund is one that breaks the first month something else happens. Both the full target date and the first milestone date are reported, and they are usually far apart. Only one of them is close enough to change what you do this month.',
+    d: 'Enter a monthly amount and the remaining gap is divided by it, rounded up to the next whole month. Leave it blank and the calculator suggests 10% of whatever is left after your essentials, rounded to the nearest $25, never below $25 and never above $500. It is a deliberately conservative figure, because a plan that assumes every spare dollar goes to the fund is one that breaks the first month something else happens. Both the full target date and the first milestone date are reported, and they are usually far apart. Only one of them is close enough to change what you do this month.',
   },
 ]
 
@@ -112,7 +112,7 @@ const STEPS: readonly MethodStep[] = [
 const RELATED: readonly RelatedTool[] = [
   {
     href: '/how-should-i-split-my-paycheck',
-    why: 'This page gives you a target and a monthly contribution. This one decides where that contribution sits against everything else your paycheck owes — the employer match, high-interest debt, retirement — and whether funding the buffer faster is worth what it displaces.',
+    why: 'This page gives you a target and a monthly contribution. This one decides where that contribution sits against everything else your paycheck owes (the employer match, high-interest debt, retirement) and whether funding the buffer faster is worth what it displaces.',
   },
   {
     href: '/credit-card-payoff',
@@ -120,7 +120,7 @@ const RELATED: readonly RelatedTool[] = [
   },
   {
     href: '/how-much-rent-can-i-afford',
-    why: 'If your essentials came to more than 65% of your income, rent is almost certainly why — and that single ratio added a month or more to your target. This works out what a rent line sized to take-home pay rather than gross would actually be.',
+    why: 'If your essentials came to more than 65% of your income, rent is almost certainly why, and that single ratio added a month or more to your target. This works out what a rent line sized to take-home pay rather than gross would actually be.',
   },
 ]
 
@@ -172,7 +172,7 @@ export default function EmergencyFundTargetPage() {
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-subtle">
               Not everyone needs six months. Find the buffer that fits your income, your expenses and
-              how stable your work actually is — and the first milestone on the way to it.
+              how stable your work actually is, plus the first milestone on the way to it.
             </p>
             {/* Self-contained on purpose — an answer engine lifts this
                 paragraph with no page around it, so it has to say what is
@@ -194,13 +194,13 @@ export default function EmergencyFundTargetPage() {
       <MethodSteps
         href="/how-much-emergency-fund-do-i-need"
         heading="How this emergency fund calculator works"
-        intro="Six rules, all published. You can run them on paper if you would rather not type your numbers in — the arithmetic is small enough to do in your head."
+        intro="Six rules, all published. You can run them on paper if you would rather not type your numbers in. The arithmetic is small enough to do in your head."
         summary={
           <>
             &ldquo;Three to six months&rdquo; is a range wide enough to mean nothing. This free calculator
             starts at three months of your essential expenses and adjusts from there for how stable your
             income is, what share of it your essentials consume, whether anyone depends on you, and whether
-            you carry a credit card balance &mdash; then caps the answer at six months, converts it into a
+            you carry a credit card balance. It then caps the answer at six months, converts it into a
             dollar figure, and breaks it into milestones with a date on each. Built for people early enough
             in their career that the fund is still being built rather than maintained, and whose real
             question is how many months is enough rather than whether to have one at all.
@@ -220,7 +220,7 @@ export default function EmergencyFundTargetPage() {
             </h2>
             <p className="mb-6 text-base leading-relaxed text-subtle md:text-lg">
               Between three and six, and where you land inside that is decided by how long a gap in your
-              income would take to close &mdash; not by how much you earn. Three profiles cover most of it.
+              income would take to close, not by how much you earn. Three profiles cover most of it.
             </p>
 
             <dl className="space-y-6">
@@ -232,8 +232,8 @@ export default function EmergencyFundTargetPage() {
                   A salaried job with stable pay, nobody depending on your income, essential expenses
                   comfortably under two-thirds of it, and no card balance carried month to month. That profile
                   triggers none of the adjustments, so the calculator returns the base three. Three months
-                  covers the shocks that actually happen to most people at this stage &mdash; a car repair, an
-                  insurance excess, a dental bill, a few weeks between jobs &mdash; which is why it is the
+                  covers the shocks that actually happen to most people at this stage: a car repair, an
+                  insurance excess, a dental bill, a few weeks between jobs. That is why it is the
                   floor of the range rather than a compromise at the bottom of it.
                 </dd>
               </div>
@@ -257,7 +257,7 @@ export default function EmergencyFundTargetPage() {
                   Freelance or contract income adds two months on its own, so it takes only one more factor
                   alongside it to reach the top. Six months is where this calculator stops, and it stops there
                   because cash held beyond that point is competing with a credit card balance charging 20% or
-                  more and with retirement contributions that are matched or tax-advantaged &mdash; and against
+                  more and with retirement contributions that are matched or tax-advantaged. Against
                   either of those, an extra month of buffer is the weaker use of the money.
                 </dd>
               </div>
@@ -267,7 +267,7 @@ export default function EmergencyFundTargetPage() {
               So is three months enough?
             </h3>
             <p className="text-base leading-relaxed text-subtle md:text-lg">
-              If the first profile is yours, yes &mdash; and this calculator will not push you past it, because
+              If the first profile is yours, yes, and this calculator will not push you past it, because
               nothing in the model adds unless one of the four risk factors applies to you. If any of them do,
               three months is where your answer starts rather than where it lands, and the distance between
               three and your actual target is exactly the part a rule of thumb leaves you to guess. The
@@ -288,8 +288,8 @@ export default function EmergencyFundTargetPage() {
         already hold in accounts you did not enter, and whether you would qualify for unemployment insurance
         or severance if the income stopped. Those move the number more than any of the six rules above, and
         they need your actual situation rather than a handful of dropdowns. It assumes your essential expenses
-        stay flat during the emergency, which is optimistic in the one case &mdash; losing employer-sponsored
-        health coverage &mdash; where they usually rise at exactly the wrong moment. And the timeline ignores
+        stay flat during the emergency, which is optimistic in the one case (losing employer-sponsored
+        health coverage) where they usually rise at exactly the wrong moment. And the timeline ignores
         any interest the balance earns, so it understates progress in a high-yield savings account and
         overstates it the moment contributions stop. Every figure here is an estimate for planning: the
         months-of-expenses convention is a heuristic rather than a rule from any regulator or lender, and the

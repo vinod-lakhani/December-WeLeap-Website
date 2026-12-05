@@ -41,11 +41,11 @@ const MESSAGES: Record<string, string> = {
   too_large: 'That file is over 4MB. A PDF from your payroll site is usually much smaller than a photo.',
   unsupported_type: 'We can read PDF, PNG and JPG files.',
   empty_file: 'That file looks empty.',
-  no_fields: 'We could not read that one. It may be a scan we cannot make out — the questions below still work.',
+  no_fields: 'We could not read that one. It may be a scan we cannot make out. The questions below still work.',
   upload_unavailable: 'Upload is unavailable right now. The questions below still work.',
   rate_limited: 'You have uploaded a few documents in a short time. Give it an hour, or answer below.',
   timeout:
-    'That one took too long to read — it may be a large or complex file. The questions below still work.',
+    'That one took too long to read. It may be a large or complex file. The questions below still work.',
   default: 'Something went wrong reading that. The questions below still work.',
 }
 
@@ -159,12 +159,12 @@ export function PaystubUpload({ onRead }: { onRead: (result: PaystubResult) => v
       const read = found.length ? `Read ${found.join(', ')}.` : 'Read your stub.'
       const matchNote = result.hasMatch
         ? " Your employer's match is on there too."
-        : ' Your stub does not show an employer match — many payroll systems never print one, so that question is still yours to answer.'
+        : ' Your stub does not show an employer match. Many payroll systems never print one, so that question is still yours to answer.'
       setSummary(
         // The cap goes first when it applies, because it changes what the plan
         // should say rather than adding to it.
         result.maxedOut
-          ? `You have already hit this year's 401(k) limit — the year-to-date figure on your stub is at the cap, which is why the current period shows nothing going in. ${read}${matchNote}`
+          ? `You have already hit this year's 401(k) limit. The year-to-date figure on your stub is at the cap, which is why the current period shows nothing going in. ${read}${matchNote}`
           : `${read}${matchNote}`
       )
 
@@ -227,7 +227,7 @@ export function PaystubUpload({ onRead }: { onRead: (result: PaystubResult) => v
 
       <p className="mt-2 text-[12.5px] leading-relaxed text-gray-500">
         <span className="font-semibold text-gray-700">
-          No paystub to hand? Just answer the questions below — it works the same either way.
+          No paystub to hand? Just answer the questions below. It works the same either way.
         </span>
       </p>
 

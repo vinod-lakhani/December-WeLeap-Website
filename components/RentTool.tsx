@@ -871,7 +871,7 @@ export function RentTool({ campaign = false, page = '/how-much-rent-can-i-afford
             eventName="rent_tool_feedback_submitted"
             question="Does this rent range make sense for you?"
             buttonLabels={{
-              yes: '✅ Yes — this feels right',
+              yes: '✅ Yes, this feels right',
               // "Not sure" is an abstention: it ends the exchange without
               // saying anything about the range. Money Plan's middle option
               // is an actual position — the person has a view, it just isn't
@@ -880,9 +880,9 @@ export function RentTool({ campaign = false, page = '/how-much-rent-can-i-afford
               no: "❌ Doesn't feel relevant",
             }}
             feedbackResponseMessages={{
-              yes: "Great — let's build the rest of your plan.",
-              not_sure: 'No worries — your full plan will show the tradeoffs and alternatives.',
-              no: "Got it — your full plan will show the next best move.",
+              yes: "Great, let's build the rest of your plan.",
+              not_sure: 'No worries. Your full plan will show the tradeoffs and alternatives.',
+              no: "Got it. Your full plan will show the next best move.",
             }}
             onFeedbackSubmitted={() => {}}
           />

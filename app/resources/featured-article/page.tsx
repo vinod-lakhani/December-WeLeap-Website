@@ -62,7 +62,7 @@ export default function FeaturedArticlePage() {
             Real Finance for Real Life: Why We Built WeLeap
           </h1>
           <p className={cn(TYPOGRAPHY.body, "text-gray-600 mb-8 md:mb-12")}>
-            We didn't set out to build another budgeting app. We built WeLeap because the system is broken — and it's
+            We didn't set out to build another budgeting app. We built WeLeap because the system is broken. And it's
             failing the very people it claims to serve.
           </p>
 
@@ -107,26 +107,26 @@ export default function FeaturedArticlePage() {
               </ul>
 
               <p>
-                If you get it wrong? You pay the price — in fees, missed opportunities, and mental stress. Meanwhile, the
+                If you get it wrong? You pay the price in fees, missed opportunities, and mental stress. Meanwhile, the
                 system profits from your mistakes.
               </p>
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>What WeLeap Does Differently</h3>
 
-              <p>WeLeap is a financial sidekick that works with you — and for you.</p>
+              <p>WeLeap is a financial sidekick that works with you, and for you.</p>
               <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.body, "text-gray-700")}>
                 <li>
                   We align your plan with your paycheck cycle so you always know what's safe to spend, save, or pause.
                 </li>
                 <li>
                   We do the analysis for you and name the single move worth making next, with the arithmetic shown.
-                  You decide whether to make it &mdash; nothing happens to your money without your approval.
+                  You decide whether to make it. Nothing happens to your money without your approval.
                 </li>
-                <li>We tell you before things go off track &mdash; not just report after the fact.</li>
+                <li>We tell you before things go off track. We don't just report after the fact.</li>
                 <li>We flex when life changes. Because life always does.</li>
               </ul>
 
-              <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>We're on Your Side — Not the System's</h3>
+              <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>We're on Your Side, Not the System's</h3>
               <p>
                 Let's be clear: the financial system was built to benefit institutions, not individuals. It thrives when
                 you're overwhelmed, miss payments, or default to whatever product's easiest to click.
@@ -134,13 +134,13 @@ export default function FeaturedArticlePage() {
               <p>We're flipping that model.</p>
               <p>
                 So we built WeLeap to make money one way: a simple subscription, eventually. We take no commission for
-                steering you toward anyone's product. If that ever changes &mdash; if we ever earn a referral fee &mdash;
+                steering you toward anyone's product. If that ever changes (if we ever earn a referral fee),
                 we will say so on the screen where it happens, every time.
               </p>
               <p>
                 Whether it is capturing an employer match you are leaving behind, sizing a savings buffer, or deciding
-                which balance to clear first, WeLeap gives you one clear next step and the reasoning behind it &mdash;
-                not a page of options to choose between.
+                which balance to clear first, WeLeap gives you one clear next step and the reasoning behind it.
+                Not a page of options to choose between.
               </p>
 
               <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>Built for Our Daughters. Built for You.</h3>

@@ -179,7 +179,7 @@ export function FirstPaycheckCampaignHero({
                   {Number(plan.contributionPct.toFixed(2))}%
                 </strong>{' '}
                 in the 401(k) box. Your employer adds{' '}
-                <strong className="font-extrabold">{fc(plan.employerMatchAnnual)} a year</strong> &mdash; and
+                <strong className="font-extrabold">{fc(plan.employerMatchAnnual)} a year</strong>, and
                 never backdates it for the months you skip.
               </p>
             )}
@@ -189,7 +189,7 @@ export function FirstPaycheckCampaignHero({
         {isExample && (
           <p className="mt-3.5 rounded-lg bg-canvas px-3.5 py-2.5 text-[12.5px] leading-relaxed text-subtle">
             An example on {fc(PAYCHECK_EXAMPLE.salary)}, paid twice a month, with a dollar-for-dollar match to{' '}
-            {PAYCHECK_EXAMPLE.matchCapPct}%. Type your salary above and it becomes yours &mdash; your state, pay
+            {PAYCHECK_EXAMPLE.matchCapPct}%. Type your salary above and it becomes yours. Your state, pay
             schedule and real match formula are all editable below.
           </p>
         )}

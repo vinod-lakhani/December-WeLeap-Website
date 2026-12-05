@@ -198,7 +198,7 @@ export function recommend(input: PurchaseInput): Recommendation {
       choice: 'wait',
       headline: 'Wait on this one.',
       reason:
-        'There is no way to fund it right now that does not stretch you — the cash is not there and the repayments do not fit inside your monthly surplus.',
+        'There is no way to fund it right now that does not stretch you. The cash is not there and the repayments do not fit inside your monthly surplus.',
       tradeoff: null,
       options,
     }
@@ -254,7 +254,7 @@ export function recommend(input: PurchaseInput): Recommendation {
       reason: paidOption
         ? `The only financing on offer adds ${fmt(paidOption.extraCost)}, and you can cover this without it.`
         : 'There is no interest-free option here, and you can cover it outright.',
-      tradeoff: `${fmt(cash.cashAfter)} left afterwards${dents ? ', which is a real dent — worth checking against anything you have coming up.' : '.'}`,
+      tradeoff: `${fmt(cash.cashAfter)} left afterwards${dents ? ', which is a real dent. Worth checking against anything you have coming up.' : '.'}`,
       options,
     }
   }

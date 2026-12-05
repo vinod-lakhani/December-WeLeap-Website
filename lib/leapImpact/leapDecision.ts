@@ -93,7 +93,7 @@ export function getRecommendedLeap(inputs: RecommendedLeapInputs): RecommendedLe
   if (is401kMaxed) {
     return {
       label: '401(k) is maxed',
-      summary: "Nice — you're already hitting the annual 401(k) limit. Let's tackle the next one.",
+      summary: "Nice. You're already hitting the annual 401(k) limit. Let's tackle the next one.",
       optimized401kPct: current401kPct,
       type: 'at_cap',
     };
@@ -133,7 +133,7 @@ export function getRecommendedLeap(inputs: RecommendedLeapInputs): RecommendedLe
 
   return {
     label: 'Increase retirement contribution',
-    summary: `Move toward ${formatPct(targetPct)} 401(k) contribution — 15% of pay once your match is counted`,
+    summary: `Move toward ${formatPct(targetPct)} 401(k) contribution (15% of pay once your match is counted)`,
     optimized401kPct: targetPct,
     type: 'increase_contribution',
   };

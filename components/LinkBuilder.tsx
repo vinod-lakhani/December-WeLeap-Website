@@ -208,7 +208,7 @@ export function LinkBuilder() {
           <PickOrType
             id="lb-source"
             label="Who is sending it?"
-            hint="utm_source — the person or programme this gets credited to."
+            hint="utm_source: the person or programme this gets credited to."
             options={SOURCES}
             value={source}
             onChange={setSource}
@@ -217,7 +217,7 @@ export function LinkBuilder() {
           <PickOrType
             id="lb-medium"
             label="How are they sending it?"
-            hint="utm_medium — the mechanism, not the platform’s name."
+            hint="utm_medium: the mechanism, not the platform’s name."
             options={MEDIUMS}
             value={medium}
             onChange={setMedium}
@@ -244,7 +244,7 @@ export function LinkBuilder() {
               ))}
             </select>
             <p className="mt-1 text-xs text-gray-500">
-              utm_campaign — we add <span className="font-semibold">_{monthCode(now)}</span>{' '}
+              utm_campaign: we add <span className="font-semibold">_{monthCode(now)}</span>{' '}
               automatically so this run can be compared against the next one.
             </p>
             <Input
@@ -270,7 +270,7 @@ export function LinkBuilder() {
               className="mt-1 border-[#D1D5DB]"
             />
             <p className="mt-1 text-xs text-gray-500">
-              utm_content — this is what keeps each ambassador, or each channel, separately
+              utm_content: this is what keeps each ambassador, or each channel, separately
               countable while the programme still totals under one source.
             </p>
           </div>

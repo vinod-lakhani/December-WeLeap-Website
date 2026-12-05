@@ -38,7 +38,7 @@ const SERIES: Video[] = [
     id: 'onboarding',
     seriesNum: 1,
     title: 'What does onboarding look like?',
-    desc: 'A walkthrough of your first experience in WeLeap — what to expect, what to enter, and what happens at the end.',
+    desc: 'A walkthrough of your first experience in WeLeap: what to expect, what to enter, and what happens at the end.',
     category: 'start',
     emoji: '🚀',
     url: `${BASE}/videos/onboarding.mp4`,
@@ -58,7 +58,7 @@ const SERIES: Video[] = [
     id: 'navigate-app',
     seriesNum: 3,
     title: 'How to navigate the application',
-    desc: 'A tour of the app — your Feed, Ribbit, Leaps, and how to find what you need.',
+    desc: 'A tour of the app: your Feed, Ribbit, Leaps, and how to find what you need.',
     category: 'start',
     emoji: '🗺️',
     url: `${BASE}/videos/navigate-app.mp4`,
@@ -70,7 +70,7 @@ const LEAP_VIDEOS: Video[] = [
   {
     id: 'capture-401k',
     title: 'Capture your 401(k) match',
-    desc: 'How to action the employer match Leap — what to change, where to change it, and how much it matters.',
+    desc: 'How to action the employer match Leap: what to change, where to change it, and how much it matters.',
     category: 'feature',
     emoji: '💰',
     url: `${BASE}/videos/capture-401k.mp4`,
@@ -79,7 +79,7 @@ const LEAP_VIDEOS: Video[] = [
   {
     id: 'increase-hsa',
     title: 'Increase your HSA contribution',
-    desc: "How to action the HSA Leap — why it's a triple tax win and exactly what to do next.",
+    desc: "How to action the HSA Leap: why it's a triple tax win and exactly what to do next.",
     category: 'feature',
     emoji: '🏥',
     url: `${BASE}/videos/increase-hsa.mp4`,
@@ -88,7 +88,7 @@ const LEAP_VIDEOS: Video[] = [
   {
     id: 'grow-savings',
     title: 'Grow your savings',
-    desc: 'How to action the savings growth Leap — where the money goes and how to set it up.',
+    desc: 'How to action the savings growth Leap: where the money goes and how to set it up.',
     category: 'feature',
     emoji: '📈',
     url: `${BASE}/videos/grow-savings.mp4`,
@@ -106,7 +106,7 @@ const LEAP_VIDEOS: Video[] = [
   {
     id: 'pay-off-debt',
     title: 'Pay off debt faster',
-    desc: 'How to action the debt payoff Leap — which debt to target first and how WeLeap tracks your progress.',
+    desc: 'How to action the debt payoff Leap: which debt to target first and how WeLeap tracks your progress.',
     category: 'feature',
     emoji: '💳',
     url: `${BASE}/videos/pay-off-debt.mp4`,
@@ -125,7 +125,7 @@ const VIDEOS: Video[] = [
   {
     id: 'using-ribbit',
     title: 'How to use Ribbit',
-    desc: 'The right questions to ask your AI advisor — and how to get the most useful answers.',
+    desc: 'The right questions to ask your AI advisor, and how to get the most useful answers.',
     category: 'feature',
     emoji: '🐸',
   },
@@ -146,7 +146,7 @@ const VIDEOS: Video[] = [
   {
     id: '40-year-projection',
     title: 'Reading your 40-year projection',
-    desc: 'What the chart is actually showing you — and how to use it to make real decisions today.',
+    desc: 'What the chart is actually showing you, and how to use it to make real decisions today.',
     category: 'tips',
     emoji: '📈',
   },
@@ -214,7 +214,7 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-black to-[#386641]">
               <span className="text-5xl">{video.emoji}</span>
-              <p className="text-white/60 text-sm">This video is being recorded — check back soon.</p>
+              <p className="text-white/60 text-sm">This video is being recorded. Check back soon.</p>
             </div>
           )}
         </div>
@@ -375,7 +375,7 @@ export default function VideosPage() {
             See WeLeap in action.
           </h1>
           <p className={cn(TYPOGRAPHY.body, 'text-white/70 max-w-md mx-auto')}>
-            Short videos that show you exactly what's happening inside WeLeap — and why it matters for your money.
+            Short videos that show you exactly what's happening inside WeLeap, and why it matters for your money.
           </p>
         </Container>
       </Section>
@@ -500,7 +500,7 @@ export default function VideosPage() {
 
             {submitted && (
               <p className="mt-3 text-sm text-[#386641] font-medium">
-                ✓ Got it — thank you! We'll prioritize this.
+                ✓ Got it. Thank you! We'll prioritize this.
               </p>
             )}
           </div>

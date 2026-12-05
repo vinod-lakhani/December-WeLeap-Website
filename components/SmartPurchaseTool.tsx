@@ -247,7 +247,7 @@ export function SmartPurchaseTool() {
                   }}
                   className="h-9 w-24 border-hairline"
                 />
-                <span>% APR — 0 if it&apos;s a 0% offer</span>
+                <span>% APR (0 if it&apos;s a 0% offer)</span>
               </div>
             )}
           </div>
@@ -261,7 +261,7 @@ export function SmartPurchaseTool() {
             Where you&apos;re at
           </h2>
           <p className="mt-1 text-[13.5px] text-subtle">
-            Rough numbers are fine — this is about the shape of the decision, not the cents.
+            Rough numbers are fine. This is about the shape of the decision, not the cents.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
@@ -351,7 +351,7 @@ export function SmartPurchaseTool() {
                 Side by side
               </h2>
               <p className="mt-1 text-[13.5px] text-subtle">
-                Disagree with us if you like — here&apos;s what each one actually does.
+                Disagree with us if you like. Here&apos;s what each one actually does.
               </p>
               <div className="mt-4 space-y-3">
                 {result.options.map((o) => (
@@ -384,7 +384,7 @@ export function SmartPurchaseTool() {
             }}
             feedbackResponseMessages={{
               yes: 'Good. The app does this across every purchase, not just this one.',
-              not_sure: 'Fair — this only sees five numbers. Your accounts fill in the rest.',
+              not_sure: 'Fair. This only sees five numbers. Your accounts fill in the rest.',
               no: 'Useful to know. This only sees five numbers; your full picture may say otherwise.',
             }}
             onFeedbackSubmitted={() => {}}
@@ -395,7 +395,7 @@ export function SmartPurchaseTool() {
             prefill={{ purchase_price: Math.round(priceNum) }}
             eyebrow="This answer used five numbers"
             headline="See what this purchase does to your actual plan."
-            body="Connect your accounts and Ribbit can weigh it against your real savings, goals and contributions — not the five things you just typed."
+            body="Connect your accounts and Ribbit can weigh it against your real savings, goals and contributions, not the five things you just typed."
             bullets={[
               'Your real emergency fund, goals and contributions in the answer',
               'Every plan you already have, counted automatically',

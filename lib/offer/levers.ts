@@ -84,7 +84,7 @@ export function computeLevers(inputs: OfferInputs, tax: TaxResult | null): Lever
     cadence: 'monthly',
     detail:
       packageDelta > ask
-        ? `Recurs every year, and pulls the bonus and match up with it — ${money(packageDelta)} on the package, not ${money(ask)}.`
+        ? `Recurs every year, and pulls the bonus and match up with it: ${money(packageDelta)} on the package, not ${money(ask)}.`
         : 'Recurs every year, and it is the number every future raise is calculated from.',
   })
 
@@ -132,7 +132,7 @@ export function computeLevers(inputs: OfferInputs, tax: TaxResult | null): Lever
     amount: ask * (1 - base.effectiveTaxRate),
     cadence: 'once',
     detail:
-      'Paid once and taxed as income, so it is worth less than it sounds — but it is the ask a company that cannot move base will usually agree to.',
+      'Paid once and taxed as income, so it is worth less than it sounds. But it is the ask a company that cannot move base will usually agree to.',
   })
 
   return levers

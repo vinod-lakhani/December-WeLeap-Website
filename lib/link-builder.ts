@@ -148,12 +148,12 @@ export function buildLink(input: LinkInput, now: Date): BuiltLink {
     ['Content', content],
     ['Term', term],
   ] as const) {
-    if (n?.changed) warnings.push(`${name} was cleaned up to "${n.value}" — lowercase, no spaces.`)
+    if (n?.changed) warnings.push(`${name} was cleaned up to "${n.value}": lowercase, no spaces.`)
   }
 
-  if (!source.value) errors.push('Source is required — it is who the link is credited to.')
-  if (!medium.value) errors.push('Medium is required — it is how the link is being sent.')
-  if (!campaign.value) errors.push('Campaign is required — it is what groups this effort together.')
+  if (!source.value) errors.push('Source is required. It is who the link is credited to.')
+  if (!medium.value) errors.push('Medium is required. It is how the link is being sent.')
+  if (!campaign.value) errors.push('Campaign is required. It is what groups this effort together.')
 
   /**
    * A campaign with no month cannot be compared against the next run of the
@@ -207,7 +207,7 @@ export function presets(): Preset[] {
       id: 'joshua_network',
       label: "Joshua's network",
       description:
-        'Straight to the app — these are warm invites. This link is how signups get counted, so it should be used without exception.',
+        'Straight to the app. These are warm invites. This link is how signups get counted, so it should be used without exception.',
       apply: (now) => ({
         destinationUrl: APP_URL,
         source: 'joshua',

@@ -103,7 +103,7 @@ export const FREE_TOOLS: FreeTool[] = [
      */
     name: "Internship Offer Analyzer",
     question: "What's my internship offer actually worth?",
-    blurb: "Hourly, stipend or lump sum — see what you clear for the term, what housing takes, and what you keep.",
+    blurb: "Hourly, stipend or lump sum. See what you clear for the term, what housing takes, and what you keep.",
     cta: "Price my internship →",
     href: "/what-is-my-internship-offer-worth",
     icon: "/images/tool-icons/luggage.png",
@@ -179,7 +179,7 @@ export const FREE_TOOLS: FreeTool[] = [
     // card now asks the question the page is targeting, and the blurb below
     // still says the order, so both signals survive on one card.
     question: "How should I split my paycheck?",
-    blurb: "Match, safety buffer, debt, retirement — and the single move worth making first.",
+    blurb: "Match, safety buffer, debt and retirement, plus the single move worth making first.",
     cta: "Build my plan →",
     // Renamed from /allocator, which was the internal name for the engine and
     // matched nothing anyone types. 308 in next.config.mjs. `slug` deliberately
@@ -199,7 +199,7 @@ export const FREE_TOOLS: FreeTool[] = [
 
     name: "Rent Affordability",
     question: "Can I actually afford this apartment?",
-    blurb: "Turn a salary into a rent range you can live with — after tax, not before.",
+    blurb: "Turn a salary into a rent range you can live with. After tax, not before.",
     cta: "See what I can afford →",
     href: "/how-much-rent-can-i-afford",
     icon: "/images/tool-icons/home.png",
@@ -283,7 +283,7 @@ export const FREE_TOOLS: FreeTool[] = [
 
     name: "Buy Now, Pay Later",
     question: "Should I use buy now, pay later?",
-    blurb: "Cash, pay in 4, or monthly financing — see which one actually leaves you better off.",
+    blurb: "Cash, pay in 4, or monthly financing. See which one actually leaves you better off.",
     cta: "Find the smarter move →",
     // Renamed from /smart-purchase-check, which was the internal product name
     // for the decision engine and matches nothing anyone types. 308 in
