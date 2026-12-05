@@ -143,6 +143,7 @@ export default function MoneyAgePage() {
       </Section>
 
       <MethodSteps
+        href="/whats-my-money-age"
         heading="How your money age is calculated"
         intro="Seven rules and two parameters, all published. Both parameters come from a named public source rather than from us, so you can check the bar rather than take it on trust."
         summary={

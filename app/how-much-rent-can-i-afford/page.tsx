@@ -208,6 +208,7 @@ export default function HowMuchRentCanIAffordPage({
       </Section>
 
       <MethodSteps
+        href="/how-much-rent-can-i-afford"
         heading="How this rent affordability calculator works"
         intro="Five rules, and the third one is why this returns a smaller number than most rent calculators do."
         summary={

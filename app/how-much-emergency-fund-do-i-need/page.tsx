@@ -192,6 +192,7 @@ export default function EmergencyFundTargetPage() {
       </Section>
 
       <MethodSteps
+        href="/how-much-emergency-fund-do-i-need"
         heading="How this emergency fund calculator works"
         intro="Six rules, all published. You can run them on paper if you would rather not type your numbers in — the arithmetic is small enough to do in your head."
         summary={

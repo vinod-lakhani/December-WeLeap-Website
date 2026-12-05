@@ -3,6 +3,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { FREE_TOOLS } from './tools'
+import { methodBySlug } from './methodology'
+import { toolSchema } from './structured-data'
 
 /**
  * The registry drives the /tools grid, the footer, the sitemap and the
@@ -43,5 +45,29 @@ describe('FREE_TOOLS', () => {
     ).map((t) => `${t.name}: ${t.updated}`)
 
     expect(bad).toEqual([])
+  })
+
+  it('gives every tool a first-published date no later than its last update', () => {
+    const bad = FREE_TOOLS.filter(
+      (t) => !/^\d{4}-\d{2}-\d{2}$/.test(t.published) || Number.isNaN(Date.parse(t.published)) || t.published > t.updated,
+    ).map((t) => `${t.name}: ${t.published} / ${t.updated}`)
+
+    expect(bad).toEqual([])
+  })
+
+  it('gives every tool a methodology section with assumptions', () => {
+    const missing = FREE_TOOLS.filter((t) => !methodBySlug(t.slug)?.assumptions.length).map((t) => t.slug)
+
+    expect(missing).toEqual([])
+  })
+
+  it('puts the byline facts in the WebApplication markup', () => {
+    for (const t of FREE_TOOLS) {
+      const s = toolSchema(t)
+      expect(s.author).toMatchObject({ '@type': 'Person', name: 'Vinod Lakhani' })
+      expect(s.author.url).toMatch(/\/about$/)
+      expect(s.datePublished).toBe(t.published)
+      expect(s.dateModified).toBe(t.updated)
+    }
   })
 })

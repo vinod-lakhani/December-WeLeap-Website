@@ -209,6 +209,7 @@ export default function NetWorthImpactPage() {
       </Section>
 
       <MethodSteps
+        href="/what-is-saving-monthly-worth"
         heading="How is this calculated?"
         intro="Three models, one monthly amount, three horizons. The formulas are written out here so you can see what the projection assumes before you trust the size of it."
         summary={
