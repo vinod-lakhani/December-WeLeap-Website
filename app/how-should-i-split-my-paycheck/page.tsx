@@ -188,6 +188,7 @@ export default function AllocatorPage() {
       </Suspense>
 
       <MethodSteps
+        href="/how-should-i-split-my-paycheck"
         heading="What order should your money go in?"
         intro="Five steps, applied in order of what each one returns. The tool runs them against your salary, state and current contributions; the logic itself is below so you can apply it without entering anything."
         summary={

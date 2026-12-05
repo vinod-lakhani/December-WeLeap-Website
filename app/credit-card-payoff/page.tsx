@@ -179,6 +179,7 @@ export default function CreditCardPayoffPage() {
       </Section>
 
       <MethodSteps
+        href="/credit-card-payoff"
         heading="How this credit card payoff calculator works"
         intro="Five rules, all published. The second one is why a credit card balance lasts as long as it does, and the third is why a small extra payment does so much to it."
         summary={

@@ -19,7 +19,7 @@
  * describe.
  */
 
-import { FREE_TOOLS, TOOL_COUNT_WORD, type FreeTool } from '@/lib/tools'
+import { FREE_TOOLS, TOOL_AUTHOR, TOOL_COUNT_WORD, type FreeTool } from '@/lib/tools'
 import type { Article } from '@/lib/articles'
 import type { FaqItem } from '@/lib/tool-faqs'
 
@@ -78,6 +78,10 @@ export function websiteSchema() {
  * the browser with nothing to install, and WebApplication is the more precise
  * subtype. `offers` at price 0 is what marks them free — the tools genuinely
  * require no account, so this is accurate rather than aspirational.
+ *
+ * `author` and the two dates repeat the byline rendered under the calculator
+ * (MethodSteps), from the same TOOL_AUTHOR and FreeTool fields, so the markup
+ * states nothing the page does not.
  */
 export function toolSchema(tool: FreeTool) {
   return {
@@ -96,6 +100,13 @@ export function toolSchema(tool: FreeTool) {
       priceCurrency: 'USD',
     },
     publisher: { '@id': ORG_ID },
+    author: {
+      '@type': 'Person',
+      name: TOOL_AUTHOR.name,
+      url: `${SITE_URL}${TOOL_AUTHOR.href}`,
+    },
+    datePublished: tool.published,
+    dateModified: tool.updated,
   }
 }
 

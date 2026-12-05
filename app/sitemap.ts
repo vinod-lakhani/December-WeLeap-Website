@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { FREE_TOOLS } from '@/lib/tools'
 import { ARTICLES } from '@/lib/articles'
+import { METHODOLOGY_UPDATED } from '@/lib/methodology'
 
 /**
  * The site had no sitemap at all, so every page — including the free
@@ -29,6 +30,7 @@ const CORE: {
   { path: '/tools', priority: 0.9, freq: 'weekly', updated: '2026-12-04' },
   { path: '/pricing', priority: 0.7, freq: 'monthly', updated: '2026-12-04' },
   { path: '/about', priority: 0.5, freq: 'monthly', updated: '2026-08-17' },
+  { path: '/methodology', priority: 0.5, freq: 'monthly', updated: METHODOLOGY_UPDATED },
   { path: '/resources', priority: 0.6, freq: 'weekly', updated: '2026-10-28' },
   // Higher than the legal pages: this is the App Store support URL and the
   // page people reach by searching "weleap support", so it has to be findable.

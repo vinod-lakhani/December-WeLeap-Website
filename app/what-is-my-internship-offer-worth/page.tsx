@@ -127,6 +127,7 @@ export default function InternshipOfferWorthPage() {
       </Section>
 
       <MethodSteps
+        href="/what-is-my-internship-offer-worth"
         heading="How these numbers are worked out"
         intro="Seven rules, all published. Two of them are the reason this is its own page rather than a mode of the job-offer tool."
         summary={

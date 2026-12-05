@@ -213,6 +213,7 @@ export default function OfferAnalysisPage({
       </Section>
 
       <MethodSteps
+        href="/what-is-my-job-offer-worth"
         heading="How we value an offer"
         summary={
           <>

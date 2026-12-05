@@ -64,6 +64,12 @@ export interface FreeTool {
    * that moves on every deploy is the kind Google learns to ignore.
    */
   updated: string
+  /**
+   * The day the page first went live, as an ISO date: the commit that added
+   * its route, read from git history. Fixed for the life of the page; it is
+   * the JSON-LD `datePublished`.
+   */
+  published: string
 }
 
 export const FREE_TOOLS: FreeTool[] = [
@@ -78,6 +84,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "offer",
     presentDay: true,
     updated: "2026-12-05",
+    published: "2026-06-21",
   },
   {
     /**
@@ -102,7 +109,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/luggage.png",
     slug: "internship",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-10-19",
   },
   {
     /**
@@ -127,7 +135,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/rocket.png",
     slug: "first_paycheck",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-09-10",
   },
   {
     /**
@@ -150,7 +159,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/graduation-cap.png",
     slug: "first_loan_payment",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-09-15",
   },
   {
 
@@ -183,6 +193,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "allocator",
     presentDay: true,
     updated: "2026-12-05",
+    published: "2026-02-11",
   },
   {
 
@@ -195,6 +206,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "rent",
     presentDay: true,
     updated: "2026-12-05",
+    published: "2026-01-16",
   },
   {
 
@@ -225,7 +237,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/lock.png",
     slug: "emergency_fund",
     presentDay: false,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-02-11",
   },
   {
 
@@ -250,7 +263,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/sparkles.png",
     slug: "money_age",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-09-03",
   },
   {
 
@@ -263,6 +277,7 @@ export const FREE_TOOLS: FreeTool[] = [
     slug: "credit_card_payoff",
     presentDay: true,
     updated: "2026-12-05",
+    published: "2026-02-11",
   },
   {
 
@@ -294,7 +309,8 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/shopping-bags.png",
     slug: "smart_purchase",
     presentDay: true,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-08-17",
   },
   {
 
@@ -326,9 +342,27 @@ export const FREE_TOOLS: FreeTool[] = [
     icon: "/images/tool-icons/seedling.png",
     slug: "net_worth_impact",
     presentDay: false,
-    updated: "2026-12-04",
+    updated: "2026-12-05",
+    published: "2026-08-17",
   },
 ]
+
+/**
+ * Who stands behind the calculators, for the byline under each one and the
+ * JSON-LD `author`. One object so the visible line and the markup cannot name
+ * different people. `role` matches the title on /about, which is where `href`
+ * points and where a reader goes to check it.
+ */
+export const TOOL_AUTHOR = {
+  name: "Vinod Lakhani",
+  role: "Co-founder of WeLeap",
+  href: "/about",
+} as const
+
+/** Where each calculator's assumptions and sources are written up. */
+export function methodologyHref(tool: FreeTool): string {
+  return `/methodology#${tool.slug}`
+}
 
 export const PRESENT_DAY_TOOLS = FREE_TOOLS.filter((t) => t.presentDay)
 

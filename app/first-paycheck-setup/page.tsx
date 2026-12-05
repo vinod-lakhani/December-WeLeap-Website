@@ -196,6 +196,7 @@ export default function FirstPaycheckSetupPage({
       </Section>
 
       <MethodSteps
+        href="/first-paycheck-setup"
         heading="How these numbers are worked out"
         intro="Five rules, all published, and one of them is the reason this page exists rather than a blog post."
         summary={

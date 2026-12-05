@@ -212,6 +212,7 @@ export default function SmartPurchaseCheckPage() {
       </Section>
 
       <MethodSteps
+        href="/should-i-use-buy-now-pay-later"
         heading="How does this calculator decide?"
         intro="Five rules, applied in order. The tool runs them against the three numbers you enter; the logic itself is written out here so you can apply it to a purchase without entering anything."
         summary={

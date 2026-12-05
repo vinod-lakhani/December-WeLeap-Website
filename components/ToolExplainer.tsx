@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { Section, Container } from '@/components/layout'
-import { TOOL_COUNT } from '@/lib/tools'
+import { TOOL_AUTHOR, TOOL_COUNT, methodologyHref } from '@/lib/tools'
+import { formatArticleDate } from '@/lib/articles'
+import { toolByHref } from '@/lib/structured-data'
 import { TOOL_FAQS, type FaqItem } from '@/lib/tool-faqs'
 
 /**
@@ -33,12 +35,19 @@ export interface MethodStep {
 }
 
 export function MethodSteps({
+  href,
   heading,
   intro,
   summary,
   table,
   steps,
 }: {
+  /**
+   * The tool's route. Drives the byline and the methodology link, which sit
+   * here rather than near the h1 because this section is the first thing below
+   * the calculator: on a phone, nothing new may land above the first input.
+   */
+  href: string
   heading: string
   intro?: string
   /**
@@ -65,6 +74,7 @@ export function MethodSteps({
   table?: React.ReactNode
   steps: readonly MethodStep[]
 }) {
+  const tool = toolByHref(href)
   return (
     <Section id="method" variant="white" className="scroll-mt-20 bg-white">
       <Container>
@@ -72,6 +82,24 @@ export function MethodSteps({
           <h2 className="mb-4 text-balance text-center text-[clamp(1.6rem,2.6vw,2.1rem)] font-extrabold leading-tight tracking-[-0.025em] text-ink">
             {heading}
           </h2>
+          {/* The visible half of the JSON-LD author and dateModified in
+              toolSchema; both read the same fields. */}
+          {tool && (
+            <p className="mb-8 text-center text-sm leading-relaxed text-subtle">
+              Built by{' '}
+              <Link href={TOOL_AUTHOR.href} className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
+                {TOOL_AUTHOR.name}
+              </Link>
+              , {TOOL_AUTHOR.role} ·{' '}
+              <span className="whitespace-nowrap">
+                Last updated <time dateTime={tool.updated}>{formatArticleDate(tool.updated)}</time>
+              </span>
+              <br />
+              <Link href={methodologyHref(tool)} className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
+                How we calculate this
+              </Link>
+            </p>
+          )}
           {intro && (
             <p className="mx-auto mb-10 max-w-2xl text-center text-base leading-relaxed text-subtle md:mb-12 md:text-lg">
               {intro}
