@@ -1497,8 +1497,11 @@ export const RENT_ARMS: RentArm[] = ['control', 'b', 'c', 'd', 'e', 'f']
  * 53% reached the range against control's 76%), but it got a reason from 55% of starts, and control's row got one
  * from 8%. So F is control's number first, then "What's it for?" as the one question on screen (askReason), then
  * E's next step for that reason; Skip gets control's spending check. Threads already on control or E keep theirs.
+ *
+ * Back to control Dec 4 2026: F's first 32 starts reached the range (31) but tapped the app ask 0 times, against
+ * control's ~12% of starts. F's code stays for a later revisit; a thread already on F keeps it.
  */
-export const LIVE_RENT_ARMS: RentArm[] = ['f']
+export const LIVE_RENT_ARMS: RentArm[] = ['control']
 
 export function assignRentArm(random: () => number = Math.random): RentArm {
   return LIVE_RENT_ARMS[Math.min(LIVE_RENT_ARMS.length - 1, Math.floor(random() * LIVE_RENT_ARMS.length))]

@@ -1309,11 +1309,11 @@ describe('the rent test arms (Nov 12): control, B (check a place), C (the move p
   const asks = (step: Step) => step.messages.filter((m) => m.appAsk).map((m) => m.appAsk!)
   const named = (step: Step, name: string) => step.events.filter((e) => e.name === name)
 
-  it('assigns every new thread F (control, B, C, D and E retired), and keeps an arm through every turn', async () => {
-    expect([0, 0.33, 0.5, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['f', 'f', 'f', 'f'])
+  it('assigns every new thread control (B, C, D, E and F retired), and keeps an arm through every turn', async () => {
+    expect([0, 0.33, 0.5, 0.9999].map((r) => assignRentArm(() => r))).toEqual(['control', 'control', 'control', 'control'])
     const n = { control: 0, b: 0, c: 0, d: 0, e: 0, f: 0 }
     for (let i = 0; i < 300; i++) n[assignRentArm()]++
-    expect(n.f).toBe(300)
+    expect(n.control).toBe(300)
     const s = await runArm('b', [{ text: '71500' }, { chip: 'looking' }, { chip: 'Austin' }, { chip: 'no' }])
     for (const step of s) expect(step.state.rentArm).toBe('b')
   })
