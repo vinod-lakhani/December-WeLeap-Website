@@ -214,7 +214,7 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-black to-[#386641]">
               <span className="text-5xl">{video.emoji}</span>
-              <p className="text-white/60 text-sm">This video is being recorded. Check back soon.</p>
+              <p className="text-white/90 text-sm">This video is being recorded. Check back soon.</p>
             </div>
           )}
         </div>
@@ -226,7 +226,7 @@ function VideoModal({ video, onClose }: { video: Video; onClose: () => void }) {
           )}
           <div>
             <h3 className="text-white font-semibold text-base">{video.title}</h3>
-            <p className="text-white/55 text-sm mt-1">{video.desc}</p>
+            <p className="text-white/90 text-sm mt-1">{video.desc}</p>
           </div>
         </div>
       </div>
@@ -285,16 +285,16 @@ function SeriesCard({ video, onClick }: { video: Video; onClick: () => void }) {
 
 function VideoCard({ video, onClick }: { video: Video; onClick: () => void }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white overflow-hidden opacity-60">
-      <div className="aspect-video bg-gray-50 border-b border-gray-100 flex flex-col items-center justify-center gap-3">
+    <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 overflow-hidden">
+      <div className="aspect-video bg-gray-100 border-b border-gray-200 flex flex-col items-center justify-center gap-3">
         <span className="text-3xl opacity-40">{video.emoji}</span>
-        <span className="text-xs font-semibold tracking-widest uppercase text-gray-400 bg-gray-200 px-3 py-1 rounded-full">
+        <span className="text-xs font-semibold tracking-widest uppercase text-gray-600 bg-gray-200 px-3 py-1 rounded-full">
           Coming soon
         </span>
       </div>
       <div className="p-4">
-        <h3 className="font-semibold text-gray-400 text-sm mb-1">{video.title}</h3>
-        <p className="text-xs text-gray-400 leading-relaxed">{video.desc}</p>
+        <h3 className="font-semibold text-gray-600 text-sm mb-1">{video.title}</h3>
+        <p className="text-xs text-gray-600 leading-relaxed">{video.desc}</p>
       </div>
     </div>
   )
@@ -368,13 +368,13 @@ export default function VideosPage() {
       {/* Hero */}
       <Section variant="brand" isHero className="text-center">
         <Container maxWidth="narrow">
-          <p className="text-sm font-bold tracking-widest uppercase text-white/60 mb-3">
+          <p className="text-sm font-bold tracking-widest uppercase text-white/90 mb-3">
             Video Guides
           </p>
           <h1 className={cn(TYPOGRAPHY.h1, 'text-white mb-4')}>
             See WeLeap in action.
           </h1>
-          <p className={cn(TYPOGRAPHY.body, 'text-white/70 max-w-md mx-auto')}>
+          <p className={cn(TYPOGRAPHY.body, 'text-white/90 max-w-md mx-auto')}>
             Short videos that show you exactly what's happening inside WeLeap, and why it matters for your money.
           </p>
         </Container>
@@ -386,7 +386,7 @@ export default function VideosPage() {
           <Link
             href="/early-access"
             onClick={() => { track('early_access_videos_back_to_guide_clicked'); posthog?.capture('early_access_videos_back_to_guide_clicked') }}
-            className="py-3.5 px-4 text-sm font-semibold text-white/60 hover:text-white whitespace-nowrap border-b-2 border-transparent transition-colors mr-2"
+            className="py-3.5 px-4 text-sm font-semibold text-white/85 hover:text-white whitespace-nowrap border-b-2 border-transparent transition-colors mr-2"
           >
             ← Guide
           </Link>
@@ -398,7 +398,7 @@ export default function VideosPage() {
                 'py-3.5 px-4 text-base font-semibold whitespace-nowrap border-b-2 transition-colors',
                 activeCategory === cat
                   ? 'text-white border-white'
-                  : 'text-white/60 border-transparent hover:text-white hover:border-white/40'
+                  : 'text-white/85 border-transparent hover:text-white hover:border-white/40'
               )}
             >
               {CATEGORY_LABELS[cat]}

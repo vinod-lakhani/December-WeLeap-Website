@@ -184,13 +184,13 @@ export default function EarlyAccessPage() {
       {/* Hero */}
       <Section variant="brand" isHero className="text-center">
         <Container maxWidth="narrow">
-          <p className="text-xs font-semibold tracking-widest uppercase text-white/60 mb-3">
+          <p className="text-xs font-semibold tracking-widest uppercase text-white/90 mb-3">
             Early Adopter Guide
           </p>
           <h1 className={cn(TYPOGRAPHY.h1, 'text-white mb-4')}>
             Your money, finally working for you.
           </h1>
-          <p className={cn(TYPOGRAPHY.body, 'text-white/75 mb-8 max-w-xl mx-auto')}>
+          <p className={cn(TYPOGRAPHY.body, 'text-white/90 mb-8 max-w-xl mx-auto')}>
             Everything you need to get the most out of WeLeap, and help us make it better.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
@@ -240,7 +240,7 @@ export default function EarlyAccessPage() {
               key={href}
               href={href}
               onClick={() => { track('early_access_nav_clicked', { section: label }); posthog?.capture('early_access_nav_clicked', { section: label }) }}
-              className="py-3.5 px-4 text-base font-semibold text-white/70 hover:text-white whitespace-nowrap border-b-2 border-transparent hover:border-white/60 transition-colors"
+              className="py-3.5 px-4 text-base font-semibold text-white/85 hover:text-white whitespace-nowrap border-b-2 border-transparent hover:border-white/60 transition-colors"
             >
               {label}
             </Link>
@@ -344,12 +344,12 @@ export default function EarlyAccessPage() {
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-0.5 bg-white/40 rounded-full" />
-                <p className="text-sm font-bold tracking-widest uppercase text-white/60">Bank Connection</p>
+                <p className="text-sm font-bold tracking-widest uppercase text-white/90">Bank Connection</p>
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
                 Connect your bank.<br />Watch your money make sense.
               </h2>
-              <p className="text-white/75 text-base leading-relaxed mb-6">
+              <p className="text-white/90 text-base leading-relaxed mb-6">
                 Once you link through Plaid, WeLeap stops guessing and starts knowing. It sees exactly where your money is going: subscriptions you forgot about, spending patterns, the real gaps. Ribbit uses that live data to surface Leaps built around your actual life, not estimates.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -357,20 +357,20 @@ export default function EarlyAccessPage() {
                   <span className="text-lg mt-0.5">🔍</span>
                   <div>
                     <p className="text-white font-semibold text-sm">See the full picture</p>
-                    <p className="text-white/60 text-xs mt-0.5">Real transactions, real patterns, not what you think you spend.</p>
+                    <p className="text-white/90 text-xs mt-0.5">Real transactions, real patterns, not what you think you spend.</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 bg-white/10 border border-white/20 rounded-xl px-4 py-3">
                   <span className="text-lg mt-0.5">⚡</span>
                   <div>
                     <p className="text-white font-semibold text-sm">Live Leaps from Ribbit</p>
-                    <p className="text-white/60 text-xs mt-0.5">Your advisor reacts to what's actually happening in your accounts.</p>
+                    <p className="text-white/90 text-xs mt-0.5">Your advisor reacts to what's actually happening in your accounts.</p>
                   </div>
                 </div>
               </div>
             </div>
             <div className="rounded-2xl bg-white/10 border border-white/20 p-6 space-y-3">
-              <p className="text-white/50 text-xs font-semibold uppercase tracking-widest mb-4">What Ribbit sees after you connect</p>
+              <p className="text-white/90 text-xs font-semibold uppercase tracking-widest mb-4">What Ribbit sees after you connect</p>
               {[
                 { icon: '🏠', label: 'Rent hitting $2,100/mo (43% of take-home)' },
                 { icon: '☕', label: '$340 on dining last month, up 22%' },
@@ -380,10 +380,10 @@ export default function EarlyAccessPage() {
               ].map(({ icon, label }) => (
                 <div key={label} className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-lg px-4 py-2.5">
                   <span>{icon}</span>
-                  <p className="text-white/80 text-sm">{label}</p>
+                  <p className="text-white/90 text-sm">{label}</p>
                 </div>
               ))}
-              <p className="text-white/35 text-xs pt-1 text-center italic">These are examples. Ribbit will show you your actual numbers.</p>
+              <p className="text-white/90 text-xs pt-1 text-center italic">These are examples. Ribbit will show you your actual numbers.</p>
             </div>
           </div>
         </Container>
@@ -437,14 +437,14 @@ export default function EarlyAccessPage() {
 
           <div className="rounded-2xl bg-[#386641] p-8 md:p-10 mb-4">
             <h3 className="font-bold text-white text-xl mb-2">Ask Ribbit anything.</h3>
-            <p className="text-white/65 italic text-sm mb-7">
+            <p className="text-white/90 italic text-sm mb-7">
               "Think of Ribbit as a financially sharp friend who happens to know everything about your money, and never makes you feel bad about it."
             </p>
             <div className="grid sm:grid-cols-2 gap-3">
               {ribbitQs.map(({ q, a }) => (
                 <div key={q} className="rounded-xl bg-white/10 border border-white/15 p-4">
                   <p className="text-white font-medium text-sm mb-1">{q}</p>
-                  <p className="text-white/55 text-xs leading-relaxed">{a}</p>
+                  <p className="text-white/90 text-xs leading-relaxed">{a}</p>
                 </div>
               ))}
             </div>

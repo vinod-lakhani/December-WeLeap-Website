@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   We do not knowingly collect personal information from children under 13, and our services are not directed to children. If we learn that we have collected personal information from a child under 13, we will delete that information promptly. If you believe a child has provided us with personal information, please contact us at{' '}
-                  <a href="mailto:support@weleap.ai" className="text-primary-600 hover:underline">support@weleap.ai</a>.
+                  <a href="mailto:support@weleap.ai" className="text-primary-600 underline underline-offset-2">support@weleap.ai</a>.
                 </p>
               </section>
 
@@ -175,7 +175,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   If you cannot access the app for any reason, you can also request deletion by emailing{' '}
-                  <a href="mailto:support@weleap.ai" className="text-primary-600 hover:underline">support@weleap.ai</a>{' '}
+                  <a href="mailto:support@weleap.ai" className="text-primary-600 underline underline-offset-2">support@weleap.ai</a>{' '}
                   from the address associated with your account. This is an alternative route, not a requirement.
                 </p>
               </section>
@@ -214,7 +214,7 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   <strong>How to exercise these rights.</strong> Use the in-app controls where they exist, or email{' '}
-                  <a href="mailto:support@weleap.ai" className="text-primary-600 hover:underline">support@weleap.ai</a>{' '}
+                  <a href="mailto:support@weleap.ai" className="text-primary-600 underline underline-offset-2">support@weleap.ai</a>{' '}
                   with the subject line &ldquo;California Privacy Request&rdquo;. We will verify your request by confirming control of the email address on the account, and may ask for additional information if we cannot verify you from that alone. We will respond within 45 days, and will tell you if we need a further 45 days.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
@@ -243,7 +243,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>Contact Us</h2>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   If you have questions about this Privacy Policy or your data, please contact us at:{' '}
-                  <a href="mailto:support@weleap.ai" className="text-primary-600 hover:underline">support@weleap.ai</a>
+                  <a href="mailto:support@weleap.ai" className="text-primary-600 underline underline-offset-2">support@weleap.ai</a>
                 </p>
               </section>
             </div>

@@ -135,7 +135,7 @@ export default function SupportPage() {
               </dl>
               <p className={cn(TYPOGRAPHY.subtext, 'text-gray-700')}>
                 If you have lost access to the app, email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary-600 hover:underline">
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary-600 underline underline-offset-2">
                   {SUPPORT_EMAIL}
                 </a>{' '}
                 from the address on your account and we will do it for you. You do not need to
@@ -189,7 +189,7 @@ export default function SupportPage() {
               <p className={cn(TYPOGRAPHY.subtext, 'text-gray-700')}>
                 Everything else (what we collect, how bank connections work through Plaid,
                 and your rights under state privacy law) is in our{' '}
-                <Link href="/privacy-policy" className="text-primary-600 hover:underline">
+                <Link href="/privacy-policy" className="text-primary-600 underline underline-offset-2">
                   privacy policy
                 </Link>
                 .
@@ -231,24 +231,24 @@ export default function SupportPage() {
                 )}
               >
                 <li>
-                  <Link href="/privacy-policy" className="text-primary-600 hover:underline">
+                  <Link href="/privacy-policy" className="text-primary-600 underline underline-offset-2">
                     Privacy policy
                   </Link>
                   : what we collect, how long we keep it, and your rights.
                 </li>
                 <li>
-                  <Link href="/terms-of-service" className="text-primary-600 hover:underline">
+                  <Link href="/terms-of-service" className="text-primary-600 underline underline-offset-2">
                     Terms of service
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sms-notifications" className="text-primary-600 hover:underline">
+                  <Link href="/sms-notifications" className="text-primary-600 underline underline-offset-2">
                     SMS notifications
                   </Link>
                   : opting in, opting out, and the keywords.
                 </li>
                 <li>
-                  <Link href="/tools" className="text-primary-600 hover:underline">
+                  <Link href="/tools" className="text-primary-600 underline underline-offset-2">
                     Free tools
                   </Link>
                   : calculators that need no account at all.
