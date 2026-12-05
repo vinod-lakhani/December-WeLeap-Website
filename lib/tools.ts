@@ -350,12 +350,11 @@ export const FREE_TOOLS: FreeTool[] = [
 /**
  * Who stands behind the calculators, for the byline under each one and the
  * JSON-LD `author`. One object so the visible line and the markup cannot name
- * different people. `role` matches the title on /about, which is where `href`
- * points and where a reader goes to check it.
+ * different people. `href` points at /about, where a reader goes to check it.
  */
 export const TOOL_AUTHOR = {
   name: "Vinod Lakhani",
-  role: "Co-founder of WeLeap",
+  role: "Founder of WeLeap",
   href: "/about",
 } as const
 
