@@ -1,0 +1,57 @@
+# Pings IndexNow (Bing and the other IndexNow engines) with the URLs that
+# changed, after Vercel reports a production deploy as live.
+#
+# Why here and not in the build: the build runs before the deploy is promoted,
+# so a ping from it would point crawlers at pages that are not live yet.
+# Vercel's GitHub integration posts a deployment status when the deploy is
+# ready, and that is the earliest moment the new sitemap is really served.
+#
+# Only changed URLs go out (see scripts/indexnow.mjs). The previous deploy's
+# sitemap is the baseline, carried between runs in the Actions cache.
+name: IndexNow
+
+on: deployment_status
+
+jobs:
+  ping:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore the last deploy's sitemap
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow/previous.xml
+          key: indexnow-sitemap-${{ github.run_id }}
+          restore-keys: indexnow-sitemap-
+
+      # Read from the live domain: the deployment's own vercel.app URL sits
+      # behind Vercel's login (it answers 302). The short wait covers the few
+      # seconds the domain can take to switch to the new deployment.
+      - name: Fetch the new sitemap
+        run: |
+          mkdir -p .indexnow
+          sleep 20
+          curl -fsS --retry 3 --retry-delay 5 https://www.weleap.ai/sitemap.xml -o .indexnow/current.xml
+
+      - name: Ping IndexNow
+        run: node scripts/indexnow.mjs .indexnow/current.xml .indexnow/previous.xml
+
+      - name: Keep this sitemap as the next baseline
+        run: cp .indexnow/current.xml .indexnow/previous.xml
+
+      - uses: actions/cache/save@v4
+        with:
+          path: .indexnow/previous.xml
+          key: indexnow-sitemap-${{ github.run_id }}

@@ -246,6 +246,24 @@ export default function AllocatorPage() {
               </Link>
               . None of this is a judgement about your situation — it is the arithmetic of which rate is larger.
             </p>
+            <p className="mt-4 text-base leading-relaxed text-subtle md:text-lg">
+              Starting your first job? The 
+              <Link
+                href="/first-paycheck-setup"
+                className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+              >
+                first paycheck setup tool
+              </Link>
+               gives you the exact numbers to type into the 401(k), HSA and W-4 boxes, which decide the paycheck this
+              plan splits. If your student loan grace period is ending, the 
+              <Link
+                href="/first-student-loan-payment"
+                className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+              >
+                first student loan payment calculator
+              </Link>
+               shows the payment and what still lands in your account after it.
+            </p>
           </div>
         </Container>
       </Section>

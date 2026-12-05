@@ -42,6 +42,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.weleap.ai'
  * `title.template` means a page sets only its own name; `title.default` is
  * what the homepage and anything still without metadata falls back to.
  */
+/** Bing's msvalidate.01 value. Public, not a secret. */
+const BING_SITE_VERIFICATION = ''
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Meta (Facebook) domain verification for the WeLeap business portfolio —
@@ -49,7 +52,13 @@ export const metadata: Metadata = {
   // Needed for ads: lets Meta attribute conversions to weleap.ai and rank
   // events for iOS. Public value, not a secret. Added 2026-10-02.
   verification: {
-    other: { 'facebook-domain-verification': ['mxdrtahcnbl68qg12x3pveh5jvp237'] },
+    other: {
+      'facebook-domain-verification': ['mxdrtahcnbl68qg12x3pveh5jvp237'],
+      // Bing Webmaster Tools. Placeholder until Vinod supplies the value from
+      // Bing's "HTML Meta Tag" verification option; the tag is left out while
+      // it is empty.
+      ...(BING_SITE_VERIFICATION ? { 'msvalidate.01': [BING_SITE_VERIFICATION] } : {}),
+    },
   },
   title: {
     default: 'WeLeap — Your AI Financial Sidekick',

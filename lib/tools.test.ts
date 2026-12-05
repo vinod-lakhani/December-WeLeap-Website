@@ -34,4 +34,14 @@ describe('FREE_TOOLS', () => {
     expect(new Set(FREE_TOOLS.map((t) => t.slug)).size).toBe(FREE_TOOLS.length)
     expect(new Set(FREE_TOOLS.map((t) => t.href)).size).toBe(FREE_TOOLS.length)
   })
+
+  // `updated` is the sitemap's lastmod, so a malformed or future date would
+  // put a false freshness claim on the page Google trusts least to have one.
+  it('gives every tool a real last-updated date', () => {
+    const bad = FREE_TOOLS.filter(
+      (t) => !/^\d{4}-\d{2}-\d{2}$/.test(t.updated) || Number.isNaN(Date.parse(t.updated)) || Date.parse(t.updated) > Date.now(),
+    ).map((t) => `${t.name}: ${t.updated}`)
+
+    expect(bad).toEqual([])
+  })
 })

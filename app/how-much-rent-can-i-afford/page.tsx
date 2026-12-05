@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { RentTool } from '@/components/RentTool'
 import { PageShell, Section, Container, SiteFooter } from '@/components/layout'
@@ -276,6 +277,16 @@ export default function HowMuchRentCanIAffordPage({
                 </dd>
               </div>
             </dl>
+            <p className="mt-6 text-base leading-relaxed text-subtle md:text-lg">
+              Starting a new job before you sign a lease? The 
+              <Link
+                href="/first-paycheck-setup"
+                className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800"
+              >
+                first paycheck setup tool
+              </Link>
+               works out your 401(k), HSA and W-4 settings, and those set the take-home pay this range is built from.
+            </p>
           </div>
         </Container>
       </Section>
