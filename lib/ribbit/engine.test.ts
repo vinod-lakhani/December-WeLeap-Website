@@ -10,7 +10,7 @@ import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
 import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
-import { matchPresetCity, matchState, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
+import { matchPresetCity, matchState, statesNamedIn, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
 
 /**
  * Parity, the spec's rule: the chat takes what the pages take and gives the figures the pages give. The services
@@ -43,6 +43,9 @@ describe('parse', () => {
     expect(splitCityState('Dallas')).toEqual({ city: 'Dallas' })
     expect(splitCityState('Texas')).toEqual({ city: '' })
     expect(splitCityState('TX')).toEqual({ city: '' })
+    expect(statesNamedIn('Not oregon, Virginia No roommate').map((st) => st.code)).toEqual(['OR', 'VA'])
+    expect(statesNamedIn('west virginia').map((st) => st.code)).toEqual(['WV'])
+    expect(statesNamedIn('or in me')).toEqual([])
     expect(splitCityState('New Mexico')).toEqual({ city: '' })
   })
 
@@ -318,6 +321,43 @@ describe('rent flow', () => {
     const p = await run('rent', [{ text: '80000' }, { text: 'Portland' }, { chip: 'Portland, OR' }], s2)
     expect(p[2].chips.map((c) => c.value)).toEqual(['Portland, ME', 'Portland, OR', 'somewhere_else'].map((v) => (v === 'somewhere_else' ? p[2].chips[2].value : v)))
     expect(facts(p[3]).region).toEqual({ stateName: 'OR', regionName: 'Portland, OR' })
+  })
+
+  it('a match on part of the name is offered, not taken: "Newport News" is not Newport, OR (Dec 5)', async () => {
+    const newport = { label: 'Newport, OR', value: 'Newport, OR', stateCode: 'OR', loose: true }
+    const s2 = svc({
+      findMetros: async (city, st) => (city === 'Newport News' && (!st || st === 'OR') ? [newport] : []),
+      metros: async (st) => (st === 'VA' ? [{ label: 'Virginia Beach, VA', value: 'Virginia Beach, VA' }, { label: 'Richmond, VA', value: 'Richmond, VA' }] : []),
+    })
+    const s = await run('rent', [{ text: '75000' }, { text: 'Newport News' }], s2)
+    expect(said(s[2])).toBe('Did you mean Newport, OR?')
+    expect(s[2].chips.map((c) => c.label)).toEqual(['Newport, OR', 'Somewhere else'])
+    expect(facts(s[2]).region).toBeUndefined()
+    // Somewhere else, then the state: that state's areas, with the town named.
+    const other = await run('rent', [{ text: '75000' }, { text: 'Newport News' }, { chip: s[2].chips[1].value }, { text: 'Virginia' }], s2)
+    expect(said(other[3])).toBe('Which state?')
+    expect(said(other[4])).toMatch(/^I don't have rent prices for Newport News\./)
+    expect(other[4].chips.map((c) => c.value)).toContain('Virginia Beach, VA')
+    // A typed yes takes the offered one.
+    const yes = await run('rent', [{ text: '75000' }, { text: 'Newport News' }, { text: 'yes' }], s2)
+    expect(facts(yes[3]).region).toEqual({ stateName: 'OR', regionName: 'Newport, OR' })
+  })
+
+  it('a state named as a correction after the place is set goes back to that state\'s areas, not to Ribbit (Dec 5)', async () => {
+    const s2 = svc({ findMetros: async (city) => (city === 'Dallas' ? [{ label: 'Dallas, TX', value: 'Dallas, TX', stateCode: 'TX' }] : []) })
+    const s = await run('rent', [{ text: '80000' }, { text: 'Dallas' }], s2)
+    expect(facts(s[2]).stateCode).toBe('TX')
+    const after = s[2].state.turn
+    const fixed = await reply(s[2].state, { text: 'Not Texas, Ohio' }, s2)
+    expect(fixed.state.turn).toBe('R2_metro')
+    expect(said(fixed)).toBe('Which area of Ohio?')
+    expect(fixed.chips.map((c) => c.value)).toEqual(expect.arrayContaining(['Columbus, OH', 'Cleveland, OH']))
+    expect(fixed.events).toContainEqual({ name: 'ribbit_place_corrected', props: { turn: after, state: 'OH' } })
+    // A question that names a state, or the same state, is not a correction.
+    for (const t of ['Is rent cheaper in Ohio?', 'no, Texas is right']) {
+      const q = await reply(s[2].state, { text: t }, s2)
+      expect(q.events.some((e) => e.name === 'ribbit_place_corrected')).toBe(false)
+    }
   })
 
   it('a town the rent data has no metro for: its state, then the closest area or the range on its own; a second miss carries on', async () => {

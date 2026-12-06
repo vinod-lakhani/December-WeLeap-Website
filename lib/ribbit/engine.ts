@@ -28,7 +28,7 @@ import { DEFAULT_CLIFF_MONTHS, DEFAULT_VEST_YEARS, FUTURE_ROUNDS, afterDilution,
 import { PAY_FREQUENCIES, type ParsedOffer, type PayFrequency } from '@/lib/offer-parse/fields'
 import { US_STATES_NAMED } from '@/lib/states'
 import defaultMetroMappingData from '@/data/default_metro_mapping.json'
-import { DEFAULT_HOURS, splitCityState, hasLink, matchPresetCity, matchState, parseDebt, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, parseTwoNumbers, readPay, salaryOrTakeHome, type Pay } from './parse'
+import { DEFAULT_HOURS, splitCityState, hasLink, matchPresetCity, matchState, statesNamedIn, parseDebt, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, parseTwoNumbers, readPay, salaryOrTakeHome, type Pay } from './parse'
 import { ESSENTIALS_SHARE, moneyOrder, payoff, type MoneyDebt, type MoneyInputs, type MoneyStep } from './moneyOrder'
 import { computeCapitalRouting } from '@/lib/allocator/capitalRouting'
 import { EF_TARGET_MONTHS, HSA_RECOMMENDED_START, IRA_LIMIT } from '@/lib/allocator/constants'
@@ -289,7 +289,7 @@ export interface ChatServices {
   metros(stateCode: string): Promise<{ label: string; value: string }[]>
   medianRent(stateName: string, regionName: string): Promise<number | null>
   /** Metros for a typed city, narrowed by a typed state (/api/zori?find=). Optional: without it, presets and states only. */
-  findMetros?(city: string, stateCode?: string): Promise<{ label: string; value: string; stateCode: string }[]>
+  findMetros?(city: string, stateCode?: string): Promise<{ label: string; value: string; stateCode: string; loose?: boolean }[]>
   /**
    * Ribbit, for a typed message that is not an answer the chat could read: a reply to show, or the answer to the
    * open question it found in the words ("about five grand a month" → "5000"), which the chat then applies.
@@ -481,6 +481,16 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
   if (state.flow === 'rent' && f.range && !chip && !state.turn.startsWith('R1') && INCOME_TYPED.test(text) && parseMoney(text)) {
     const step = await route({ ...state, turn: 'R1' }, { text }, svc)
     return { ...step, events: [{ name: 'ribbit_income_corrected', props: { turn: state.turn } }, ...step.events] }
+  }
+  // Another state named as a correction once the place is set ("Not oregon, Virginia" at the roommate question,
+  // Dec 5) is a new answer to where: that state's areas, not Ribbit.
+  const corrected = !chip ? placeCorrection(state, text) : null
+  if (corrected) {
+    const pfx = LOCATION_TURN[state.flow ?? 'rent'] ?? 'R2'
+    f.region = undefined
+    f.outsideMetro = false
+    const step = await chooseState({ ...state, turn: `${pfx}_state` }, undefined, corrected.name, svc)
+    return { ...step, events: [{ name: 'ribbit_place_corrected', props: { turn: state.turn, state: corrected.code } }, ...step.events] }
   }
   // A bare amount at "Which city?" ("99,590.4") is most likely their pay again, so ask which it is rather than hand it
   // to Ribbit. Dec 2: a Kansas City visitor's number at the city step went to Ribbit and they started over. Asked, not
@@ -1074,11 +1084,15 @@ async function chooseLocation(state: ChatState, chip: string | undefined, text: 
   const { city, stateCode } = splitCityState(text)
   if (city && svc.findMetros) {
     const hits = await svc.findMetros(city, stateCode)
-    if (hits.length === 1) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
-    if (hits.length > 1) {
+    // A match on part of the name is offered, not taken: "Newport News" took Newport, OR silently (Dec 5).
+    const guess = hits.some((h) => h.loose)
+    if (hits.length === 1 && !guess) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
+    if (hits.length) {
       f.metroOptions = hits.map((h) => ({ label: h.label, value: h.value }))
       f.stateCode = undefined
-      return say({ ...state, turn: `${pfx}_metro` }, [{ from: 'ribbit', text: 'Which one?' }], [
+      if (guess) f.typedTown = townName(city)
+      const ask = !guess ? 'Which one?' : hits.length === 1 ? `Did you mean ${hits[0].label}?` : 'Did you mean one of these?'
+      return say({ ...state, turn: `${pfx}_metro` }, [{ from: 'ribbit', text: ask }], [
         ...hits.map((h) => ({ label: h.label, value: h.value })),
         { label: 'Somewhere else', value: SOMEWHERE_ELSE },
       ], 'location')
@@ -1108,6 +1122,21 @@ const NOT_A_PLACE = /\b(card|cards|invest\w*|debt\w*|loan\w*|sav\w*|rent\w*|pay\
 function looksLikePlace(text: string): boolean {
   const t = text.trim()
   return /^[A-Za-z][A-Za-z .'-]{1,40}$/.test(t) && t.split(/\s+/).length <= 4 && !NOT_A_PLACE.test(t)
+}
+
+/**
+ * A correction of where, typed after the place was set: a correcting word, a state named in full other than the one
+ * in use, and short ("Not oregon, Virginia No roommate"). Questions and longer sentences that name a state stay
+ * questions. The state is the last one named that is not the current one.
+ */
+function placeCorrection(state: ChatState, text: string): { code: string; name: string } | null {
+  const f = state.facts
+  const pfx = LOCATION_TURN[state.flow ?? 'rent']
+  if (!pfx || !f.place || !f.stateCode || [pfx, `${pfx}_metro`, `${pfx}_state`].includes(state.turn)) return null
+  const t = text.trim()
+  if (!t || t.includes('?') || t.split(/\s+/).length > 6 || !/\b(not|no|wrong|actually|meant)\b/i.test(t)) return null
+  const other = statesNamedIn(t).filter((s) => s.code !== f.stateCode)
+  return other.length ? other[other.length - 1] : null
 }
 
 /** A typed town as it is named back: "la vernia" → "La Vernia"; typed capitals are kept. */
@@ -1162,7 +1191,7 @@ async function chooseState(state: ChatState, chip: string | undefined, text: str
   // "Which state is La Vernia in?" answered: the town may still be a metro there.
   if (f.typedTown && svc.findMetros) {
     const hits = await svc.findMetros(f.typedTown, st.code)
-    if (hits.length === 1) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
+    if (hits.length === 1 && !hits[0].loose) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
   }
   const options = await svc.metros(st.code)
   f.metroOptions = options.filter((o) => o.value !== OUTSIDE_METRO)
@@ -1191,7 +1220,8 @@ async function chooseMetro(state: ChatState, chip: string | undefined, text: str
     return say({ ...state, turn: `${LOCATION_TURN[state.flow ?? 'rent']}_state` }, [{ from: 'ribbit', text: 'Which state?' }], [], 'location')
   }
   const t = (chip ?? text).toLowerCase()
-  const hit = options.find((o) => o.value.toLowerCase() === t) ?? options.find((o) => o.label.toLowerCase().includes(t) && t.length >= 3)
+  const yes = !chip && options.length === 1 && /^(y|yes|yeah|yep|yup|correct|right|that'?s it)\b/i.test(text.trim())
+  const hit = (yes ? options[0] : undefined) ?? options.find((o) => o.value.toLowerCase() === t) ?? options.find((o) => o.label.toLowerCase().includes(t) && t.length >= 3)
   if (!hit && !chip) {
     // A preset city or another state ("DC" at Washington's areas, Nov 12) is a different answer to where: start the
     // location over with it.
@@ -1203,7 +1233,7 @@ async function chooseMetro(state: ChatState, chip: string | undefined, text: str
     const { city } = splitCityState(text)
     if (city && svc.findMetros) {
       const hits = await svc.findMetros(city, f.stateCode)
-      if (hits.length === 1) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
+      if (hits.length === 1 && !hits[0].loose) return metroChosen(state, hits[0].value, hits[0].stateCode, svc)
     }
     // A town the data doesn't know (Oct 29: "Which area of Virginia?" answered eight times, all sent to Ribbit):
     // say so once with the way out, then carry on with the range alone. A real question still goes to Ribbit.
