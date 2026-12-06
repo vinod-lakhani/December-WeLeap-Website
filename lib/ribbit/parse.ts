@@ -187,6 +187,23 @@ export function matchState(text: string): { code: string; name: string } | null 
 }
 
 /**
+ * Every state named in full in a text, in the order typed: "Not oregon, Virginia" → Oregon, Virginia. Longer names
+ * are read first, so "West Virginia" is not also Virginia. Two-letter codes are left out ("or", "in", "me" are words).
+ */
+export function statesNamedIn(text: string): { code: string; name: string }[] {
+  let t = ` ${norm(text)} `
+  const found: { code: string; name: string; at: number }[] = []
+  for (const s of [...US_STATES_NAMED].sort((a, b) => b.name.length - a.name.length)) {
+    const key = ` ${norm(s.name)} `
+    const at = t.indexOf(key)
+    if (at < 0) continue
+    found.push({ code: s.code, name: s.name, at })
+    t = t.slice(0, at) + ' '.repeat(key.length) + t.slice(at + key.length)
+  }
+  return found.sort((a, b) => a.at - b.at).map(({ code, name }) => ({ code, name }))
+}
+
+/**
  * A typed place split into its city and, when one was given, its state: "Dallas, TX", "charlotte nc", "Houston
  * Texas", "Dallas". A text that is only a state ("Texas", "TX") has no city.
  */

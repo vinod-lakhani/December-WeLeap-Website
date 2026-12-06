@@ -15,6 +15,12 @@ describe('a typed city, found in the rent data', () => {
     expect(await findMetros('SA')).toEqual([])
   })
 
+  it('marks a match on part of the name as loose, and an exact one not', async () => {
+    expect(await findMetros('Newport News')).toEqual([{ label: 'Newport, OR', value: 'Newport, OR', stateCode: 'OR', loose: true }])
+    expect((await findMetros('Dallas Fort Worth'))[0].loose).toBe(true)
+    expect((await findMetros('Dallas'))[0].loose).toBeUndefined()
+  })
+
   it('prices Washington, DC in DC, though the data also lists it under VA', async () => {
     expect((await findMetros('Washington', 'DC')).map((m) => [m.value, m.stateCode])).toEqual([['Washington, DC', 'DC']])
   })

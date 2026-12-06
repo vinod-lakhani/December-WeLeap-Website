@@ -241,13 +241,19 @@ export async function getRegionNameBySlug(slug: string): Promise<string | null> 
   return null;
 }
 
-export interface MetroMatch { label: string; value: string; stateCode: string }
+export interface MetroMatch {
+  label: string; value: string; stateCode: string
+  /** Matched on part of the name, not the whole city: a guess to offer, never to take ("Newport News" → Newport, OR). */
+  loose?: true
+}
 
 /**
  * Metros for a typed city ("Dallas", "charlotte", "Dallas Fort Worth"), narrowed to a state when one was typed.
  * Exact city first; else a typed name that starts with a metro's city ("dallas fort worth"); else a metro city that
  * starts with what was typed (4+ letters). The chat's city question knew only its six presets and state names, so
- * a typed "Dallas" went to Ribbit as a question: 7 of 14 paid rent chats (Oct 28-29) got stuck there.
+ * a typed "Dallas" went to Ribbit as a question: 7 of 14 paid rent chats (Oct 28-29) got stuck there. The last two
+ * are marked loose: "Newport News" is in the Virginia Beach metro, and taking Newport, OR for it (Dec 5) priced the
+ * wrong state.
  */
 export async function findMetros(city: string, stateCode?: string, limit = 6): Promise<MetroMatch[]> {
   const data = await loadZoriData();
@@ -268,7 +274,8 @@ export async function findMetros(city: string, stateCode?: string, limit = 6): P
   const cityOf = (r: MetroMatch) => normalizeKey(r.value.split(',')[0]);
   const exact = rows.filter((r) => cityOf(r) === want);
   if (exact.length) return exact.slice(0, limit);
+  const loose = (r: MetroMatch): MetroMatch => ({ ...r, loose: true });
   const longer = rows.filter((r) => want.startsWith(`${cityOf(r)} `));
-  if (longer.length) return longer.slice(0, limit);
-  return want.length >= 4 ? rows.filter((r) => cityOf(r).startsWith(want)).slice(0, limit) : [];
+  if (longer.length) return longer.slice(0, limit).map(loose);
+  return want.length >= 4 ? rows.filter((r) => cityOf(r).startsWith(want)).slice(0, limit).map(loose) : [];
 }
