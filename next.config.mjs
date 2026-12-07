@@ -101,6 +101,15 @@ const nextConfig = {
         permanent: true,
       },
       {
+        // Search Console lists /home as a 404 (last crawled Nov 22 2026). The
+        // site never had a /home route and nothing in this repo or the app
+        // links to it, so the link is external. The homepage is what anyone
+        // typing /home wants.
+        source: '/home',
+        destination: '/',
+        permanent: true,
+      },
+      {
         // The rent and offer text pilots' paid landings, retired Nov 16 2026 (texting moved to app users). Old ads and
         // shared links land in the chat for the same tool; the query (campaign, UTMs) carries over.
         source: '/rent_text',
