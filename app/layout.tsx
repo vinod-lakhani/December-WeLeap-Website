@@ -48,9 +48,12 @@ export const metadata: Metadata = {
   // renders <meta name="facebook-domain-verification"> in every page's head.
   // Needed for ads: lets Meta attribute conversions to weleap.ai and rank
   // events for iOS. Public value, not a secret. Added 2026-10-02.
+  // ChatGPT business profile verification: OpenAI checks weleap.ai for
+  // <meta name="business-profile-verification">. Public value. Added 2026-12-10.
   verification: {
     other: {
       'facebook-domain-verification': ['mxdrtahcnbl68qg12x3pveh5jvp237'],
+      'business-profile-verification': ['6hWaXlz9DTesYVZqYuODIIwDlxQkEdp3WzpdJn88OLo'],
     },
   },
   title: {
