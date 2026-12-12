@@ -171,18 +171,20 @@ export function ribbitStoreLink(flow: Flow | null, destination: Exclude<AppDesti
 }
 
 /**
- * Where a phone's ask goes:
- *   - rent: the web app, as on desktop (decided Nov 12 2026, when the rent test of three chat arms began; the Nov 9
- *     web/store split ended with it, so the only difference between rent chats is the arm, engine.ts RentArm).
- *   - offer (and the startup offer, which the app opens as an offer): the web app (Nov 9).
- *   - everything else: the store, as decided Nov 4.
+ * Where a phone's ask goes: the store, for every flow (Dec 12 2026). Desktop keeps the web app and the plan link.
+ *
+ * Rent (from Nov 12) and offer with the startup offer (from Nov 9) had gone to the web app on phones, which is dev3
+ * (RIBBIT_APP_URL): an account made there is not on the production app, and 0 of 10 real dev3 accounts came back
+ * after their first day (31% on production). An install lands on the production app. The plan does not carry over,
+ * so the store's label and note apply (STORE_ASK, phoneAsk). The store got fewer taps when it was tried (Nov 4–9:
+ * rent 7% vs 17% of chats that saw the ask, offer 0 of 32), with a different label then, so the destination's own
+ * effect was never measured.
  */
 /** `view`: how the ask looks (web's label and note, or the store's); `to`: where it goes. */
 export interface AskRoute { view: 'web' | 'store'; to: AppDestination }
 
-export function askRoute(flow: Flow | null, device: AppDestination): AskRoute {
-  if (device === 'web' || flow === 'rent' || flow === 'offer' || flow === 'startup') return { view: 'web', to: 'web' }
-  return { view: 'store', to: device }
+export function askRoute(_flow: Flow | null, device: AppDestination): AskRoute {
+  return device === 'web' ? { view: 'web', to: 'web' } : { view: 'store', to: device }
 }
 
 /**
