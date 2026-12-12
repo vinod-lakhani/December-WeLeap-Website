@@ -156,15 +156,12 @@ describe('phones go to the store (Nov 4)', () => {
   })
 })
 
-describe('where a phone\'s ask goes: rent and offer on the web (Nov 12)', () => {
-  it('rent, offer and the startup offer go to the web app on phones, as on desktop; other flows keep the store', () => {
-    for (const flow of ['rent', 'offer', 'startup'] as const) {
-      expect(askRoute(flow, 'app_store')).toEqual({ view: 'web', to: 'web' })
-      expect(askRoute(flow, 'google_play')).toEqual({ view: 'web', to: 'web' })
+describe('where a phone\'s ask goes: the store (Dec 12)', () => {
+  it('every flow goes to the store on phones; desktop is always the web app', () => {
+    for (const flow of ['rent', 'offer', 'startup', 'money', 'paycheck', null] as const) {
+      expect(askRoute(flow, 'app_store')).toEqual({ view: 'store', to: 'app_store' })
+      expect(askRoute(flow, 'google_play')).toEqual({ view: 'store', to: 'google_play' })
       expect(askRoute(flow, 'web')).toEqual({ view: 'web', to: 'web' })
     }
-    expect(askRoute('money', 'app_store')).toEqual({ view: 'store', to: 'app_store' })
-    expect(askRoute(null, 'google_play')).toEqual({ view: 'store', to: 'google_play' })
-    expect(askRoute(null, 'web')).toEqual({ view: 'web', to: 'web' })
   })
 })

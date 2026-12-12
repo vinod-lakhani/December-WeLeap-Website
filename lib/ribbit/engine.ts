@@ -1723,7 +1723,7 @@ export const AGE_CHIPS: Chip[] = [
 export const RETIRE_FINE = "Estimates in today's dollars: 7% a year after inflation, from $0 saved, retiring at 25 times a year of spending. Leaves out Social Security and any 401(k) match."
 export const RETIRE_ASK_TEXT = "That's from $0. Savings, a 401(k) or debt you already have move it. See your net worth in the app, and add your accounts when you want the real number."
 /** The app's landing for a chat plan shows "Net worth: about $X in 10 years" before sign-up, and Home has net worth after
- *  (rent phones go to the web app too, askRoute), so the button can promise it. */
+ *  (rent phones go to the store, askRoute, and the app's Home shows net worth too), so the button can promise it. */
 export const RETIRE_PAYOFF_ASK = 'See my net worth'
 const RENT_LEVER = 200
 const SAVE_LEVER_PCT = 5
