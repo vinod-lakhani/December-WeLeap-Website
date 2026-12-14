@@ -45,7 +45,7 @@ export function organizationSchema() {
     // than omitting the field. Add others as they go live.
     sameAs: ['https://www.linkedin.com/company/weleap'],
     description:
-      `WeLeap is a consumer personal-finance company. Its product is Ribbit, an AI financial sidekick for people in their twenties and early thirties: it reads a connected financial picture (cash, debt, 401(k) and goals) and names the single highest-value next move, called a Leap. WeLeap also publishes ${TOOL_COUNT_WORD} free calculators that need no account. It is not a budgeting app, not a robo-adviser, and not a registered investment adviser.`,
+      `WeLeap is a consumer personal-finance company. Its product, also called WeLeap, is a personal finance app for people in their twenties and early thirties. Its AI assistant, Ribbit, reads the user’s financial picture (cash, debt, 401(k) and goals, from connected accounts or the user’s own answers) and names the single highest-value next move, called a Leap. WeLeap also publishes ${TOOL_COUNT_WORD} free calculators that need no account. It is not a budgeting app, not a robo-adviser, and not a registered investment adviser.`,
     // Named explicitly because a model cannot infer from prose alone that
     // "Ribbit" and "WeLeap" are the assistant and the company rather than two
     // unrelated products. The site says both names constantly and had defined
@@ -54,7 +54,7 @@ export function organizationSchema() {
       '@type': 'Brand',
       name: 'Ribbit',
       description:
-        'Ribbit is WeLeap’s AI financial sidekick. It answers money questions in plain English using the user’s own numbers and connected accounts, and proposes one move at a time. Ribbit can’t move money: the user makes each move at their bank or in their 401(k).',
+        'Ribbit is the AI assistant in the WeLeap app. It answers money questions in plain English using the user’s own numbers and connected accounts, and proposes one move at a time. Ribbit can’t move money: the user makes each move at their bank or in their 401(k).',
     },
     // Deliberately no `sameAs`, `address` or `foundingDate`: nothing on this
     // site states them, and structured data asserting facts the pages do not

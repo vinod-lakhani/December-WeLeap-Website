@@ -189,9 +189,9 @@ export default function ToolsPage() {
               What is WeLeap?
             </h2>
             <p className="mb-4 max-w-3xl text-[16.5px] leading-relaxed text-subtle">
-              WeLeap is a personal finance app built around <strong className="font-semibold text-ink">Ribbit</strong>,
-              an AI financial sidekick for people in their twenties and early thirties. You connect your accounts
-              through Plaid with read-only access, and Ribbit reads the whole picture (cash, debt, 401(k), goals),
+              WeLeap is a personal finance app for people in their twenties and early thirties. Its AI assistant,{' '}
+              <strong className="font-semibold text-ink">Ribbit</strong>, reads the whole picture (cash, debt, 401(k),
+              goals) from the accounts you connect through Plaid with read-only access, or from the answers you give,
               then names the single highest-value move to make next. That move is called a Leap. WeLeap can't move
               money: you decide whether to make the move, and you make it yourself at your bank or in your 401(k).
             </p>
@@ -202,7 +202,7 @@ export default function ToolsPage() {
             </p>
 
             <h3 className="mb-4 text-lg font-bold tracking-[-0.015em] text-ink">
-              How WeLeap differs from budgeting apps and robo-advisers
+              How WeLeap differs from budgeting apps and automated investing apps
             </h3>
             <CategoryComparison />
           </div>

@@ -685,8 +685,11 @@ function NetWorthReveal() {
             <div ref={counterRef} className={cn("text-[clamp(2.8rem,6vw,4.2rem)] font-extrabold leading-none text-brand-700", NUM)}>
               {compact(final)}
             </div>
+            {/* Dec 14 (audit 9): the assumptions were only in the 11.5px note
+                under the chart. The line under the number now says them. */}
             <p className="mt-3 text-[15px] text-subtle">
-              In {NW.years} years, at ${NW.monthly} a month
+              In {NW.years} years: ${NW.start.toLocaleString()} to start, then ${NW.monthly} a month at{" "}
+              {(NW.rate * 100).toFixed(0)}% a year
             </p>
           </div>
 
