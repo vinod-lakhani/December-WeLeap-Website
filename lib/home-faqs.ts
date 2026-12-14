@@ -15,7 +15,7 @@ import type { FaqItem } from '@/lib/tool-faqs'
 export const HOME_FAQS: readonly FaqItem[] = [
   {
     q: 'What is WeLeap?',
-    a: "WeLeap is a personal finance app built around an AI financial sidekick called Ribbit. You connect your accounts and Ribbit looks at the whole picture (cash, debt, 401(k), goals), then names the single move worth making next, called a Leap. It is not a budgeting app: it does not categorize last month's spending, it tells you what to do with the next dollar. It is free during early access, and the calculators need no account at all.",
+    a: "WeLeap is a personal finance app. Its AI assistant, Ribbit, looks at the whole picture (cash, debt, 401(k), goals) from the accounts you connect or the answers you give, then names the single move worth making next, called a Leap. It is not a budgeting app: it does not categorize last month's spending, it tells you what to do with the next dollar. It is free during early access, and the calculators need no account at all.",
   },
   {
     q: 'What if I’m bad with money?',

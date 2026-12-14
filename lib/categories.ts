@@ -30,14 +30,16 @@ export const CATEGORIES: readonly Category[] = [
     misses: 'It tells you what happened, not what to do next',
   },
   {
-    what: 'Robo-advisers',
-    examples: 'Automated investing platforms',
+    // Dec 14 (audit 7): "robo-adviser" is unfamiliar to most readers; the
+    // plain name leads and the term stays in the examples for search.
+    what: 'Automated investing apps',
+    examples: 'Apps that invest for you, often called robo-advisers',
     does: 'Manages an investment account for you, for a fee on assets',
     misses: 'It only sees the account it manages, not your debt, cash or 401(k)',
   },
   {
     what: 'WeLeap',
-    examples: 'Ribbit, plus these free calculators',
+    examples: 'The WeLeap app with Ribbit, plus these free calculators',
     does: 'Reads the whole picture and names the single next move, which you make yourself',
     misses: 'It can’t move money and it does not manage investments',
     isUs: true,

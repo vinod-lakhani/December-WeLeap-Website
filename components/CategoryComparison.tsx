@@ -56,7 +56,7 @@ export function CategoryComparison({ className }: { className?: string }) {
       <div className="hidden overflow-x-auto rounded-card border border-hairline bg-white md:block">
         <table className="w-full border-collapse text-left text-[15px]">
           <caption className="sr-only">
-            Comparison of budgeting apps, robo-advisers and WeLeap: what each one does and what it
+            Comparison of budgeting apps, automated investing apps and WeLeap: what each one does and what it
             does not do.
           </caption>
           <thead>
