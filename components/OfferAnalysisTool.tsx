@@ -20,6 +20,7 @@ import { trackLeapShown } from '@/lib/leap-shown';
 import { calculateMarketRentRange, compareMarketToSafe } from '@/lib/zoriClient';
 import { appLink } from '@/lib/app-link';
 import { OfferShareCard } from '@/components/OfferShareCard';
+import { ToolBlindSpots } from '@/components/ToolBlindSpots';
 import { ToolFeedbackQuestionnaire } from '@/components/ToolFeedbackQuestionnaire';
 import {
   buildOfferClaim,
@@ -1266,6 +1267,17 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           (7.2 min) from signup_started to onboarding_completed over the
           last 60 days, so the claim is dropped rather than shipped
           knowingly wrong. */}
+      {/* Dec 14 (audit 10, 11.2, 13): what the answer left out, so the button
+          below has a reason. The form can also take rent and a spending split,
+          so only things it never asks are listed. */}
+      <div className="mt-5">
+        <ToolBlindSpots
+          used="the offer"
+          items={['what you already have saved', 'card balances or loans you are paying off']}
+          consequence="Either can change which move comes first once the first paycheck lands."
+        />
+      </div>
+
       <div className="mt-5">
         {/* `h-auto whitespace-normal` because the shared Button forces
             `nowrap` and a fixed height: at 375px this label needs 297px in a
@@ -1276,10 +1288,10 @@ export function OfferAnalysisTool({ campaign = false, page = '/offer' }: OfferAn
           onClick={() => handleSignUp('button')}
           className="h-auto w-full whitespace-normal bg-[#386641] py-3.5 text-[15px] font-bold leading-snug text-white hover:bg-[#2d5235]"
         >
-          Save my numbers and see what to do first →
+          Save my numbers and fill in the rest →
         </Button>
         <p className="mt-2 text-center text-[13.5px] text-subtle">
-          Free. Your match, buffer and the first move, in dollars.
+          Free. No bank needed to start. Your match, buffer and the first move, in dollars.
         </p>
       </div>
 
