@@ -54,7 +54,7 @@ export function organizationSchema() {
       '@type': 'Brand',
       name: 'Ribbit',
       description:
-        'Ribbit is WeLeap’s AI financial sidekick. It answers money questions in plain English using the user’s own connected accounts and proposes one move at a time, which the user approves before anything happens.',
+        'Ribbit is WeLeap’s AI financial sidekick. It answers money questions in plain English using the user’s own numbers and connected accounts, and proposes one move at a time. Ribbit can’t move money: the user makes each move at their bank or in their 401(k).',
     },
     // Deliberately no `sameAs`, `address` or `foundingDate`: nothing on this
     // site states them, and structured data asserting facts the pages do not
