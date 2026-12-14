@@ -43,7 +43,7 @@
  *   places            rent arm B: the rents of the places checked, in order ("1450,1300"); never their names
  *   source            home: the chat in the weleap.ai home page's hero (ChatSurface); absent from /ribbit_chat
  */
-import { appLinkAt } from '@/lib/app-link'
+import { APP_BASE_URL, appLinkAt } from '@/lib/app-link'
 import { APPLE_PROVIDER_TOKEN, PRODUCT_PAGES, appStoreUrl, playStoreUrl } from '@/lib/stores'
 import { dAccountPlan, moneyInputs, type Facts, type Flow, type RentArm } from './engine'
 import { moneyOrder } from './moneyOrder'
@@ -106,9 +106,22 @@ export function ribbitPlanParams(f: Facts, flow: Flow | null, why: AppReason, th
   return Object.fromEntries(Object.entries(p).filter((e): e is [string, string] => e[1] !== undefined && e[1] !== ''))
 }
 
-/** The full link into the app, with attribution. Client-side (attribution reads storage and PostHog). */
+/**
+ * The link into the web app from a desktop ask, with attribution. Client-side (attribution reads storage and
+ * PostHog).
+ *
+ * Dec 14 2026: desktop goes to the production web app (APP_BASE_URL, weleap.app), not the dev3 test site
+ * (RIBBIT_APP_URL, plan.weleap.app), where 0 of 10 real accounts came back after their first day (31% on
+ * production) and only a few chat visitors got past its "Step 2: Connect bank" page. Production does not read the
+ * plan yet (that is weleap-advisor #234, on hold), so only the attribution keys go: src, why, rt, flow and source.
+ * The plan's numbers stay out of the address. When #234 ships, send ribbitPlanParams whole again.
+ */
+const ATTRIBUTION_KEYS = ['src', 'why', 'rt', 'flow', 'source'] as const
+
 export function ribbitAppLink(f: Facts, flow: Flow | null, why: AppReason, threadId: string, arm?: RentArm, surface?: ChatSurface): string {
-  return appLinkAt(RIBBIT_APP_URL, '/react/', ribbitPlanParams(f, flow, why, threadId, arm, surface))
+  const all = ribbitPlanParams(f, flow, why, threadId, arm, surface)
+  const params = Object.fromEntries(ATTRIBUTION_KEYS.filter((k) => all[k]).map((k) => [k, all[k]]))
+  return appLinkAt(APP_BASE_URL, '/react/', params)
 }
 
 /**
@@ -139,13 +152,15 @@ export const STORE_ASK = {
   note: {
     app_store: 'Free iPhone app. About 3 minutes to set up.',
     google_play: 'Free Android app. About 3 minutes to set up.',
+    // Desktop (Dec 14): the production web app, where the plan does not carry over either.
+    web: 'Free web app. About 3 minutes to set up.',
   },
 } as const
 
 /** A chat ask as a phone shows it: the store's note, and the ask's own label unless STORE_ASK.labels replaces it. */
 export function phoneAsk<A extends { label: string; why: AppReason; note?: string }>(
   ask: A,
-  destination: Exclude<AppDestination, 'web'>,
+  destination: AppDestination,
 ): A {
   return { ...ask, label: STORE_ASK.labels[ask.why] ?? ask.label, note: STORE_ASK.note[destination] }
 }
@@ -183,8 +198,13 @@ export function ribbitStoreLink(flow: Flow | null, destination: Exclude<AppDesti
 /** `view`: how the ask looks (web's label and note, or the store's); `to`: where it goes. */
 export interface AskRoute { view: 'web' | 'store'; to: AppDestination }
 
+/**
+ * Dec 14 2026: desktop takes the store's view too ("Build my full plan", the app's note), because it now goes to
+ * the production web app, which does not keep the chat's plan (ribbitAppLink). The 'web' view, whose asks promise
+ * "your numbers come with you", comes back with #234.
+ */
 export function askRoute(_flow: Flow | null, device: AppDestination): AskRoute {
-  return device === 'web' ? { view: 'web', to: 'web' } : { view: 'store', to: device }
+  return { view: 'store', to: device }
 }
 
 /**
@@ -213,5 +233,6 @@ export function planSaved(): { t: number; flow: string } | null {
 /** "Open my plan": the app with no plan in the link, so it opens the account's own (Home shows the saved plan
  *  until a bank is connected; signed out, the app's sign-in). Attribution rides along as on every CTA. */
 export function ribbitOpenPlanLink(): string {
-  return appLinkAt(RIBBIT_APP_URL, '/react/')
+  // Production since Dec 14, where accounts made from the chat now are (ribbitAppLink).
+  return appLinkAt(APP_BASE_URL, '/react/')
 }

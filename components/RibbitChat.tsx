@@ -551,7 +551,7 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
   // On a phone the ask is the app, not the plan (it does not carry over an install yet): the note and the store's
   // icon say so. Only the web link saves the plan, so only it turns on "Open my plan".
   const { view, to: destination } = route
-  const ask = m.appAsk && (view === 'web' ? m.appAsk : phoneAsk(m.appAsk, destination as Exclude<AppDestination, 'web'>))
+  const ask = m.appAsk && (view === 'web' ? m.appAsk : phoneAsk(m.appAsk, destination))
   const text = (view !== 'web' && m.appAsk && STORE_ASK.texts[m.appAsk.why]) || m.text
   // After a chat sign-up the account holds the plan, so the link carries none (saved_plan).
   const askHref = ask && (ask.why === 'saved_plan' ? ribbitOpenPlanLink() : destination === 'web' ? ribbitAppLink(facts, flow, ask.why, threadId, rentArm, surface) : ribbitStoreLink(flow, destination, surface))
