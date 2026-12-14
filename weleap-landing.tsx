@@ -101,9 +101,16 @@ function SectionHead({
  * components/RibbitChat with surface="home": its own stored thread, never in
  * the rent test, chat_surface: 'home' on its events.
  *
- * The h1 and the line under it stay as they were, for the page's search
- * signal and because the promise still comes first. Read it against the 2%
- * in two to three weeks: home traffic is too low for an A/B.
+ * The h1 stays, for the page's search signal and because the promise still
+ * comes first. Read it against the 2%: Nov 30 to Dec 14, 8 of about 80 home
+ * visitors used the chat (about 10%). Home traffic is too low for an A/B.
+ *
+ * Dec 14, from the conversion audit (3, 4.1): the eyebrow and the line under
+ * the h1 now say what WeLeap IS before anything else, in the order a visitor
+ * needs the names: WeLeap the app, Ribbit the assistant in it, and "Leap" only
+ * further down, after examples. "AI financial sidekick" said what the product
+ * is like, not what it is, and the old line ("Not a budget. Not a
+ * dashboard.") said what it isn't.
  */
 function Hero() {
   return (
@@ -122,7 +129,7 @@ function Hero() {
             {/* A laptop only: on a phone its line is worth more to the chat's
                 options, which should clear the cookie notice above the fold. */}
             <div className="hidden lg:block">
-              <Eyebrow>Your AI financial sidekick</Eyebrow>
+              <Eyebrow>A personal finance app</Eyebrow>
             </div>
             {/* Big and light, not small and heavy: display type earns emphasis
                 from scale, and at weight 800 it reads as shouting. Smaller than
@@ -130,12 +137,14 @@ function Hero() {
             <h1 className="text-balance text-[clamp(2.75rem,5.4vw,4.75rem)] lg:mt-4 font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
               Your money&rsquo;s next move.
             </h1>
-            {/* The differentiator, not one Leap's benefit: what nobody else
-                does is the ORDER, one action at a time, ranked across accounts
-                that don't talk to each other. */}
+            {/* Category, then Ribbit, then the differentiator: one move at a
+                time, ranked across accounts that don't talk to each other.
+                Three lines on a phone, like the line it replaced, so three of
+                the chat's four starters stay above the fold. The chat's own
+                starters and the line below say what it looks at. */}
             <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-subtle">
-              Not a budget. Not a dashboard. One specific action at a time, in the order that
-              pays most, across every account you own.
+              WeLeap is a personal finance app. Its AI assistant, Ribbit, reads your whole money
+              picture and names your next move.
             </p>
           </div>
 
@@ -148,11 +157,14 @@ function Hero() {
 
           <div className="lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-4">
             {/* WHO IT IS FOR, in the hero. A condition rather than an age or an
-                income, both of which would exclude readers this is built for;
-                broad enough now for all four starters, the first paycheck as
-                much as the next dollar. */}
+                income, both of which would exclude readers this is built for.
+                It names the chat's four starters (the audit's 4.1: rent, an
+                offer, a first paycheck, money left over), so people with a
+                more urgent question than "where does the next dollar go"
+                see themselves in it. */}
             <p className="max-w-[46ch] text-[15px] leading-relaxed text-subtle">
-              For anyone with a paycheck and a question about where it should go.
+              For anyone with a paycheck and a money question: rent, a job offer, a first 401(k),
+              or what to do with what&rsquo;s left.
             </p>
             <p className="mt-5 flex items-center gap-2.5 text-[14px] text-subtle">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 text-brand-700" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -211,16 +223,21 @@ function Problem() {
             self-contained, the sub-line names the salary explicitly, and the
             eyebrow now does the one job an eyebrow can do: say where in the
             argument you are. */}
+        {/* Dec 14 (audit 4.3): "Your money isn't lazy. It's just unassigned"
+            assumed people think of their money as unassigned; most already
+            have it going to rent, bills and debt. Their question is whether
+            those choices are right, in their own words, so the title is one of
+            the questions people type to Ribbit. */}
         <SectionHead
           eyebrow="The hard part"
           title={
             <>
-              Your money isn’t lazy.
+              &ldquo;Am I saving enough?&rdquo;
               <br />
-              It’s just unassigned.
+              It depends on everything else.
             </>
           }
-          sub="A salary is enough to rank one move. The ones after it need what a salary can’t show: your spending, your balances, your plan. Almost nobody has a single place that sees all of it at once."
+          sub="Your rent, your debt, your 401(k) match and what you spend all change the answer. Almost nobody has a single place that sees all of it at once."
         />
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
@@ -365,7 +382,9 @@ const STEPS = [
   },
   {
     n: "02",
-    t: "Ribbit finds your Leap",
+    // Not "your Leap" yet: the word is introduced under the examples below
+    // (audit 3, 8), after the visitor has seen what one is.
+    t: "Ribbit finds your next move",
     d: "He reads your whole picture: cash, debt, 401(k) and goals. Then he ranks every option to find the one that does the most.",
     shot: "/images/product/weekly-focus.jpg",
     w: 1400,
@@ -484,10 +503,13 @@ function Leaps() {
   return (
     <Section variant="canvas" id="leaps" className="scroll-mt-24">
       <Container maxWidth="wide">
+        {/* Dec 14 (audit 8): plain words first, examples, then the name. The
+            eyebrow used to be "What a Leap looks like", which asked the reader
+            to know the word before seeing one. */}
         <SectionHead
-          eyebrow="What a Leap looks like"
+          eyebrow="What Ribbit recommends"
           title="Not advice. A specific move, with a number on it."
-          sub="Every Leap tells you exactly what to do, what it’s worth, and why it beat the alternatives."
+          sub="Ribbit compares your options and names the move worth the most right now: what to do, what it’s worth, and why it came first."
         />
 
         <div className="mt-14 grid gap-5 md:grid-cols-2">
@@ -510,6 +532,10 @@ function Leaps() {
             </div>
           ))}
         </div>
+
+        <p className="mt-8 text-center text-[15px] leading-relaxed text-subtle">
+          We call each of these a <span className="font-semibold text-ink">Leap</span>.
+        </p>
       </Container>
     </Section>
   )
