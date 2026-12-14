@@ -62,7 +62,7 @@ const CLIPS = {
     width: 720,
     height: 1280,
     aspect: 'aspect-[9/16]',
-    label: 'WeLeap product tour: your numbers, your paycheck split, and one money move ready to approve',
+    label: 'WeLeap product tour: your numbers, your paycheck split, and one money move ready to act on',
   },
   paycheck: {
     src: PAYCHECK_LOOP_SRC,

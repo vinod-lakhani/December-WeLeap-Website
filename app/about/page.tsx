@@ -221,7 +221,7 @@ export default function AboutPage() {
 
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className={cn(TYPOGRAPHY.h3, "text-black mb-1")}>Maurizio Greco</h3>
-                  <p className="text-blue-600 font-semibold mb-2">Advisor (Co-founder, former CTO)</p>
+                  <p className="text-blue-600 font-semibold mb-2">Advisor</p>
                   <p className="text-gray-600 text-sm">Father of two (in college and middle school)</p>
 
                   <div className="mt-5 space-y-2">
@@ -303,8 +303,8 @@ export default function AboutPage() {
               </div>
               <h3 className={cn("text-lg md:text-xl font-bold text-black mb-3 text-center")}>We only win when you do</h3>
               <p className={cn(TYPOGRAPHY.subtext, "text-gray-700 text-center flex-grow")}>
-                No ads, no selling your data, and no pushing credit cards you don't need. If we ever earn a referral fee,
-                we tell you on the spot.
+                No ads and no selling your data. We plan to charge a simple subscription, and we don't earn more
+                when you pick one option over another.
               </p>
             </div>
           </div>

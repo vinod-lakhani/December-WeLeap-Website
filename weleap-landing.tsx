@@ -176,7 +176,6 @@ function Hero() {
 // First-party data from our own survey. Keep the citation next to the numbers
 // — unsourced stats on a finance site are a credibility liability, and a
 // self-run survey invites more scrutiny than a third-party one, not less.
-// TODO: add sample size and field dates to the source line once confirmed.
 const STATS = [
   { n: "73%", t: "don’t have a clear, complete view of their finances in one place" },
   { n: "1 in 5", t: "feel very confident about basic financial concepts" },
@@ -234,7 +233,7 @@ function Problem() {
         </div>
 
         <p className="mt-5 text-center text-[12.5px] leading-relaxed text-subtle">
-          Source: WeLeap Financial Needs Survey.
+          Source: WeLeap Financial Needs Survey, 232 respondents, July 2025.
         </p>
       </Container>
     </Section>
@@ -323,8 +322,8 @@ function Voices() {
     <Section variant="canvas" className="pt-0">
       <Container maxWidth="wide">
         <SectionHead
-          eyebrow="From our research sessions"
-          title="What people said when they saw it."
+          eyebrow="From our product research"
+          title="What young professionals told us when they saw it."
         />
         <div className="mt-12 flex flex-wrap justify-center gap-5">
           {VOICES.map((v) => (
@@ -343,7 +342,7 @@ function Voices() {
         </div>
 
         <p className="mt-8 text-center text-[12.5px] leading-relaxed text-subtle">
-          Quoted from moderated user research sessions. Participants were compensated for their time.
+          Research feedback from moderated product research sessions, not customer reviews. Names withheld for privacy.
         </p>
       </Container>
     </Section>
@@ -375,8 +374,11 @@ const STEPS = [
   },
   {
     n: "03",
-    t: "You approve it",
-    d: "See the move, the dollar impact, and exactly what changes, before and after. Tap confirm, or edit it. Nothing happens without you.",
+    // Was "You approve it … Nothing happens without you", which reads as if
+    // WeLeap moves money once you approve. It can't: access is read-only.
+    // Confirming updates your plan in WeLeap; the move itself happens at the bank.
+    t: "You make the move",
+    d: "See the move, the dollar impact, and exactly what changes in your plan. Confirm it to update your plan, then make the move at your bank or in your 401(k). WeLeap can't move money for you.",
     shot: "/images/product/confirm-goal.png",
     w: 1400,
     h: 1240,
@@ -817,9 +819,9 @@ function Tools() {
 function Trust() {
   const items = [
     { t: "Judgment-free, always", d: "No shame about your spending, your debt, or how late you think you started." },
-    { t: "You approve everything", d: "Ribbit drafts the move and shows the math. You decide. Nothing is automatic." },
+    { t: "You stay in control", d: "WeLeap can’t move money. Ribbit shows the move and the math, and you decide whether to make it." },
     { t: "We don’t sell your data", d: "Not to advertisers, not to lenders, not to anyone. Read-only access via Plaid." },
-    { t: "No ads, no credit-card pushing", d: "We don’t make money steering you into products you don’t need." },
+    { t: "No ads", d: "We don’t show ads, and we don’t earn more when you pick one option over another." },
   ]
   return (
     <Section variant="canvas">
@@ -955,9 +957,10 @@ function Closing() {
                 does not exist: the pricing page states there is no paid plan,
                 no checkout and no card. Reading both in one visit makes the
                 site look like it is describing a product it does not have.
-                "You approve every move" is what the other two closing CTAs
-                already say, and it is true. */}
-            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · You approve every move</p>
+                "You approve every move" replaced it, but implied WeLeap can
+                move money once approved; access is read-only. All three
+                closing CTAs now say the same true thing. */}
+            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · Read-only access</p>
           </div>
         </Container>
       </Section>

@@ -134,8 +134,7 @@ export default function FeaturedArticlePage() {
               <p>We're flipping that model.</p>
               <p>
                 So we built WeLeap to make money one way: a simple subscription, eventually. We take no commission for
-                steering you toward anyone's product. If that ever changes (if we ever earn a referral fee),
-                we will say so on the screen where it happens, every time.
+                steering you toward anyone's product. If that ever changes, we'll disclose it clearly.
               </p>
               <p>
                 Whether it is capturing an employer match you are leaving behind, sizing a savings buffer, or deciding

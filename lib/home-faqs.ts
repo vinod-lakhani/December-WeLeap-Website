@@ -23,7 +23,7 @@ export const HOME_FAQS: readonly FaqItem[] = [
   },
   {
     q: 'Do you move my money for me?',
-    a: 'Never without your say-so. Ribbit finds the move and shows you the math behind it. You decide whether it happens. Nothing is automatic.',
+    a: 'No. WeLeap can’t move money. Ribbit suggests a move and shows you the math, and you make it yourself at your bank or in your 401(k).',
   },
   {
     q: 'Is my bank data safe?',

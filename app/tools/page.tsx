@@ -181,7 +181,7 @@ export default function ToolsPage() {
                 </Button>
               </EarlyAccessDialog>
             </div>
-            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · You approve every move</p>
+            <p className="mt-4 text-[13.5px] text-subtle">Free to start · No card · Read-only access</p>
           </div>
 
           <div className="mx-auto mt-16 max-w-4xl">
@@ -192,8 +192,8 @@ export default function ToolsPage() {
               WeLeap is a personal finance app built around <strong className="font-semibold text-ink">Ribbit</strong>,
               an AI financial sidekick for people in their twenties and early thirties. You connect your accounts
               through Plaid with read-only access, and Ribbit reads the whole picture (cash, debt, 401(k), goals),
-              then names the single highest-value move to make next. That move is called a Leap. You approve it before
-              anything happens; nothing is automatic and no money moves on its own.
+              then names the single highest-value move to make next. That move is called a Leap. WeLeap can't move
+              money: you decide whether to make the move, and you make it yourself at your bank or in your 401(k).
             </p>
             <p className="mb-8 max-w-3xl text-[16.5px] leading-relaxed text-subtle">
               WeLeap is free during early access and needs no card. The {TOOL_COUNT_WORD} calculators above are free

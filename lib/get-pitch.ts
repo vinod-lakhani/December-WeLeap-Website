@@ -40,7 +40,7 @@ export const MAX_HEADLINE = 34
 
 export const DEFAULT_PITCH: GetPitch = {
   headline: 'The one money move to make next.',
-  sub: 'Every week WeLeap names one move, with the dollar amount, ready to approve.',
+  sub: 'Every week WeLeap names one move, with the dollar amount, ready to act on.',
 }
 
 const DEBT_PITCH: GetPitch = {
