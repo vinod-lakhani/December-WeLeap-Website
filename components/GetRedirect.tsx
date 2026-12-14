@@ -266,7 +266,7 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
       <p className="max-w-sm text-[15px] leading-relaxed text-subtle md:max-w-[420px] md:text-[16px]">
         {androidWaiting
           ? 'The Android app is in Google Play review. Use WeLeap on the web for now (same account, same plan) and it will carry straight over to the app.'
-          : 'Every week WeLeap names one money move, with the dollar amount, ready to approve. Scan the code with your phone’s camera to download it.'}
+          : 'Every week WeLeap names one money move, with the dollar amount, ready to act on. Scan the code with your phone’s camera to download it.'}
       </p>
     </div>
   );

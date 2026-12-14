@@ -38,8 +38,8 @@ export const CATEGORIES: readonly Category[] = [
   {
     what: 'WeLeap',
     examples: 'Ribbit, plus these free calculators',
-    does: 'Reads the whole picture and names the single next move, which you approve',
-    misses: 'It does not move money on its own and it does not manage investments',
+    does: 'Reads the whole picture and names the single next move, which you make yourself',
+    misses: 'It can’t move money and it does not manage investments',
     isUs: true,
   },
 ]

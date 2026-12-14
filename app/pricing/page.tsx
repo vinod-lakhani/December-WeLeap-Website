@@ -29,28 +29,27 @@ const NOW = [
   `All ${TOOL_COUNT} planning tools`,
 ]
 
-const FOUNDING = [
-  "Recognition as a founding supporter",
-  "Priority support",
-  "Locked-in pricing: our lowest rate, for life",
+// Was a "Founding Member" list for the first 500 sign-ups ending in
+// "our lowest rate, for life": a lifetime price promise with no price behind
+// it. Only list what we can actually deliver today.
+const EARLY_ACCESS = [
+  "Free for as long as early access lasts",
+  "The price and what changes, before any paid plan affects you",
+  "Download your data, delete it, or close your account any time, in the app",
 ]
 
 const FAQS = [
   {
     q: "Do you have multiple plans?",
-    a: "Not right now. Everyone gets the same experience, free, during early access. We'll introduce paid plans once we've earned it. Founding Members keep their perks and lock in the lowest rate.",
-  },
-  {
-    q: "Who is a Founding Member?",
-    a: "The first 500 signups, automatically. No extra step and no checkout. It's a thank-you for helping us build.",
+    a: "Not right now. Everyone gets the same experience, free, during early access. If we introduce paid plans, we'll tell you the price and what changes before it affects your account, and you decide whether to continue.",
   },
   {
     q: "How do you make money?",
-    a: "Eventually, a simple subscription. If we ever earn a referral fee from a financial product, we disclose it on the spot. We never earn more by steering you toward a worse option. That's the whole point.",
+    a: "WeLeap is free during early access. We plan to charge a simple subscription as the product develops. We don't run ads and we don't sell your data. If we ever add a paid partnership or referral arrangement, we'll disclose it clearly.",
   },
   {
     q: "Do you move my money?",
-    a: "Never without your say-so. Ribbit finds the move and shows you the math behind it. You decide whether it happens.",
+    a: "No. WeLeap can't move money. Ribbit suggests a move and shows you the math, and you make it yourself at your bank or in your 401(k).",
   },
   {
     q: "Is my financial data secure?",
@@ -58,7 +57,7 @@ const FAQS = [
   },
   {
     q: "What if it doesn't work for me?",
-    a: "Early access is free, so there's nothing to lose by trying. When paid plans launch we'll publish a clear guarantee policy.",
+    a: "Early access is free, so there's nothing to pay. If you stop using WeLeap, you can download your data, delete it, or close your account in the app under Profile, then Security & Data. Closing your account disconnects your bank accounts right away; the privacy policy explains what is removed and when.",
   },
 ]
 
@@ -75,7 +74,7 @@ export default function PricingPage() {
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-subtle">
             One experience, free during early access. We'll introduce paid plans only once the product has proven
-            itself. The first 500 members lock in our lowest rate for life.
+            itself, and we'll tell you the price before it affects your account.
           </p>
         </Container>
       </Section>
@@ -105,9 +104,9 @@ export default function PricingPage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-lg font-extrabold tracking-[-0.018em] text-ink">What the first 500 keep</h2>
+                <h2 className="mb-4 text-lg font-extrabold tracking-[-0.018em] text-ink">What early access means</h2>
                 <ul className="space-y-3">
-                  {FOUNDING.map((f) => (
+                  {EARLY_ACCESS.map((f) => (
                     <li key={f} className="flex items-start gap-3">
                       <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-700" />
                       <span className="text-[15px] leading-snug text-ink-soft">{f}</span>
@@ -118,8 +117,8 @@ export default function PricingPage() {
                 <div className="mt-6 rounded-2xl border border-brand-100 bg-brand-50 p-5">
                   <p className="mb-1 text-[15px] font-bold text-ink">What happens after early access?</p>
                   <p className="text-[14.5px] leading-relaxed text-subtle">
-                    We'll introduce paid plans only once we've earned it. Founding Members keep their perks and lock in
-                    our lowest possible rate for life.
+                    We'll introduce paid plans only once we've earned it. Before any change affects your account,
+                    we'll tell you the price and what changes, and you decide whether to continue.
                   </p>
                 </div>
               </div>
@@ -134,7 +133,7 @@ export default function PricingPage() {
             </div>
 
             <p className="mt-5 text-center text-[13.5px] text-subtle">
-              Free to start · No card · You approve every move
+              Free to start · No card · Read-only access
             </p>
           </div>
 
