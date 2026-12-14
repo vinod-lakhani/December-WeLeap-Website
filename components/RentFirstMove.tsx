@@ -25,6 +25,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { rentFirstMove } from '@/lib/rent';
+import { ToolBlindSpots } from '@/components/ToolBlindSpots';
 
 export interface RentFirstMoveProps {
   /** Low end of their rent range — the cheaper lease. */
@@ -71,10 +72,24 @@ export function RentFirstMove({
           </div>
         )}
 
-        <p className="text-sm text-gray-700">
-          That&apos;s the whole decision. Left alone it disappears into everyday spending. WeLeap gives it a job
-          first.
-        </p>
+        {/* Dec 14 (audit 10, 11.2, 13): was "That's the whole decision. Left
+            alone it disappears into everyday spending. WeLeap gives it a job
+            first." It isn't the whole decision: the range came from salary and
+            city alone. Saying what it left out is the reason to save it. The
+            tool's optional debt field is why debt is not in the list. */}
+        <ToolBlindSpots
+          used="your salary and city"
+          items={[
+            'what you already spend each month',
+            'what you have saved for move-in costs',
+            'whether your job matches your 401(k)',
+          ]}
+          consequence={
+            leapMonthly > 0
+              ? `Any of these can change where the ${formatCurrency(leapMonthly)} should go first.`
+              : 'Any of these can change what rent is really safe for you.'
+          }
+        />
 
         <div>
           <Button
@@ -87,11 +102,14 @@ export function RentFirstMove({
                 comparison table on /tools distancing itself from. This
                 completes the sentence directly above it and leaves the loop
                 open: the tool found the money, the app decides where it goes. */}
-            {leapMonthly > 0
-              ? `Show me where my ${formatCurrency(leapMonthly)}/mo should go →`
-              : 'Create my free account →'}
+            {/* Dec 14: "Show me where my $X/mo should go" before the box above
+                existed. Now the button completes the box: save what the tool
+                has, add what it couldn't see. */}
+            Save my numbers and fill in the rest →
           </Button>
-          <p className="mt-2 text-xs text-gray-600">Free · 2 minutes · No credit card.</p>
+          {/* "No bank needed to start": the app's bank step can be skipped
+              (Dec 13 release), and a bank link is the step cold visitors fear. */}
+          <p className="mt-2 text-xs text-gray-600">Free · No bank needed to start · No credit card.</p>
         </div>
       </CardContent>
     </Card>
