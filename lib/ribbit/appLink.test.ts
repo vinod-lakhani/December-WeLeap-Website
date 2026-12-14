@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitPlanParams, ribbitStoreLink, type AppReason } from './appLink'
+import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitPlanParams, ribbitStoreLink, type AppReason } from './appLink'
 
 describe('the chat-to-app link contract', () => {
   it('carries the rent plan as the app reads it, and leaves out what was not given', () => {
@@ -121,7 +121,7 @@ describe('phones go to the store (Nov 4)', () => {
   it('says the app in the note, never the plan, in plain words', () => {
     for (const note of Object.values(STORE_ASK.note)) {
       expect(note).not.toMatch(/\u2014|Leap|Ribbit|plan/i)
-      expect(note).toMatch(/^Free (iPhone|Android) app\./)
+      expect(note).toMatch(/^Free (iPhone|Android|web) app\./)
     }
   })
 
@@ -135,7 +135,7 @@ describe('phones go to the store (Nov 4)', () => {
     { ask: { label: 'Get my plan', why: 'benefit', quiet: true }, phone: 'Get my plan' },
     { ask: { label: 'A future ask', why: 'rent_answer' }, phone: 'A future ask' },
   ]
-  for (const destination of ['app_store', 'google_play'] as const) {
+  for (const destination of ['app_store', 'google_play', 'web'] as const) {
     for (const { ask, phone } of ASKS) {
       it(`${destination}: ${ask.why} reads "${phone}" with the store's note`, () => {
         const shown = phoneAsk(ask, destination)
@@ -157,11 +157,27 @@ describe('phones go to the store (Nov 4)', () => {
 })
 
 describe('where a phone\'s ask goes: the store (Dec 12)', () => {
-  it('every flow goes to the store on phones; desktop is always the web app', () => {
+  it('every flow goes to the store on phones; desktop goes to the web app with the same view (Dec 14)', () => {
     for (const flow of ['rent', 'offer', 'startup', 'money', 'paycheck', null] as const) {
       expect(askRoute(flow, 'app_store')).toEqual({ view: 'store', to: 'app_store' })
       expect(askRoute(flow, 'google_play')).toEqual({ view: 'store', to: 'google_play' })
-      expect(askRoute(flow, 'web')).toEqual({ view: 'web', to: 'web' })
+      expect(askRoute(flow, 'web')).toEqual({ view: 'store', to: 'web' })
     }
+  })
+})
+
+describe('desktop goes to the production web app (Dec 14)', () => {
+  it('links to weleap.app with attribution only, never the plan numbers', () => {
+    const facts = { salary: 85000, takeHomeFrom: 'salary', takeHomeMonthly: 5400, stateCode: 'TX', place: 'Austin', pick: 1600 } as never
+    const url = new URL(ribbitAppLink(facts, 'rent', 'plan_preview', 'thread-1', undefined, 'home'))
+    expect(url.origin).toBe('https://weleap.app')
+    expect(url.pathname).toBe('/react/')
+    expect(Object.fromEntries(['src', 'why', 'rt', 'flow', 'source'].map((k) => [k, url.searchParams.get(k)]))).toEqual({
+      src: 'ribbit_chat', why: 'plan_preview', rt: 'thread-1', flow: 'rent', source: 'home',
+    })
+    for (const k of ['salary', 'takehome', 'state', 'city', 'rent']) expect(url.searchParams.has(k)).toBe(false)
+  })
+  it('"Open my plan" opens the production app too', () => {
+    expect(new URL(ribbitOpenPlanLink()).origin).toBe('https://weleap.app')
   })
 })
