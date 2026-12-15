@@ -33,6 +33,10 @@ describe('matching the pitch to the ad', () => {
     expect(pitchFor({ utm_campaign: 'budget_l3x' })).toBe(DEFAULT_PITCH)
   })
 
+  it('gives a kid forwarded from /parents the paycheck pitch the note promised', () => {
+    expect(pitchFor({ utm_content: 'parent_fwd', utm_campaign: 'parents_holiday' }).headline).toBe(PAYCHECK)
+  })
+
   it('falls back for a visit with no tags at all', () => {
     expect(pitchFor({})).toBe(DEFAULT_PITCH)
     expect(pitchFor(undefined)).toBe(DEFAULT_PITCH)

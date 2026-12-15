@@ -135,6 +135,9 @@ export const PRODUCT_PAGES = {
 export function productPageFor(utm: StoreUtm): string {
   const u = cleanUtm(utm);
   if (u.utm_source === 'meta') return PRODUCT_PAGES.metaPaycheck;
+  // A kid opening the link a parent sent from /parents: the note promises the
+  // paycheck split, so the store page should show it (added 15 Dec 2026).
+  if (u.utm_source === 'parent_fwd') return PRODUCT_PAGES.metaPaycheck;
   if (u.utm_source === 'chatgpt' && /paycheck/.test(u.utm_content ?? '')) return PRODUCT_PAGES.metaPaycheck;
   return '';
 }
