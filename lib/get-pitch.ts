@@ -82,7 +82,10 @@ const THEMES: ReadonlyArray<{ match: RegExp; pitch: GetPitch }> = [
   // name no theme, so it is listed by name. New paycheck creatives should put
   // "paycheck" in utm_content and need no edit here. The old lookalike tag
   // (lal1 / L3) is deliberately not matched: that campaign has ended.
-  { match: /paycheck|\bget_l3\b/, pitch: PAYCHECK_PITCH },
+  // `parent_fwd` is the link a parent sends from /parents (lib/parents.ts):
+  // the note it travels with promises the paycheck split, so the kid lands on
+  // that promise rather than the generic one.
+  { match: /paycheck|\bget_l3\b|\bparent_fwd\b/, pitch: PAYCHECK_PITCH },
 ]
 
 /**

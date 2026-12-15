@@ -114,6 +114,8 @@ describe('custom product pages', () => {
 
   it('leaves every other source on the default listing', () => {
     expect(productPageFor({ utm_source: 'google' })).toBe('')
+    // Forwarded by a parent from /parents: the note promises the paycheck split.
+    expect(productPageFor({ utm_source: 'parent_fwd', utm_content: 'parent_fwd' })).toBe(PRODUCT_PAGES.metaPaycheck)
     expect(productPageFor({ utm_campaign: 'direct' })).toBe('')
     expect(productPageFor({})).toBe('')
   })
