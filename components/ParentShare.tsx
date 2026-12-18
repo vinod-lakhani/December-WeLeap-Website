@@ -16,10 +16,17 @@ type Method = 'native' | 'sms' | 'email' | 'copy_link'
  * offered as Text, Email and Copy, which are plain links that work before
  * hydration.
  *
- * The Meta Lead fires on the tap, not on a completed send: the share sheet and
- * sms: give no reliable signal that anything was sent. It is the event the
- * parent campaign optimizes for, so it is named in content_name to keep it
- * apart from /get's store-tap Lead in Events Manager.
+ * Two events, so the daily read can tell a tap from a send:
+ * - parent_share_clicked fires on every tap (Text, Email, Copy, Share). Text
+ *   and Email only open the parent's own app with the note filled in; we can't
+ *   see whether they press send, so these stay "opened", never "sent".
+ * - parent_share_completed fires only when we know the note left the page: the
+ *   share sheet resolved (the parent picked a target and finished), or the
+ *   clipboard write succeeded.
+ *
+ * The Meta Lead fires on parent_share_completed only, so the parent campaign
+ * optimizes toward parents who actually pass the link on. It is named in
+ * content_name to keep it apart from /get's store-tap Lead in Events Manager.
  */
 export function ParentShare() {
   const [source, setSource] = useState('direct')
@@ -35,16 +42,21 @@ export function ParentShare() {
   const link = kidLink(source)
 
   const record = (method: Method) => {
-    fbq('track', 'Lead', { content_name: 'parent_share' })
     track('parent_share_clicked', { method, parent_source: source })
+  }
+
+  const completed = (method: Method) => {
+    fbq('track', 'Lead', { content_name: 'parent_share' })
+    track('parent_share_completed', { method, parent_source: source })
   }
 
   const onNative = async () => {
     record('native')
     try {
       await navigator.share({ text: KID_NOTE, url: link })
+      completed('native')
     } catch {
-      /* dismissed: the tap is still recorded, the send is not knowable */
+      /* dismissed or failed: the tap is recorded, no send is counted */
     }
   }
 
@@ -52,6 +64,7 @@ export function ParentShare() {
     record('copy_link')
     try {
       await navigator.clipboard.writeText(`${KID_NOTE} ${link}`)
+      completed('copy_link')
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch {
