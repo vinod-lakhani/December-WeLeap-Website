@@ -109,6 +109,19 @@ const nextConfig = {
         destination: '/',
         permanent: true,
       },
+      /**
+       * FOLDED ARTICLES (18 Dec 2026). Six thin /resources articles, none of
+       * them indexed, merged into stronger pages so the site carries no thin
+       * pages. Permanent, unlike pricing-philosophy above: the content now
+       * lives at the destination and is not coming back as its own page. See
+       * lib/articles.ts.
+       */
+      { source: '/resources/emergency-fund-guess', destination: '/resources/emergency-fund', permanent: true },
+      { source: '/resources/psychology-of-spending', destination: '/resources/income-allocation', permanent: true },
+      { source: '/resources/featured-article', destination: '/about', permanent: true },
+      { source: '/resources/traditional-tools-fail', destination: '/about', permanent: true },
+      { source: '/resources/adaptable-money-system', destination: '/about', permanent: true },
+      { source: '/resources/awareness-to-action', destination: '/about', permanent: true },
       {
         // The rent and offer text pilots' paid landings, retired Nov 16 2026 (texting moved to app users). Old ads and
         // shared links land in the chat for the same tool; the query (campaign, UTMs) carries over.

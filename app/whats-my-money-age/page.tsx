@@ -103,8 +103,8 @@ const RELATED: readonly RelatedTool[] = [
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/traditional-tools-fail',
-    why: 'Money age is deliberately not a budget. This is the argument for why the familiar tools leave the question it answers unasked.',
+    href: '/resources/financial-autopilot',
+    why: 'Your saving rate is the part of money age you control, and it only counts if it keeps happening. Which moves to automate so it does.',
   },
 ]
 

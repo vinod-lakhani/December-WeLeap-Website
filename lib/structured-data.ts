@@ -253,6 +253,7 @@ export function articleSchema(article: Article) {
     isPartOf: { '@id': SITE_ID },
     inLanguage: 'en-US',
     ...(article.datePublished ? { datePublished: article.datePublished } : {}),
+    ...(article.dateModified ? { dateModified: article.dateModified } : {}),
   }
 }
 

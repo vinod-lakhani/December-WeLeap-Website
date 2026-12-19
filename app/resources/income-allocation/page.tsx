@@ -10,6 +10,13 @@ import { TYPOGRAPHY } from "@/lib/layout-constants"
 import { cn } from "@/lib/utils"
 import { ArticleJsonLd } from '@/components/ArticleJsonLd'
 
+/**
+ * /resources/income-allocation.
+ *
+ * 18 Dec 2026: the priority order from "Savings Allocation"
+ * (/resources/psychology-of-spending, which now 308s here) is folded in as the
+ * order to fill the growth bucket in.
+ */
 export const metadata: Metadata = {
   title: 'Where should your income actually go?',
   description:
@@ -162,6 +169,43 @@ export default function IncomeAllocationPage() {
               <p>
                 By prioritizing this bucket, you're not just saving; you're building a foundation for a more secure and
                 prosperous future. You're catching up and building momentum.
+              </p>
+
+              <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-8 md:mt-10 mb-4")}>Which part of the growth bucket comes first</h3>
+
+              <p>
+                When there isn't enough for everything in it at once, which is most months, fill it in this order:
+              </p>
+
+              <ol className={cn("list-decimal pl-5 md:pl-6 space-y-2", TYPOGRAPHY.body, "text-gray-700")}>
+                <li>
+                  <strong>Emergency fund.</strong> At least a starter buffer first, so the next surprise bill doesn't go
+                  on a credit card. The{' '}
+                  <Link href="/resources/emergency-fund" className="text-brand-700 hover:text-brand-800 underline">
+                    emergency fund guide
+                  </Link>{' '}
+                  covers how big it should be.
+                </li>
+                <li>
+                  <strong>High-interest debt.</strong> Any card or loan charging more than about 10% APR. Paying it
+                  down earns you that rate, guaranteed, which no investment reliably does.
+                </li>
+                <li>
+                  <strong>Your employer&apos;s 401(k) match.</strong> Contribute at least enough to get the full match.
+                  It is part of your pay, and it is only paid if you put money in.
+                </li>
+                <li>
+                  <strong>Long-term investing.</strong> A Roth IRA, more in the 401(k), or a brokerage account, once the
+                  three above are covered.
+                </li>
+              </ol>
+
+              <p>
+                The{' '}
+                <Link href="/how-should-i-split-my-paycheck" className="text-brand-700 hover:text-brand-800 underline">
+                  Money Plan
+                </Link>{' '}
+                calculator puts your own paycheck through this order.
               </p>
 
               <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>Putting the System into Action</h2>

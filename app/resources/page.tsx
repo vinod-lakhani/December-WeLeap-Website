@@ -58,11 +58,11 @@ export default function ResourcesPage() {
                       <span className="bg-white/20 text-white px-3 py-1 rounded-full text-sm font-medium">
                         Featured
                       </span>
-                      <span className={cn(TYPOGRAPHY.subtext, "text-subtle")}>
+                      <span className={cn(TYPOGRAPHY.subtext, "text-white/80")}>
                         {FEATURED_ARTICLE.readMinutes} min read
                       </span>
                     </div>
-                    <div className={cn(TYPOGRAPHY.subtext, "text-subtle mb-4")}>By {FEATURED_ARTICLE.author}</div>
+                    <div className={cn(TYPOGRAPHY.subtext, "text-white/80 mb-4")}>By {FEATURED_ARTICLE.author}</div>
                     <h2 className={cn(TYPOGRAPHY.h2, "text-white mb-4 group-hover:underline")}>
                       {FEATURED_ARTICLE.title}
                     </h2>
@@ -79,14 +79,20 @@ export default function ResourcesPage() {
                       </span>
                     </Button>
                   </div>
-                  <div className="relative min-h-[200px] md:min-h-[300px] lg:min-h-[400px]">
+                  <div className="relative min-h-[200px] md:min-h-[300px] lg:min-h-[400px] bg-[#f2f7f3]">
+                    {/* The featured article's own image. This was hardcoded to the
+                        founder story's photo, which outlived the article when
+                        it folded into /about. Decorative: the title beside it
+                        is the link text. Contained, not cropped: the negotiation
+                        article's image is a text graphic, and the background
+                        is its own (#f2f7f3), so it reads as one panel. */}
                     <Image
-                      src="/images/financial-growth.jpeg"
-                      alt="Plant growing from coins, symbolizing financial growth"
+                      src={FEATURED_ARTICLE.image}
+                      alt=""
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 600px"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="absolute inset-0 w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                 </div>

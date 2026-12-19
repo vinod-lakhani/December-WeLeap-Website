@@ -150,8 +150,8 @@ const RELATED: readonly RelatedTool[] = [
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/psychology-of-spending',
-    why: 'Every figure above assumes the monthly amount keeps arriving. This is about making it arrive without the month feeling worse, which is what decides whether it keeps happening.',
+    href: '/resources/income-allocation',
+    why: 'Before the monthly amount goes to the long term: a buffer, any high-interest debt and your employer match come first, and this is why.',
   },
   {
     href: '/resources/financial-autopilot',

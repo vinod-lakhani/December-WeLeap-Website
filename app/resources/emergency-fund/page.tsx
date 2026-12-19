@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { DEFAULT_OG_IMAGE } from '@/lib/og-image'
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -9,15 +9,29 @@ import { PageShell, Section, Container, SiteFooter } from "@/components/layout"
 import { TYPOGRAPHY } from "@/lib/layout-constants"
 import { cn } from "@/lib/utils"
 import { ArticleJsonLd } from '@/components/ArticleJsonLd'
+import { ArticleByline } from '@/components/ArticleByline'
+
+/**
+ * /resources/emergency-fund.
+ *
+ * Refreshed 18 Dec 2026: the answer comes first (three to six months of
+ * essentials, starting with $500) with the Emergency Fund Target calculator
+ * linked straight after it, and "Stop guessing your emergency fund"
+ * (/resources/emergency-fund-guess, which now 308s here) folded in as the
+ * section on why the rule is only a starting point and how many months your
+ * savings cover now.
+ */
+
+const DESCRIPTION =
+  'Three to six months of essential expenses, starting with $500. How to set your own number, how many months your savings cover now, and where to keep it.'
 
 export const metadata: Metadata = {
   title: 'The emergency fund, properly explained',
-  description:
-    'What it is for, how big it should be, where to keep it, and when to stop adding to it.',
+  description: DESCRIPTION,
   alternates: { canonical: '/resources/emergency-fund' },
   openGraph: {
     title: 'The emergency fund, properly explained | WeLeap',
-    description: 'What it is for, how big it should be, where to keep it, and when to stop adding to it.',
+    description: DESCRIPTION,
     url: '/resources/emergency-fund',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -36,28 +50,20 @@ export default function EmergencyFundPage() {
             Back to Resources
           </Link>
 
-          <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              Sep 30, 2025
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              10 min read
-            </div>
-            <div className="flex items-center gap-1">
-              <User className="w-4 h-4" />
-              Vinod Lakhani
-            </div>
-          </div>
+          <ArticleByline href="/resources/emergency-fund" />
 
           <h1 className={cn(TYPOGRAPHY.h1, "text-gray-900 mb-4 md:mb-6")}>
             Building Your Emergency Fund: A Step-by-Step Guide
           </h1>
 
-          <p className={cn(TYPOGRAPHY.body, "text-gray-600 leading-relaxed mb-6 md:mb-8")}>
-            Stop living paycheck to paycheck. Learn how to build a financial safety net that protects you from life's
-            unexpected curveballs.
+          <p className={cn(TYPOGRAPHY.body, "text-gray-700 leading-relaxed mb-6 md:mb-8")}>
+            <strong>Aim for three to six months of essential expenses, and start with a $500 starter fund.</strong> A
+            better way to set your number is to ask how many months you could cover if your paycheck stopped. The
+            free{' '}
+            <Link href="/how-much-emergency-fund-do-i-need" className="text-brand-700 hover:text-brand-800 underline">
+              Emergency Fund Target
+            </Link>{' '}
+            calculator works that out from your own costs.
           </p>
 
           <div className="my-6 md:my-8">
@@ -154,6 +160,36 @@ export default function EmergencyFundPage() {
                   </p>
                 </div>
               </div>
+
+              <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>
+                Why &quot;three to six months&quot; is only a starting point
+              </h2>
+
+              <p>
+                The rule is repeated so often that it feels settled, but it says nothing about you. Two things decide
+                your real number: how secure your income is, and how much your essentials cost each month. With a
+                steady salary and low fixed costs, the low end can be enough. If you are paid hourly or on commission,
+                support someone else, or work in a field where finding a new job takes months, aim higher.
+              </p>
+
+              <p>
+                It helps to think of the fund as time rather than money: how long you could keep paying the essentials
+                if your paycheck stopped. A dollar target on its own doesn&apos;t tell you whether you are moving fast
+                enough or what to do this month. A number of months does.
+              </p>
+
+              <h3 className={cn(TYPOGRAPHY.h3, "text-gray-900 mb-4")}>How many months do your savings cover now?</h3>
+
+              <p>
+                Divide what you have saved by your essential monthly expenses. $4,500 saved against $1,800 a month of
+                essentials is 2.5 months. That one figure tells you which level above you have reached and how far you
+                are from your target.
+              </p>
+
+              <p>
+                Then turn the gap into a monthly amount. With a four-month target of $7,200 and $4,500 saved, the gap
+                is $2,700: $225 a month gets you there in a year.
+              </p>
 
               <h2 className={cn(TYPOGRAPHY.h2, "text-gray-900 mt-8 md:mt-10 mb-4")}>Step-by-Step: Building Your Emergency Fund</h2>
 

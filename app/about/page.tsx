@@ -72,6 +72,16 @@ export default function AboutPage() {
               <p className={cn(TYPOGRAPHY.subtext, "md:text-lg text-gray-700 leading-relaxed")}>
                 We didn't start WeLeap because we saw a gap in the market. We started it because we saw a gap in support for our kids. As parents of Gen Z daughters, we've watched smart, motivated young adults struggle with money, not because they lack discipline, but because the system wasn't built for them. It's built around profits, not people. WeLeap exists to change that.
               </p>
+              {/* "Why We Built WeLeap" and the three articles on the same theme
+                  (/resources/featured-article, traditional-tools-fail,
+                  adaptable-money-system, awareness-to-action) folded into this
+                  card on 18 Dec 2026; their routes 308 here. */}
+              <p className={cn(TYPOGRAPHY.subtext, "md:text-lg text-gray-700 leading-relaxed mt-4")}>
+                From recent grads to working professionals, we kept hearing the same thing: &quot;I make decent money, but I still feel broke.&quot; The tools they had tracked their spending, color-coded it and showed a pie chart of where the money went. Then they stopped. Seeing where your money went doesn't tell you what to do next, and a rigid budget breaks the first month life doesn't go to plan.
+              </p>
+              <p className={cn(TYPOGRAPHY.subtext, "md:text-lg text-gray-700 leading-relaxed mt-4")}>
+                So WeLeap does the analysis and names the one move worth making next, with the arithmetic shown, and adjusts when your month changes. You decide whether to make it; nothing happens to your money without your approval. It's free during early access, and we plan to charge a simple subscription. We don't run ads or sell your data, and if we ever add a paid partnership or referral arrangement, we'll disclose it clearly.
+              </p>
             </div>
           </div>
         </Container>

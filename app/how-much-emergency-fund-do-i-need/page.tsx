@@ -132,10 +132,6 @@ const RELATED: readonly RelatedTool[] = [
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/emergency-fund-guess',
-    why: 'Most people carry a rough idea rather than a figure. This is the case for replacing the guess with a target, which is what the calculator above produces.',
-  },
-  {
     href: '/resources/emergency-fund',
     why: 'A target is the easy half. This walks through funding one from a standing start, including where the monthly contribution realistically comes from.',
   },

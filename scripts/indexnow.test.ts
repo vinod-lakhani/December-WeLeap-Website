@@ -28,6 +28,12 @@ describe('IndexNow', () => {
     expect(changedUrls(next, prev)).toEqual(['https://www.weleap.ai/b', 'https://www.weleap.ai/c'])
   })
 
+  it('sends URLs that left the sitemap, such as a page that now redirects', () => {
+    const prev = parseSitemap(xml([['https://www.weleap.ai/a', '2026-12-01'], ['https://www.weleap.ai/gone', '2026-03-21']]))
+    const next = parseSitemap(xml([['https://www.weleap.ai/a', '2026-12-01']]))
+    expect(changedUrls(next, prev)).toEqual(['https://www.weleap.ai/gone'])
+  })
+
   it('sends everything when there is no previous sitemap', () => {
     const next = parseSitemap(xml([['https://www.weleap.ai/a', '2026-12-01'], ['https://www.weleap.ai']]))
     expect(changedUrls(next, null)).toEqual(['https://www.weleap.ai/a', 'https://www.weleap.ai'])

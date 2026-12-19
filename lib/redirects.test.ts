@@ -1,6 +1,9 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import config from '../next.config.mjs'
+import { ARTICLES } from './articles'
 import { FREE_TOOLS } from './tools'
 
 /**
@@ -94,5 +97,56 @@ describe('short tool aliases', () => {
 
   it('has exactly one alias per tool', () => {
     expect(SHORT_ALIASES).toHaveLength(FREE_TOOLS.length)
+  })
+})
+
+/**
+ * The six /resources articles folded into stronger pages on 18 Dec 2026.
+ *
+ * A fold has three halves that can drift apart: the redirect, the deleted
+ * route, and every link that still points at the old address. A link left
+ * behind costs a redirect hop on every click and tells crawlers the old URL
+ * is still part of the site.
+ */
+const FOLDED = {
+  '/resources/emergency-fund-guess': '/resources/emergency-fund',
+  '/resources/psychology-of-spending': '/resources/income-allocation',
+  '/resources/featured-article': '/about',
+  '/resources/traditional-tools-fail': '/about',
+  '/resources/adaptable-money-system': '/about',
+  '/resources/awareness-to-action': '/about',
+} as const
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name)
+    if (statSync(full).isDirectory()) return sourceFiles(full)
+    return /\.(ts|tsx)$/.test(name) ? [full] : []
+  })
+}
+
+describe('folded articles', () => {
+  const entries = Object.entries(FOLDED)
+
+  it.each(entries)('%s 308s to %s', (source, destination) => {
+    expect(bySource.get(source)?.destination).toBe(destination)
+    expect(bySource.get(source)?.permanent).toBe(true)
+  })
+
+  it.each(entries)('%s is gone: no route, no card, no sitemap entry', (source) => {
+    expect(existsSync(path.join(process.cwd(), 'app', source))).toBe(false)
+    expect(ARTICLES.map((a) => a.href)).not.toContain(source)
+  })
+
+  it.each(entries)('%s lands on a page that exists', (_source, destination) => {
+    expect(existsSync(path.join(process.cwd(), 'app', destination, 'page.tsx'))).toBe(true)
+  })
+
+  it('nothing in app/ or components/ still links to a folded address', () => {
+    const quoted = new RegExp(`['"\`](${Object.keys(FOLDED).join('|')})['"\`]`)
+    const offenders = [...sourceFiles('app'), ...sourceFiles('components')].filter((f) =>
+      quoted.test(readFileSync(f, 'utf8')),
+    )
+    expect(offenders).toEqual([])
   })
 })

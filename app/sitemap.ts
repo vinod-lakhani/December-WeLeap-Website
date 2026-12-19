@@ -27,11 +27,11 @@ const CORE: {
   updated: string
 }[] = [
   { path: '/', priority: 1.0, freq: 'weekly', updated: '2026-11-29' },
-  { path: '/tools', priority: 0.9, freq: 'weekly', updated: '2026-12-04' },
+  { path: '/tools', priority: 0.9, freq: 'weekly', updated: '2026-12-18' },
   { path: '/pricing', priority: 0.7, freq: 'monthly', updated: '2026-12-04' },
-  { path: '/about', priority: 0.5, freq: 'monthly', updated: '2026-12-05' },
+  { path: '/about', priority: 0.5, freq: 'monthly', updated: '2026-12-18' },
   { path: '/methodology', priority: 0.5, freq: 'monthly', updated: METHODOLOGY_UPDATED },
-  { path: '/resources', priority: 0.6, freq: 'weekly', updated: '2026-10-28' },
+  { path: '/resources', priority: 0.6, freq: 'weekly', updated: '2026-12-18' },
   // Higher than the legal pages: this is the App Store support URL and the
   // page people reach by searching "weleap support", so it has to be findable.
   { path: '/support', priority: 0.6, freq: 'monthly', updated: '2026-09-22' },
@@ -78,7 +78,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...ARTICLES.map((a) => ({
       url: `${SITE}${a.href}`,
-      ...(a.datePublished ? { lastModified: a.datePublished } : {}),
+      // The last rewrite if there was one, so a refreshed article reads as
+      // changed to IndexNow and Google; otherwise the publish date.
+      ...((a.dateModified ?? a.datePublished) ? { lastModified: a.dateModified ?? a.datePublished! } : {}),
       changeFrequency: 'monthly' as const,
       priority: 0.4,
     })),
