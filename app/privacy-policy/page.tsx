@@ -27,7 +27,7 @@ export default function PrivacyPolicyPage() {
       <Section variant="brand" className="text-center" isHero>
         <Container maxWidth="narrow">
           <h1 className={cn(TYPOGRAPHY.h1, "text-white mb-3 md:mb-4")}>Privacy Policy</h1>
-          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: December 10, 2026</p>
+          <p className={cn(TYPOGRAPHY.subtext, "text-white/85")}>Effective Date: December 19, 2026</p>
         </Container>
       </Section>
 
@@ -124,6 +124,12 @@ export default function PrivacyPolicyPage() {
                   We may share information with trusted service providers that help us operate WeLeap, such as account connection providers, hosting providers, analytics providers, advertising measurement providers, customer support tools, SMS providers, and email delivery providers. We use PostHog and Google Analytics to understand how the product is used and improve it. We also use the Meta Pixel and Google Ads conversion tracking on our marketing pages to measure which ads bring people to WeLeap; these set cookies and report back to Meta and Google that an action such as a sign-up happened. We do not use them to build advertising audiences from your financial data, and no information you enter into a WeLeap calculator or connect through a financial account is sent to them. If you install the WeLeap iOS app from a Google ad, the app uses Google&rsquo;s on-device conversion measurement to tell whether that ad led to your sign-up: your email address is hashed on your device and is not sent to Google in readable form, and it is not used to build advertising audiences or to track you across other companies&rsquo; apps and websites.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
+                  <strong>App install attribution.</strong> Our iPhone and Android apps use AppsFlyer, a mobile measurement service, to learn which ad, creator or partner link led someone to install WeLeap, and whether they then finished setting up the app or connected a bank account. AppsFlyer receives device and app information (such as device model, operating system, IP address and app version), an install ID it creates, your WeLeap user ID (a random code, not your name or email address), and the fact that you finished setup or connected an account. It never receives your financial data, your email address, your phone number, or anything you enter into a calculator or tell Ribbit. When a partner sent you to WeLeap, AppsFlyer may tell that partner that an install, setup or account connection happened so we can pay them; partners do not receive your name, contact details or financial data.
+                </p>
+                <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
+                  On iPhone, after you finish setting up, the app asks whether you allow tracking. If you choose Allow, AppsFlyer may use Apple&rsquo;s advertising identifier to match your install to the ad or link you tapped. If you choose Ask App Not to Track, it does not receive that identifier and we only see totals. You can change this at any time in your iPhone&rsquo;s Settings under Privacy &amp; Security, then Tracking. On Android, the app does not collect Google&rsquo;s advertising ID; AppsFlyer uses Google Play&rsquo;s install referrer, which only records the link that led to the install.
+                </p>
+                <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   <strong>Advertising audiences.</strong> We may share your email address with advertising platforms such as Meta so they can show our ads to people similar to our users (a &ldquo;lookalike&rdquo; audience) and avoid showing them to people who already use WeLeap. Your email address is hashed (turned into an unreadable code) before the platform matches it to its own accounts, and under the platform&rsquo;s terms the list is used only for that matching for our ads. We never share your mobile phone number, your financial data (such as balances or transactions), or anything you enter into a calculator or tell Ribbit for this purpose. You can opt out at any time; see <strong>Your Rights and Choices</strong>.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
@@ -141,7 +147,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className={cn(TYPOGRAPHY.h3, "text-gray-900 mt-6 md:mt-8 mb-3 md:mb-4")}>What We Don't Do</h2>
                 <ul className={cn("list-disc pl-5 md:pl-6 space-y-2", TYPOGRAPHY.subtext, "text-gray-700")}>
                   <li>We do not sell your personal information.</li>
-                  <li>We do not retarget you with ads based on what you do in WeLeap. We never use your financial data, your phone number, or anything you enter into a calculator or tell Ribbit to target ads. The only advertising use of your information is the email-based audiences described above, which you can opt out of.</li>
+                  <li>We do not retarget you with ads based on what you do in WeLeap. We never use your financial data, your phone number, or anything you enter into a calculator or tell Ribbit to target ads. Apart from measuring which ads and partners bring people to WeLeap, as described above, the only advertising use of your information is the email-based audiences, which you can opt out of.</li>
                   <li>We do not access your financial accounts without your permission.</li>
                   <li>We do not sell your financial data.</li>
                   <li>We do not share your financial data with third parties for their own marketing purposes.</li>
@@ -214,7 +220,7 @@ export default function PrivacyPolicyPage() {
                   <li><strong>Right to non-discrimination:</strong> we will not deny you service, charge you a different price, or give you a lower quality of service for exercising any of these rights.</li>
                 </ul>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
-                  <strong>Categories we collect.</strong> In the past 12 months we may have collected identifiers (such as name, email address and phone number), commercial and financial information (such as account balances and transactions, where you have connected an account), internet and network activity (such as how you interact with our site and app), and inferences drawn from that information to produce your plan and recommendations. We may share identifiers (your email address) with advertising platforms for cross-context behavioral advertising. We do not share financial information, phone numbers or inferences for that purpose. The sources, purposes and recipients are described in the sections above.
+                  <strong>Categories we collect.</strong> In the past 12 months we may have collected identifiers (such as name, email address, phone number and device or app identifiers), commercial and financial information (such as account balances and transactions, where you have connected an account), internet and network activity (such as how you interact with our site and app), and inferences drawn from that information to produce your plan and recommendations. We may share identifiers (your email address) with advertising platforms for cross-context behavioral advertising. We do not share financial information, phone numbers or inferences for that purpose. The sources, purposes and recipients are described in the sections above.
                 </p>
                 <p className={cn(TYPOGRAPHY.subtext, "text-gray-700")}>
                   <strong>How to exercise these rights.</strong> Use the in-app controls where they exist, or email{' '}
