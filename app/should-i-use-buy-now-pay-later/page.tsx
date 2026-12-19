@@ -157,8 +157,8 @@ const OPTIONS = [
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/awareness-to-action',
-    why: 'The calculator settles one purchase. This is the pattern underneath it: why reviewing spending after the fact so rarely changes the next decision.',
+    href: '/resources/the-rent-check-panic',
+    why: 'A pay-in-four plan is four bills you have already agreed to. This is what happens when committed payments land before the money does, and how to see it coming.',
   },
 ]
 

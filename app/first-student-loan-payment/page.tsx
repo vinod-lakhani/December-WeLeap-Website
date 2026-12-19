@@ -90,8 +90,8 @@ const RELATED: readonly RelatedTool[] = [
 
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/featured-article',
-    why: 'Why a clear answer to "what do I do next" is so rarely available at the moment you actually need it.',
+    href: '/resources/credit-score-myths',
+    why: 'Your first loan payment is also the start of a payment history. What actually moves a credit score, and the advice about it that is quietly wrong.',
   },
 ]
 

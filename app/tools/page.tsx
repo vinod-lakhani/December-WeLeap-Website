@@ -85,12 +85,8 @@ function HubBreadcrumb() {
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/traditional-tools-fail',
-    why: 'Why every tool above answers one question and stops, instead of being a budget. This is the argument the whole set is built on.',
-  },
-  {
-    href: '/resources/awareness-to-action',
-    why: 'A calculator hands you a number. This is about the harder part: what has to change once you have it.',
+    href: '/resources/financial-autopilot',
+    why: 'A calculator hands you a number once. This is about making the decision stick: which money moves to automate so they keep happening.',
   },
   {
     href: '/resources/income-allocation',

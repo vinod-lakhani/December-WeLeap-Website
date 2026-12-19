@@ -124,8 +124,8 @@ const RELATED_READING: readonly RelatedArticle[] = [
     why: 'The same order in longer form: why each step sits where it does, rather than simply what the order is.',
   },
   {
-    href: '/resources/adaptable-money-system',
-    why: 'The plan above assumes this month resembles the next one. This is what to do when it does not, which is most of the time.',
+    href: '/resources/financial-autopilot',
+    why: 'A split only works if it happens every payday without you. Which parts to automate, and which to keep deciding by hand.',
   },
 ]
 

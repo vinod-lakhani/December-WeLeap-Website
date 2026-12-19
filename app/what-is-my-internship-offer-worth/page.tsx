@@ -92,8 +92,8 @@ const RELATED: readonly RelatedTool[] = [
 
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/featured-article',
-    why: 'Why a clear answer to "what do I do next" is so rarely available at the moment you actually need it.',
+    href: '/resources/negotiate-your-offer',
+    why: 'Intern pay is often fixed for the whole program, but housing, relocation and travel often are not. What to ask for, and how to ask without risking the offer.',
   },
 ]
 

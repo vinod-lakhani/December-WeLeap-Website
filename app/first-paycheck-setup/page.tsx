@@ -138,8 +138,8 @@ const RELATED: readonly RelatedTool[] = [
  */
 const RELATED_READING: readonly RelatedArticle[] = [
   {
-    href: '/resources/featured-article',
-    why: 'The reasoning behind this tool and the rest of them: why a clear answer to "what do I do next" is so rarely available at the moment you actually need it.',
+    href: '/resources/income-allocation',
+    why: 'Once the forms are in, the take-home that lands needs an order: the fixed bills, then a buffer, any high-interest debt and the match, then the rest.',
   },
 ]
 

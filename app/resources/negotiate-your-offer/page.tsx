@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { ArrowLeft, Calendar, Clock, User } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -8,6 +8,7 @@ import { PageShell, Section, Container, SiteFooter } from "@/components/layout"
 import { TYPOGRAPHY } from "@/lib/layout-constants"
 import { cn } from "@/lib/utils"
 import { ArticleJsonLd } from '@/components/ArticleJsonLd'
+import { ArticleByline } from '@/components/ArticleByline'
 
 /**
  * /resources/negotiate-your-offer — the how-to the offer tool links to.
@@ -23,6 +24,10 @@ import { ArticleJsonLd } from '@/components/ArticleJsonLd'
  * and practical. No statistics — there is no source for "X% of employers
  * expect a counter" good enough to print — and the one worked figure below is
  * arithmetic anybody can check.
+ *
+ * Refreshed 18 Dec 2026: an answer-first opening (the question is "should I
+ * ask?", so the first words say yes), and links up top and through the piece
+ * to the offer, internship and first paycheck tools.
  */
 
 const DESCRIPTION =
@@ -53,24 +58,20 @@ export default function NegotiateYourOfferPage() {
             Back to Resources
           </Link>
 
-          <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-4 h-4" />
-              Oct 28, 2026
-            </div>
-            <div className="flex items-center gap-1">
-              <Clock className="w-4 h-4" />
-              5 min read
-            </div>
-            <div className="flex items-center gap-1">
-              <User className="w-4 h-4" />
-              Vinod Lakhani
-            </div>
-          </div>
+          <ArticleByline href="/resources/negotiate-your-offer" />
 
-          <h1 className={cn(TYPOGRAPHY.h1, "text-gray-900 mb-6 md:mb-8")}>
+          <h1 className={cn(TYPOGRAPHY.h1, "text-gray-900 mb-4 md:mb-6")}>
             Your first offer isn&apos;t the last number. Here&apos;s how to ask for more.
           </h1>
+
+          <p className={cn(TYPOGRAPHY.body, "text-gray-700 leading-relaxed mb-6 md:mb-8")}>
+            <strong>Yes, ask.</strong> A polite request for one specific number is ordinary, and employers rarely
+            withdraw an offer over it. Before you ask, run the offer through the free{' '}
+            <Link href="/what-is-my-job-offer-worth" className="text-brand-700 hover:text-brand-800 underline">
+              Offer Letter Analyzer
+            </Link>
+            , so you know what the whole package is worth and not only the base salary.
+          </p>
 
           <div className="my-6 md:my-8">
             <Image
@@ -138,7 +139,11 @@ export default function NegotiateYourOfferPage() {
               <p>
                 Internships are the case where the pay rate is most often fixed for every intern in the program. Ask
                 anyway, politely. If the rate can&apos;t move, ask about housing, relocation or travel, which
-                often can.
+                often can. The{' '}
+                <Link href="/what-is-my-internship-offer-worth" className="text-brand-700 hover:text-brand-800 underline">
+                  Internship Offer Analyzer
+                </Link>{' '}
+                shows what you clear for the term, what housing takes and what you keep, so you can see which of those is worth asking about.
               </p>
 
               <p>
@@ -157,7 +162,13 @@ export default function NegotiateYourOfferPage() {
                 <li><strong>Ask for one specific number.</strong> &quot;Is there flexibility on base?&quot; invites a vague answer. &quot;Could you get to $76,000?&quot; gets a real one.</li>
                 <li><strong>Give one honest reason.</strong> Another offer, the cost of living in the city, or what similar roles pay. Never invent a competing offer. It is easy to check and it ends the conversation if it is.</li>
                 <li><strong>Ask once, then stop.</strong> One clear request, and let them come back. You don&apos;t need to justify it three times.</li>
-                <li><strong>Get the final terms in writing</strong> before you accept.</li>
+                <li>
+                  <strong>Get the final terms in writing</strong> before you accept. Once you have accepted,{' '}
+                  <Link href="/first-paycheck-setup" className="text-brand-700 hover:text-brand-800 underline">
+                    First Paycheck Setup
+                  </Link>{' '}
+                  gives you the numbers for your benefits forms.
+                </li>
               </ol>
 
               <p>Something as short as this is enough:</p>

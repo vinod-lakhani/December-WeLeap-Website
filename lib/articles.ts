@@ -12,10 +12,16 @@
  * copies. This is the single source: /resources renders the cards from it, and
  * each article page emits its own schema from it.
  *
- * `datePublished` is the date printed on the article itself, in ISO form.
- * `featured-article` prints no date and therefore has none here — a null that
- * suppresses `datePublished` in the schema rather than a guess that would put a
- * fabricated publication date in front of Google.
+ * `datePublished` is the date printed on the article itself, in ISO form. A
+ * null suppresses `datePublished` in the schema rather than putting a guessed
+ * publication date in front of Google.
+ *
+ * FOLDED ARTICLES (18 Dec 2026). Six thin, unindexed articles were merged into
+ * stronger pages and their routes 308 to them (next.config.mjs):
+ * emergency-fund-guess into emergency-fund, psychology-of-spending into
+ * income-allocation, and featured-article, traditional-tools-fail,
+ * adaptable-money-system and awareness-to-action into /about. They are gone
+ * from here, so from /resources, the sitemap and every RelatedReading block.
  */
 
 export interface Article {
@@ -29,6 +35,13 @@ export interface Article {
   description: string
   /** ISO 8601 date from the byline printed on the article, or null if it has none. */
   datePublished: string | null
+  /**
+   * ISO date of the last substantive rewrite, shown as "Last updated" in the
+   * byline and sent as the schema's `dateModified` and the sitemap's lastmod.
+   * Omit it until the article is actually revised: the sitemap date is what
+   * tells IndexNow and Google a page changed.
+   */
+  dateModified?: string
   author: string
   /** Reading time in minutes, as stated on the article itself. */
   readMinutes: number
@@ -44,86 +57,19 @@ export interface Article {
 
 export const ARTICLES: readonly Article[] = [
   {
-    href: '/resources/featured-article',
-    title: 'Real Finance for Real Life: Why We Built WeLeap',
-    excerpt:
-      "We didn't set out to build another budgeting app. We built WeLeap because the system is broken, and it's failing the very people it claims to serve.",
-    description: 'A closer look at one money decision worth getting right.',
-    datePublished: '2025-12-18',
-    author: 'Vinod Lakhani',
-    readMinutes: 6,
-    image: '/images/financial-growth.jpeg',
-    category: 'Company',
-    icon: 'TrendingUp',
-    featured: true,
-  },
-  {
     href: '/resources/income-allocation',
     title: 'Income Allocation: The Blueprint to Make Your Paycheck Work Smarter',
     excerpt: 'Tired of feeling behind? Learn the simple system to turn your income into a wealth-building engine.',
     description:
       'Needs, wants and savings is a starting point, not an answer. How to allocate income when you have a surplus.',
     datePublished: '2025-05-03',
+    // The priority order from "Savings Allocation" folded in.
+    dateModified: '2026-12-18',
     author: 'Vinod Lakhani',
     readMinutes: 9,
     image: '/images/income-allocation-resources.jpg',
     category: 'Retirement',
     icon: 'PiggyBank',
-  },
-  {
-    href: '/resources/psychology-of-spending',
-    title: 'Savings Allocation: How to Grow Your Savings Without Feeling the Pinch',
-    excerpt:
-      'Build goals into your plan and let automation make it painless. Learn the priority stack for strategic savings allocation.',
-    description:
-      'Why the same amount feels different depending on how you pay, and what that costs you.',
-    datePublished: '2025-05-09',
-    author: 'Vinod Lakhani',
-    readMinutes: 8,
-    image: '/images/image.png',
-    category: 'Saving',
-    icon: 'PiggyBank',
-  },
-  {
-    href: '/resources/traditional-tools-fail',
-    title: 'Why Traditional Financial Tools Fail Builders',
-    excerpt:
-      'Explore the behavioral patterns that lead to poor financial choices and learn strategies to overcome emotional spending.',
-    description:
-      'Budgeting apps tell you what happened. They almost never tell you what to do next.',
-    datePublished: '2025-05-24',
-    author: 'Vinod Lakhani',
-    readMinutes: 10,
-    image: '/images/traditional-tools-fail.png',
-    category: 'Psychology',
-    icon: 'TrendingUp',
-  },
-  {
-    href: '/resources/adaptable-money-system',
-    title: 'The Adaptable Money System: Stop Budgeting, Start Building',
-    excerpt: 'Why rigid budgets fail and how you can grow wealth with a dynamic approach.',
-    description:
-      'Budgets break the moment life changes. A system that adapts survives the raise, the move and the bad month.',
-    datePublished: '2025-06-14',
-    author: 'Vinod Lakhani',
-    readMinutes: 7,
-    image: '/images/adaptable-money-system-thumbnail.jpg',
-    category: 'Credit',
-    icon: 'CreditCard',
-  },
-  {
-    href: '/resources/awareness-to-action',
-    title: 'From Awareness to Action: Escaping the Passive Budgeting Trap',
-    excerpt:
-      'You checked your budget, saw the pie chart, nodded in recognition, and kept spending the same way. Break free from passive budgeting and turn financial awareness into real action.',
-    description:
-      'Knowing where your money goes changes nothing on its own. What turns awareness into a decision.',
-    datePublished: '2025-07-07',
-    author: 'Vinod Lakhani',
-    readMinutes: 6,
-    image: '/images/awareness-to-action.jpg',
-    category: 'Emergency Planning',
-    icon: 'DollarSign',
   },
   {
     href: '/resources/financial-autopilot',
@@ -159,11 +105,12 @@ export const ARTICLES: readonly Article[] = [
     excerpt:
       "Learn how to build a safety net that protects you from life's unexpected expenses without derailing your financial goals.",
     description:
-      'What it is for, how big it should be, where to keep it, and when to stop adding to it.',
+      'Three to six months of essential expenses, starting with $500. How to set your own number, how many months your savings cover now, and where to keep it.',
     datePublished: '2025-09-30',
+    // Answer-first opening, and "Stop guessing your emergency fund" merged in.
+    dateModified: '2026-12-18',
     author: 'Vinod Lakhani',
-    // The article's own byline says 10; the /resources card used to say 6.
-    readMinutes: 10,
+    readMinutes: 11,
     image: '/safety-net-financial-security.jpg',
     category: 'Emergency Planning',
     icon: 'DollarSign',
@@ -183,20 +130,6 @@ export const ARTICLES: readonly Article[] = [
     icon: 'CreditCard',
   },
   {
-    href: '/resources/emergency-fund-guess',
-    title: "Most people don't have an emergency fund. They have a guess.",
-    excerpt:
-      'Why clarity, not just a number, changes everything. See your path, not just the target.',
-    description:
-      'Three months, six months: the standard advice ignores the two things that actually decide your number.',
-    datePublished: '2026-03-21',
-    author: 'Vinod Lakhani',
-    readMinutes: 5,
-    image: '/images/emergency-fund-illustration.png',
-    category: 'Emergency Planning',
-    icon: 'DollarSign',
-  },
-  {
     href: '/resources/negotiate-your-offer',
     title: "Your first offer isn't the last number. Here's how to ask for more.",
     excerpt:
@@ -204,11 +137,16 @@ export const ARTICLES: readonly Article[] = [
     description:
       'A first offer is an opening number. What to ask for, how to ask without risking the offer, and why a few thousand at the start is worth far more than it looks.',
     datePublished: '2026-10-28',
+    // Answer-first opening, and links to the offer, internship and first
+    // paycheck tools.
+    dateModified: '2026-12-18',
     author: 'Vinod Lakhani',
     readMinutes: 5,
     image: '/images/negotiate-offer.jpg',
     category: 'Career',
     icon: 'TrendingUp',
+    // Took the slot from "Why We Built WeLeap" when that folded into /about.
+    featured: true,
   },
 ]
 
