@@ -222,10 +222,11 @@ describe('rent flow', () => {
       expect(later[4].state.turn).toBe('R2')
       expect(asked).toBe(0)
 
-      // A rent or a question with a number is not pay.
+      // A rent or a question with a number is not pay: it is checked against the range (Dec 20).
       const q = await run('rent', [{ text: '4200' }, { text: 'is 1800 too much for rent?' }], quiet)
-      expect(asked).toBe(1)
+      expect(asked).toBe(0)
       expect(facts(q[2]).takeHomeMonthly).toBe(4_200)
+      expect(q[2].state.turn).toBe('R2b_more')
     })
 
     it('an amount alone at the city question asks salary or take-home, without Ribbit', async () => {
@@ -357,6 +358,61 @@ describe('rent flow', () => {
     for (const t of ['Is rent cheaper in Ohio?', 'no, Texas is right']) {
       const q = await reply(s[2].state, { text: t }, s2)
       expect(q.events.some((e) => e.name === 'ribbit_place_corrected')).toBe(false)
+    }
+  })
+
+  it('another city asked about once the place is set is that city, not Ribbit; other words still go to Ribbit (Dec 8)', async () => {
+    const metros: Record<string, { label: string; value: string; stateCode: string }[]> = {
+      dallas: [{ label: 'Dallas, TX', value: 'Dallas, TX', stateCode: 'TX' }],
+      tampa: [{ label: 'Tampa, FL', value: 'Tampa, FL', stateCode: 'FL' }],
+    }
+    const s2 = svc({ findMetros: async (city) => metros[city.toLowerCase()] ?? [] })
+    const s = await run('rent', [{ text: '80000' }, { text: 'Dallas' }], s2)
+    const at = s[2].state.turn
+    for (const t of ['what about Tampa', 'rental range in tampa, florida?', 'tampa']) {
+      const moved = await reply(s[2].state, { text: t }, s2)
+      expect(facts(moved).region?.regionName).toBe('Tampa, FL')
+      expect(moved.events).toContainEqual({ name: 'ribbit_place_corrected', props: { turn: at, via: 'asked' } })
+    }
+    for (const t of ['what about utilities?', 'Nope', 'Not sure yet']) {
+      const kept = await reply(s[2].state, { text: t }, s2)
+      expect(kept.events.some((e) => e.name === 'ribbit_place_corrected')).toBe(false)
+    }
+  })
+
+  it('a rent typed at a question that is not asking for one is checked against the range, never taken as debt (Nov 23, Nov 29)', async () => {
+    // Dallas rents above the range, so the city answer asks "Roommate?"; then the debt question.
+    const s2 = svc({
+      findMetros: async (city) => (city === 'Dallas' ? [{ label: 'Dallas, TX', value: 'Dallas, TX', stateCode: 'TX' }] : []),
+      medianRent: async () => 3_400,
+    })
+    const city = await run('rent', [{ text: '80000' }, { text: 'Dallas' }], s2)
+    expect(city[2].state.turn).toBe('R3_roommate')
+    const atDebt = await reply(city[2].state, { chip: 'no' }, s2)
+    expect(atDebt.state.turn).toBe('R3_debt')
+    for (const [at, t] of [[city[2], "I'm paying 1250"], [atDebt, 'my rent would be 1250']] as const) {
+      const checked = await reply(at.state, { text: t }, s2)
+      expect(checked.state.turn).toBe('R2b_more')
+      expect(facts(checked).debtMonthly).toBeUndefined()
+      expect(checked.events.find((e) => e.name === 'ribbit_place_checked')?.props).toMatchObject({ rent: 1_250, source: 'typed' })
+    }
+    // At "Which city?" too, and the range is the one they were given.
+    const first = await run('rent', [{ text: '80000' }, { text: 'what about 1900 rent?' }], s2)
+    expect(first[2].state.turn).toBe('R2b_more')
+    expect(facts(first[2]).range).toEqual(facts(first[1]).range)
+    // Paying at the debt question is the debt.
+    const debt = await run('rent', [{ text: '80000' }, { text: 'Dallas' }, { chip: 'no' }, { text: "I'm paying 300 on my car" }], s2)
+    const last = debt[debt.length - 1]
+    expect(facts(last).debtMonthly).toBe(300)
+  })
+
+  it('"0" or "none" after tapping Yes to debt is no debt, not a question for Ribbit (Nov 29)', async () => {
+    for (const t of ['0', 'none', '$0']) {
+      let asked = 0
+      const s = await run('rent', [{ text: '80000' }, { chip: 'Austin' }, { chip: 'no' }, { chip: 'yes' }, { text: t }], svc({ ask: async () => { asked++; return null } }))
+      expect(facts(s[5]).debtMonthly).toBe(0)
+      expect(s[5].state.turn).toBe('R3_score')
+      expect(asked).toBe(0)
     }
   })
 
