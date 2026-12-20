@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track as trackEvent } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, INTENT_SKIP_CHIP, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, INTENT_SKIP_CHIP, NEEDS, NEED_CHIP, NEED_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Need, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute, type ChatSurface } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -285,6 +285,16 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     track('ribbit_intent_answered', { intent, turn: m.turn, thread_id: thread.id, flow: thread.state.flow ?? 'picker', ...armProps(thread.state.flow, thread.state.rentArm) })
   }
 
+  // "What do you want to work out?" under the city answer: the pick stays on its message, and the engine answers it.
+  // The row stays up while a reply loads (no flicker under the person's last tap); a tap then waits for it.
+  const chooseNeed = !thread.state.facts.need
+    ? (index: number, need: Need) => {
+      if (busy) return
+      setThread((t) => ({ ...t, messages: t.messages.map((x, i) => (i === index ? { ...x, needChosen: need } : x)) }))
+      answer({ chip: `${NEED_CHIP}${need}`, label: NEEDS.find((o) => o.value === need)!.label })
+    }
+    : undefined
+
   // An app tap, kept on the thread so a later spending check (arm F) isn't offered to someone who already went.
   const appTapped = useCallback(() => {
     setThread((t) => (t.state.facts.appTapped ? t : { ...t, state: { ...t.state, facts: { ...t.state.facts, appTapped: true } } }))
@@ -415,6 +425,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
             // "Finish my numbers" belongs to the open question it would return to, so only while it is parked.
             onFinish={m.appAsk && thread.parked !== undefined && thread.state.flow ? backToPlan : undefined}
             onIntent={m.intent ? (intent) => chooseIntent(i, intent) : undefined}
+            onNeed={m.needs && chooseNeed ? (need) => chooseNeed(i, need) : undefined}
             onCheckPlace={m.intent ? checkPlace : undefined}
             onPayoff={m.intent ? showPayoff : undefined}
             onMath={m.mathLink && mathOpen ? () => answer({ chip: '__math__', label: 'Show me the math' }) : undefined}
@@ -529,11 +540,12 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   )
 }
 
-function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onCheckPlace, onPayoff, onMath, onAppTap }: {
+function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, onIntent, onNeed, onCheckPlace, onPayoff, onMath, onAppTap }: {
   m: ChatMessage; facts: ChatState['facts']; threadId: string; flow: Flow | null; route: AskRoute; rentArm?: RentArm
   signup?: { active: boolean; position: SignupPosition; onSignedIn: (method: SignInMethod, res: { isNew: boolean; emailed: boolean; uid: string; email?: string }) => void }
   onFinish?: () => void
   onIntent?: (intent: Intent) => void
+  onNeed?: (need: Need) => void
   onCheckPlace?: () => void
   onPayoff?: () => void
   onMath?: () => void
@@ -651,8 +663,52 @@ function Bubble({ m, facts, threadId, flow, route, rentArm, signup, onFinish, on
           {ask.note && <p className="text-[13px] leading-snug text-subtle">{ask.note}</p>}
         </div>
       )}
+      {m.needs && <NeedPick needs={m.needs} chosen={m.needChosen} onPick={onNeed} />}
+      {m.call && (
+        <a
+          href={m.call.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('ribbit_founder_call_tapped', { thread_id: threadId, flow: flow ?? 'picker', turn: m.turn, need: facts.need, ...armProps(flow, rentArm) })}
+          className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-[#386641] bg-white px-4 text-[15px] font-bold text-[#386641] transition hover:bg-[#386641]/5"
+        >
+          {m.call.label}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
+        </a>
+      )}
       {m.intent && onIntent && <IntentPick chosen={m.intentChosen} onPick={onIntent} onCheckPlace={onCheckPlace} onPayoff={onPayoff} buttonOnly={(rentArm === 'e' || rentArm === 'f') && !!m.intentChosen} />}
       {buttonFirst && card}
+    </div>
+  )
+}
+
+/** "What do you want to work out?" under the city answer: the same small outlined options as "What's this for?", so
+ *  the open question's chips stay the ones to tap; after a pick (or once another message's pick is in), the pick alone. */
+function NeedPick({ needs, chosen, onPick }: { needs: Need[]; chosen?: Need; onPick?: (need: Need) => void }) {
+  const picked = NEEDS.find((o) => o.value === chosen)
+  if (!picked && !onPick) return null
+  return (
+    <div className="mt-3 flex flex-col items-start gap-1.5">
+      <span className="text-[13px] font-semibold text-subtle">{NEED_QUESTION}</span>
+      {picked ? (
+        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#386641] px-3 text-[13.5px] font-semibold text-white">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          {picked.label}
+        </span>
+      ) : (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={NEED_QUESTION}>
+          {NEEDS.filter((o) => needs.includes(o.value)).map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => onPick!(o.value)}
+              className="min-h-9 rounded-full border border-[#9aa597] bg-white px-3 text-[13.5px] font-semibold text-ink-soft transition hover:border-[#386641] hover:text-[#386641]"
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

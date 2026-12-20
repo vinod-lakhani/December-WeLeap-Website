@@ -93,6 +93,11 @@ export interface ChatMessage {
   /** The one-tap "What's this for?" under this message's button (INTENTS). The page keeps the pick on the message. */
   intent?: boolean
   intentChosen?: Intent
+  /** "What do you want to work out?" under the city answer (NEEDS): the options shown. The page keeps the pick. */
+  needs?: Need[]
+  needChosen?: Need
+  /** The founder-call ask (FOUNDER_CALL): a link button to the booking page, opened in a new tab. */
+  call?: { label: string; href: string }
 }
 export interface ChatEvent { name: string; props: Record<string, unknown> }
 
@@ -217,13 +222,20 @@ export interface Facts {
   /** The places came from the "Comparing places" pick's "Check a place": checked against the range, with no score.
    * 'restored' was a reopened chat's "Check another place" (Nov 23 to Nov 29; 1 tap in 29 showings), kept for threads
    * stored then. 'typed': a rent typed at another question once there was a range (Dec 20). */
-  placeFrom?: 'restored' | 'intent' | 'typed'
+  placeFrom?: 'restored' | 'intent' | 'typed' | 'need'
   /** That check asked for the rent again once; a second answer that isn't one goes to Ribbit as a question. */
   placeRentAskedAgain?: boolean
   /** The "What's this for?" pick (the page sets it), carried on the app link. */
   intent?: Intent
   /** The pick's card has been shown (once a thread): which pick it was for. */
   intentPayoff?: Intent
+  /** The "What do you want to work out?" row was shown under a city answer (once a thread), and the pick. */
+  needShown?: boolean
+  need?: Need
+  /** Compare another city: the first city's rents, put next to the second's. */
+  prevMarket?: { place: string; low: number; high: number }
+  /** The founder-call ask was shown (once a thread). */
+  callShown?: boolean
   /** An app button or link in this thread has been tapped (the page sets it): arm F's later spending check skips them. */
   appTapped?: boolean
   /** Just curious's card: their age (a chip's middle, or as typed), and the turn its question interrupted. */
@@ -473,6 +485,8 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     return placeTurn({ ...state, turn: 'R2b' }, 'type_rent', '', svc)
   }
   if (chip === INTENT_PAYOFF_CHIP) return intentPayoff(state)
+  const need = chip?.startsWith(NEED_CHIP) ? NEEDS.find((o) => `${NEED_CHIP}${o.value}` === chip)?.value : undefined
+  if (need && state.flow === 'rent' && f.range && !f.need) return needPicked(state, need, svc)
   if (r.letter) return readLetter(state, r.letter)
   if (r.benefits) return readBenefits(state, r.benefits)
   // A new take-home or salary typed after the range is the first answer again, and the range is worked out from it
@@ -1314,7 +1328,8 @@ async function afterLocation(state: ChatState, svc: ChatServices): Promise<Step>
   if (state.flow === 'money') return askMoneyRent(state, placeTaxLine(state.facts))
   if (state.flow === 'paycheck') return askFrequency(state)
   state.facts.range = calculateRentRange(state.facts.takeHomeMonthly ?? 0, state.facts.debtMonthly ?? 0)
-  return laterSpendingCheck(await marketTurn(state, svc))
+  const step = laterSpendingCheck(await marketTurn(state, svc))
+  return state.facts.need === 'compare' ? withFounderCall(step) : step
 }
 
 // ── Rent turns ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1364,26 +1379,122 @@ async function marketTurn(state: ChatState, svc: ChatServices): Promise<Step> {
   // The city answer gets the headline card in every version.
   const fitsCard = { figure: span(range.low, range.high), figureLabel: 'Rent that fits' }
   if (state.rentArm === 'd') return dSplit(state, taxLine, fitsCard)
+  // "What do you want to work out?" under the first city answer (needsRow).
+  const row = needsRow(state, market)
+  const withRow = (step: Step): Step => (row ? { ...step, events: [...step.events, row.event] } : step)
   if (!market) {
     const none = f.outsideMetro && !f.typedTown ? `I don't have rental prices outside a metro, so your range stands on its own.` : `I don't have rental prices for ${f.place}, so your range stands on its own.`
-    return askDebt(state, [taxLine, none].filter(Boolean).join(' '), 'R3', fitsCard)
+    return withRow(askDebt(state, [taxLine, none].filter(Boolean).join(' '), 'R3', { ...fitsCard, ...row?.fields }))
   }
   const verdict = marketRentVerdict(range.high, market.low, market.high)
+  // Compare another city: the first city's rents in the same line.
+  const prev = f.need === 'compare' && f.prevMarket ? ` In ${f.prevMarket.place} they run ${fc(f.prevMarket.low)} to ${fc(f.prevMarket.high)}.` : ''
   const band = `Rentals in ${f.place} run ${fc(market.low)} to ${fc(market.high)}`
-  const marketCard = { figure: span(market.low, market.high), figureLabel: `${f.place} rentals`, compare: { label: 'Rent that fits', value: span(range.low, range.high) } }
+  const marketCard = { figure: span(market.low, market.high), figureLabel: `${f.place} rentals`, compare: { label: 'Rent that fits', value: span(range.low, range.high) }, ...row?.fields }
   if (verdict === 'in_reach') {
-    return askDebt(state, [taxLine, `${band}, inside your range.`].filter(Boolean).join(' '), 'R3', marketCard)
+    return withRow(askDebt(state, [taxLine, `${band}, inside your range.${prev}`].filter(Boolean).join(' '), 'R3', marketCard))
   }
   const where = verdict === 'out_of_reach' ? 'above your range' : 'and only the low end fits your range'
   // Sallie Mae survey reported by Realtor.com (Jul 21, 2025): in the first two years after school, 8% rent solo
   // and 8% rent with roommates — about half of recent grads who rent.
-  return say({ ...state, turn: 'R3_roommate' }, [
-    { from: 'ribbit', text: [taxLine, `${band}, ${where}. Among recent grads who rent, about half share with roommates.`].filter(Boolean).join(' '), ...marketCard, turn: 'R3' },
+  return withRow(say({ ...state, turn: 'R3_roommate' }, [
+    { from: 'ribbit', text: [taxLine, `${band}, ${where}.${prev} Among recent grads who rent, about half share with roommates.`].filter(Boolean).join(' '), ...marketCard, turn: 'R3' },
     { from: 'ribbit', text: 'Roommate?' },
-  ], [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }, { label: 'Not sure yet', value: 'not_sure' }], 'text', [win('R3')])
+  ], [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }, { label: 'Not sure yet', value: 'not_sure' }], 'text', [win('R3')]))
 }
 
-function askDebt(state: ChatState, lead: string, winTurn?: string, card?: Pick<ChatMessage, 'figure' | 'figureLabel' | 'compare'>): Step {
+/**
+ * "What do you want to work out?" (Dec 20): one optional row under the first city answer, from the needs in the Dec 20
+ * review of typed rent chats: a verdict on one place, what to do when the city runs above the range, another city
+ * side by side, and the month after rent. "Options if it's too high" only when the city's rents top the range. A pick
+ * gets its answer in the chat, then the founder-call ask; the open question (Roommate?, debt) stays as it was.
+ */
+export const NEED_QUESTION = 'What do you want to work out?'
+export const NEEDS = [
+  { label: 'Check a place', value: 'place' },
+  { label: "Options if it's too high", value: 'too_high' },
+  { label: 'Compare another city', value: 'compare' },
+  { label: "What's left after rent", value: 'left' },
+] as const
+export type Need = (typeof NEEDS)[number]['value']
+export const NEED_CHIP = 'need:'
+
+function needsRow(state: ChatState, market: Facts['market']): { fields: Pick<ChatMessage, 'needs'>; event: ChatEvent } | null {
+  const f = state.facts
+  if (state.flow !== 'rent' || f.needShown || f.need) return null
+  f.needShown = true
+  const needs = NEEDS.map((o) => o.value).filter((v) => v !== 'too_high' || (market && market.high > f.range!.high))
+  return { fields: { needs }, event: { name: 'ribbit_need_shown', props: { turn: 'R3', options: needs.join(',') } } }
+}
+
+async function needPicked(state: ChatState, need: Need, svc: ChatServices): Promise<Step> {
+  const f = state.facts
+  const ui = state.ui ?? { chips: [], input: 'text' as const }
+  f.need = need
+  const picked: ChatEvent = { name: 'ribbit_need_answered', props: { need, turn: state.turn } }
+  if (need === 'place') {
+    // The "Check a place" check; the founder ask comes with the first place's card (placeFit).
+    f.placeFrom = 'need'
+    f.placeRentAskedAgain = undefined
+    const step = await placeTurn({ ...state, turn: 'R2b' }, 'type_rent', '', svc)
+    return { ...step, events: [picked, ...step.events] }
+  }
+  if (need === 'compare') {
+    // The second city is a new answer to "Which city?"; its answer carries the first city's rents and the ask.
+    if (f.market && f.place) f.prevMarket = { place: f.place, low: f.market.low, high: f.market.high }
+    f.region = undefined
+    f.outsideMetro = false
+    f.typedTown = undefined
+    return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: `Which city should I put next to ${f.place}?` }], cityChips(), 'location', [picked])
+  }
+  // The row sits on the city answer, before the debt question, so neither card has a debt line.
+  const take = Math.round(f.takeHomeMonthly ?? 0)
+  const { high } = f.range!
+  let card: ChatMessage
+  if (need === 'too_high' && f.market) {
+    card = { from: 'ribbit', turn: state.turn,
+      math: [{ label: 'Share with a roommate', value: `a place up to ${fc(high * 2)}` }, { label: 'Look one area over', value: 'type a town' }],
+      text: `Rentals in ${f.place} run ${fc(f.market.low)} to ${fc(f.market.high)}, and what fits tops out at ${fc(high)}. Ways people make it work:` }
+  } else {
+    const rent = mid50(f.range!.low, high)
+    card = {
+      from: 'ribbit', turn: state.turn,
+      text: `At ${fc(rent)}, the middle of your range, here's your month. Groceries, utilities, getting around and saving all come out of what's left.`,
+      planCard: {
+        title: 'Your month at this rent', locked: [],
+        known: [
+          { label: 'Take-home', value: fc(take) },
+          { label: 'Rent', value: fc(rent) },
+          { label: 'Left for everything else', value: fc(take - rent) },
+        ],
+      },
+      appAsk: { label: 'Check it against my real spending', why: 'spending_check', quiet: true },
+    }
+  }
+  // The open question again under the card and the call, so its chips (Yes / No) don't read as answers to the call.
+  return withFounderCall(say(state, [card, ...(ui.ask ? [{ from: 'ribbit' as const, text: ui.ask }] : [])], ui.chips, ui.input, [picked]))
+}
+
+/**
+ * The founder-call ask (Dec 20), once a thread, after a need's answer: the $25 call the tool and chat surveys offered
+ * as a pop-up (13 views, 0 taps, closed in 1–4s), here after the person has said what they're working out. Before the
+ * step's last message when that is a question, so the question stays last.
+ */
+export const FOUNDER_CALL_URL = 'https://calendar.app.google/tBBesJC5mDt95hKWA'
+export const FOUNDER_CALL_TEXT = "Vinod, who builds WeLeap, would like to hear what you're working out. It's 15 minutes on a call, and a $25 gift card for your time."
+export const FOUNDER_CALL_LABEL = 'Pick a time'
+
+function withFounderCall(step: Step): Step {
+  const f = step.state.facts
+  if (f.callShown || !f.need) return step
+  f.callShown = true
+  const call: ChatMessage = { from: 'ribbit', text: FOUNDER_CALL_TEXT, call: { label: FOUNDER_CALL_LABEL, href: FOUNDER_CALL_URL } }
+  const last = step.messages[step.messages.length - 1]
+  const messages = step.messages.length > 1 && /\?/.test(last.text) ? [...step.messages.slice(0, -1), call, last] : [...step.messages, call]
+  return { ...step, messages, events: [...step.events, { name: 'ribbit_founder_call_shown', props: { turn: step.state.turn, need: f.need } }] }
+}
+
+function askDebt(state: ChatState, lead: string, winTurn?: string, card?: Pick<ChatMessage, 'figure' | 'figureLabel' | 'compare' | 'needs'>): Step {
   return say({ ...state, turn: 'R3_debt' }, [
     ...(lead ? [{ from: 'ribbit' as const, text: lead, turn: winTurn, ...card }] : []),
     { from: 'ribbit', text: 'Any monthly debt payments, like a car, student loans or card minimums? They come off the range.' },
@@ -1969,13 +2080,14 @@ function placeFit(state: ChatState, given: { rent: number; name: string; short: 
   f.places = [...(f.places ?? []), place]
   const check = followUpCheck(state)
   if (check) f.rangeSpendingCheckShown = true
-  return say({ ...state, turn: 'R2b_more', invited: true }, [
+  // From the "Check a place" need: the founder-call ask with the first card (withFounderCall).
+  return withFounderCall(say({ ...state, turn: 'R2b_more', invited: true }, [
     { from: 'ribbit', text: placeFitLine(place.rent, f.range!), turn: 'R2b', planCard: placeCard(place) },
     ...(check ? [{ ...spendingCheck(placeSpendingCheckText(place.rent), placeSpendingCheckNote(place.rent)), turn: 'R2b' }] : []),
     { from: 'ribbit', text: PLACE_NEXT_TEXT },
   ], [...(f.places.length < MAX_PLACES ? [ANOTHER_PLACE] : []), { label: "That's the one", value: 'the_one' }], 'money', [{ name: 'ribbit_place_checked', props: {
     turn: 'R2b', n: f.places.length, rent: place.rent, fit: placeFitKind(place.rent, f.range!), source: f.placeFrom,
-  } }, ...(check ? [{ name: 'ribbit_spending_check_shown', props: { turn: 'R2b', after: 'place' } }] : [])])
+  } }, ...(check ? [{ name: 'ribbit_spending_check_shown', props: { turn: 'R2b', after: 'place' } }] : [])]))
 }
 
 function placeChecked(state: ChatState, given: { rent: number; name: string; short: string }): Step {

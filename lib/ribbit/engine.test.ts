@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { FOUNDER_CALL_TEXT, FOUNDER_CALL_URL, NEED_CHIP, NEED_QUESTION, AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, statesNamedIn, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -404,6 +404,91 @@ describe('rent flow', () => {
     const debt = await run('rent', [{ text: '80000' }, { text: 'Dallas' }, { chip: 'no' }, { text: "I'm paying 300 on my car" }], s2)
     const last = debt[debt.length - 1]
     expect(facts(last).debtMonthly).toBe(300)
+  })
+
+  describe('"What do you want to work out?" under the city answer (Dec 20)', () => {
+    // Austin rents above an $80k range (Austin 1,700 median → market above), so all four options show.
+    const city = () => run('rent', [{ text: '80000' }, { chip: 'Austin' }])
+    const row = (step: Step) => step.messages.find((m) => m.needs)
+    const ev = (step: Step, name: string) => step.events.filter((e) => e.name === name)
+
+    it('shows once, on the city answer, with "too high" only when the city runs above the range', async () => {
+      const s = await city()
+      expect(NEED_QUESTION).toBe('What do you want to work out?')
+      expect(row(s[2])?.needs).toEqual(['place', 'too_high', 'compare', 'left'])
+      expect(ev(s[2], 'ribbit_need_shown')).toEqual([{ name: 'ribbit_need_shown', props: { turn: 'R3', options: 'place,too_high,compare,left' } }])
+      // The open question and its chips are unchanged.
+      expect(s[2].state.turn).toBe('R3_roommate')
+      expect(s[2].chips.map((c) => c.value)).toEqual(['yes', 'no', 'not_sure'])
+      // A city in reach: no "too high".
+      const cheap = await run('rent', [{ text: '80000' }, { chip: 'Austin' }], svc({ medianRent: async () => 1_000 }))
+      expect(row(cheap[2])?.needs).toEqual(['place', 'compare', 'left'])
+      // No market data: the row still shows, without "too high".
+      const none = await run('rent', [{ text: '80000' }, { chip: 'Austin' }], svc({ medianRent: async () => null }))
+      expect(row(none[2])?.needs ?? row(none[2])).toBeTruthy()
+    })
+
+    it('"What\'s left after rent": the month at the middle of the range, then the founder call; the question stays open', async () => {
+      const s = await city()
+      const f = facts(s[2])
+      const left = await reply(s[2].state, { chip: `${NEED_CHIP}left` }, svc())
+      const take = Math.round(f.takeHomeMonthly!)
+      const mid = Math.round((f.range!.low + f.range!.high) / 2 / 50) * 50
+      expect(left.messages[0].planCard?.known).toEqual([
+        { label: 'Take-home', value: `$${take.toLocaleString('en-US')}` },
+        { label: 'Rent', value: `$${mid.toLocaleString('en-US')}` },
+        { label: 'Left for everything else', value: `$${(take - mid).toLocaleString('en-US')}` },
+      ])
+      expect(left.messages[1]).toMatchObject({ text: FOUNDER_CALL_TEXT, call: { href: FOUNDER_CALL_URL } })
+      // The open question again, last, so its chips sit under it.
+      expect(left.messages[2].text).toBe('Roommate?')
+      expect(left.state.ui?.ask).toBe('Roommate?')
+      expect(left.state.turn).toBe('R3_roommate')
+      expect(left.chips.map((c) => c.value)).toEqual(['yes', 'no', 'not_sure'])
+      expect(ev(left, 'ribbit_need_answered')[0].props).toEqual({ need: 'left', turn: 'R3_roommate' })
+      expect(ev(left, 'ribbit_founder_call_shown')[0].props).toEqual({ turn: 'R3_roommate', need: 'left' })
+      // Roommate still answers, and no second ask comes later.
+      const next = await reply(left.state, { chip: 'no' }, svc())
+      expect(next.state.turn).toBe('R3_debt')
+      expect(next.messages.some((m) => m.call)).toBe(false)
+      // A second pick does nothing new.
+      const again = await reply(left.state, { chip: `${NEED_CHIP}too_high` }, svc())
+      expect(ev(again, 'ribbit_need_answered')).toEqual([])
+    })
+
+    it('"Options if it\'s too high": a roommate\'s reach and one area over', async () => {
+      const s = await city()
+      const high = facts(s[2]).range!.high
+      const opts = await reply(s[2].state, { chip: `${NEED_CHIP}too_high` }, svc())
+      expect(opts.messages[0].math?.map((r) => r.label)).toEqual(['Share with a roommate', 'Look one area over'])
+      expect(opts.messages[0].math?.[0].value).toBe(`a place up to $${(high * 2).toLocaleString('en-US')}`)
+      expect(opts.messages[1].call).toBeDefined()
+      // A typed town afterwards is checked as a place (placeAsked), so the option works.
+      expect(opts.state.turn).toBe('R3_roommate')
+    })
+
+    it('"Check a place": the rent question, then the card with the founder call before "another one?"', async () => {
+      const s = await city()
+      const asked = await reply(s[2].state, { chip: `${NEED_CHIP}place` }, svc())
+      expect(said(asked)).toBe("What's the monthly rent?")
+      const checked = await reply(asked.state, { text: '$1,600 in Mueller' }, svc())
+      expect(checked.state.turn).toBe('R2b_more')
+      expect(checked.messages.map((m) => Boolean(m.call))).toEqual([false, true, false])
+      expect(checked.events.find((e) => e.name === 'ribbit_place_checked')?.props).toMatchObject({ source: 'need', rent: 1_600 })
+    })
+
+    it('"Compare another city": a second city, its line naming the first city\'s rents, then the founder call', async () => {
+      const s = await city()
+      const ask = await reply(s[2].state, { chip: `${NEED_CHIP}compare` }, svc())
+      expect(said(ask)).toBe('Which city should I put next to Austin?')
+      expect(ask.state.turn).toBe('R2')
+      const second = await reply(ask.state, { chip: 'NYC' }, svc())
+      const prev = facts(s[2]).market!
+      expect(said(second)).toContain(`In Austin they run $${prev.low.toLocaleString('en-US')} to $${prev.high.toLocaleString('en-US')}.`)
+      expect(second.messages.some((m) => m.call)).toBe(true)
+      expect(second.messages[second.messages.length - 1].text).toMatch(/\?$/)
+      expect(row(second)).toBeUndefined()
+    })
   })
 
   it('"0" or "none" after tapping Yes to debt is no debt, not a question for Ribbit (Nov 29)', async () => {
