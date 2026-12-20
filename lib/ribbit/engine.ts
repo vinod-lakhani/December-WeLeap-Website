@@ -216,8 +216,8 @@ export interface Facts {
   pendingPlace?: { rent: number; name: string; short: string }
   /** The places came from the "Comparing places" pick's "Check a place": checked against the range, with no score.
    * 'restored' was a reopened chat's "Check another place" (Nov 23 to Nov 29; 1 tap in 29 showings), kept for threads
-   * stored then. */
-  placeFrom?: 'restored' | 'intent'
+   * stored then. 'typed': a rent typed at another question once there was a range (Dec 20). */
+  placeFrom?: 'restored' | 'intent' | 'typed'
   /** That check asked for the rent again once; a second answer that isn't one goes to Ribbit as a question. */
   placeRentAskedAgain?: boolean
   /** The "What's this for?" pick (the page sets it), carried on the app link. */
@@ -492,6 +492,24 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
     const step = await chooseState({ ...state, turn: `${pfx}_state` }, undefined, corrected.name, svc)
     return { ...step, events: [{ name: 'ribbit_place_corrected', props: { turn: state.turn, state: corrected.code } }, ...step.events] }
   }
+  // Another city asked about once the place is set ("what about Tampa", "rental range in tampa, florida?" after Miami,
+  // Dec 8) is that city's range, not Ribbit. Only a name the rent data knows: anything else stays a question.
+  const asked = !chip ? await placeAsked(state, text, svc) : null
+  if (asked) {
+    f.region = undefined
+    f.outsideMetro = false
+    f.typedTown = undefined
+    const step = await chooseLocation({ ...state, turn: LOCATION_TURN.rent! }, undefined, asked, svc)
+    return { ...step, events: [{ name: 'ribbit_place_corrected', props: { turn: state.turn, via: 'asked' } }, ...step.events] }
+  }
+  // A rent typed once there is a range, at a question that isn't asking for one ("I'm paying 1250" at "Roommate?",
+  // "what about 3900 rent?" at "Which city?"): checked against the range, as "Check a place" checks it. Dec 20 replays:
+  // these went to Ribbit, and at the debt question "my rent would be 1250" was taken as $1,250 of debt.
+  if (state.flow === 'rent' && f.range && !chip && RENT_ASIDE_TURNS.has(state.turn) && mentionsRent(state.turn, text) && parseRent(text)) {
+    f.placeFrom = f.placeFrom ?? 'typed'
+    f.placeRentAskedAgain = undefined
+    return placeTurn({ ...state, turn: 'R2b' }, undefined, text, svc)
+  }
   // A bare amount at "Which city?" ("99,590.4") is most likely their pay again, so ask which it is rather than hand it
   // to Ribbit. Dec 2: a Kansas City visitor's number at the city step went to Ribbit and they started over. Asked, not
   // assumed: it could as well be a rent they have in mind.
@@ -640,13 +658,15 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
       return askDebt(state, lead)
     }
     case 'R3_debt': {
-      if (chip === 'none' || /^(none|no|nope|zero|0)\b/i.test(text)) { f.debtMonthly = 0; return offerScore(state, 'No debt to take off.') }
+      if (chip === 'none' || NO_DEBT.test(text)) { f.debtMonthly = 0; return offerScore(state, 'No debt to take off.') }
       if (chip === 'yes') return say({ ...state, turn: 'R3_debt_amount' }, [{ from: 'ribbit', text: 'About how much a month, all together?' }], [], 'money')
       const n = parseMoney(text)
       if (n !== null) return applyDebt(state, n)
       return question(state, text, svc, 'their monthly debt payments')
     }
     case 'R3_debt_amount': {
+      // "0" or "none" after tapping Yes went to Ribbit (Nov 29, Lexington): parseMoney reads no amount in it.
+      if (NO_DEBT.test(text)) { f.debtMonthly = 0; return offerScore(state, 'No debt to take off.') }
       const n = parseMoney(text)
       if (n === null) return question(state, text, svc, 'their monthly debt payments, as a number')
       return applyDebt(state, n)
@@ -969,6 +989,21 @@ function askPaycheckOrMonth(state: ChatState, n: number): Step {
     [MONTH_CHIP, ...frequencyChips().filter((c) => c.value !== 'monthly')], 'text', [{ name: 'ribbit_pay_period_asked', props: { turn: 'R1' } }])
 }
 
+/** No debt, typed: "none", "no", "0", "$0". */
+const NO_DEBT = /^\s*(none|no|nope|nothing|zero|\$?\s*0+(\.0+)?)\b/i
+
+/** The rent questions that are not asking for a rent, where a typed rent is a place to check (route). */
+const RENT_ASIDE_TURNS = new Set(['R2', 'R2_reason', 'R2c', 'R2c_done', 'R2_metro', 'R2_state', 'R3_roommate', 'R3_debt', 'R3_debt_amount'])
+
+/**
+ * A typed amount that says it is a rent: "rent", "lease", "listing", "apartment", or "I'm paying" (not at the debt
+ * questions, where paying is the debt: "I'm paying 300 on my car").
+ */
+function mentionsRent(turn: string, text: string): boolean {
+  return /\b(rent|rents|lease|listing|apartment|apt|studio)\b/i.test(text)
+    || (!turn.startsWith('R3_debt') && /\b(i'?m|i am|i'?d be|we'?re|we are) paying\b/i.test(text))
+}
+
 /** A reply that is only an amount: "99,590.4", "$4,200", "85k". */
 const BARE_AMOUNT = /^\$?\s*\d[\d,]*(\.\d+)?\s*k?$/i
 
@@ -1137,6 +1172,25 @@ function placeCorrection(state: ChatState, text: string): { code: string; name: 
   if (!t || t.includes('?') || t.split(/\s+/).length > 6 || !/\b(not|no|wrong|actually|meant)\b/i.test(t)) return null
   const other = statesNamedIn(t).filter((s) => s.code !== f.stateCode)
   return other.length ? other[other.length - 1] : null
+}
+
+/**
+ * Another city asked about once the rent chat's place is set: "what about Tampa", "how about Austin?", "rental range
+ * in tampa, florida?", or a bare city name at the roommate or debt question. The name, when the rent data knows it
+ * (a preset, a state, or a metro), else null so the words go on as they did.
+ */
+async function placeAsked(state: ChatState, text: string, svc: ChatServices): Promise<string | null> {
+  const f = state.facts
+  if (state.flow !== 'rent' || !f.place || !f.range || ['R2', 'R2_metro', 'R2_state', 'R2_amount'].includes(state.turn)) return null
+  const t = text.trim()
+  const m = t.match(/^(?:what|how) about\s+(.+?)[?.!\s]*$/i)
+    ?? t.match(/\b(?:rent(?:al)?s?|prices?)(?:\s+range)?\s+(?:in|for|near)\s+(.+?)[?.!\s]*$/i)
+  const name = m ? m[1] : state.turn.startsWith('R3_') ? t : ''
+  if (!name || !looksLikePlace(name.replace(/,/g, ' '))) return null
+  if (matchPresetCity(name) || matchState(name)) return name
+  const { city, stateCode } = splitCityState(name)
+  const hits = city && svc.findMetros ? await svc.findMetros(city, stateCode) : []
+  return hits.some((h) => !h.loose) ? name : null
 }
 
 /** A typed town as it is named back: "la vernia" → "La Vernia"; typed capitals are kept. */
