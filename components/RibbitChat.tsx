@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { ACCEPT, readDocument, type DocKind } from '@/components/OfferLetterUpload'
 import { track as trackEvent } from '@/lib/analytics'
 import { claimToolCompletion } from '@/lib/tool-funnel'
-import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, INTENT_SKIP_CHIP, NEEDS, NEED_CHIP, NEED_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Need, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
+import { BENEFITS_CHIP, CHECK_A_PLACE, CHECK_PLACE_CHIP, D_SIGNUP_NOTE, INTENTS, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_QUESTION, INTENT_SKIP_CHIP, NEEDS, NEED_CHIP, NEED_QUESTION, LIVE_RENT_ARMS, amountHint, RENT_ARMS, UPLOAD_CHIP, assignRentArm, dAccountPlan, fc, reply as engineReply, start, type ChatEvent, type ChatMessage, type ChatState, type Chip, type Flow, type Intent, type Near, type Need, type Place, type RentArm, type Reply, type Step } from '@/lib/ribbit/engine'
 import { STORE_ASK, appDestination, askRoute, markPlanSaved, phoneAsk, phonePlatform, planSaved, ribbitAppLink, ribbitOpenPlanLink, ribbitStoreLink, type AppDestination, type AskRoute, type ChatSurface } from '@/lib/ribbit/appLink'
 import { browserServices } from '@/lib/ribbit/services'
 import { preloadSignIn, signInAndSavePlan, type SignInMethod } from '@/lib/ribbit/signIn'
@@ -112,11 +112,14 @@ function load(flow: Flow | null, key: string): Saved | null {
   }
 }
 
-export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow | null; entry: 'flow_param' | 'utm' | 'picker'; surface?: ChatSurface }) {
+/** `near`: the rent page's guess at the visitor's metro, offered first at "Which city?" (Facts.near). */
+export function RibbitChat({ initialFlow, entry, surface, near }: { initialFlow: Flow | null; entry: 'flow_param' | 'utm' | 'picker'; surface?: ChatSurface; near?: Near }) {
   const track = useChatTrack(surface)
   const storeKey = surface ? `ribbit_chat_thread_${surface}_v1` : STORE_KEY
   // The first message is computed synchronously, so it is in the page's HTML at load: no spinner before it.
-  const first = useRef(start(initialFlow))
+  // Held once, so a re-render never starts a thread over.
+  const nearCity = useRef(near)
+  const first = useRef(start(initialFlow, undefined, nearCity.current))
   const [thread, setThread] = useState<Saved>(() => ({
     id: '', messages: first.current.messages, state: first.current.state, chips: first.current.chips, input: first.current.input,
   }))
@@ -180,7 +183,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
     const rentArm = surface ? 'control' : forced ?? assignRentArm()
     // Arm E opens on "What's it for?": the arm is drawn here, after the first paint, so its opening replaces the
     // salary question the page rendered.
-    const opening = initialFlow === 'rent' && rentArm === 'e' ? start(initialFlow, rentArm) : null
+    const opening = initialFlow === 'rent' && rentArm === 'e' ? start(initialFlow, rentArm, nearCity.current) : null
     setThread((t) => (opening
       ? { ...t, id, messages: opening.messages, state: opening.state, chips: opening.chips, input: opening.input }
       : { ...t, id, state: { ...t.state, rentArm } }))
@@ -336,7 +339,7 @@ export function RibbitChat({ initialFlow, entry, surface }: { initialFlow: Flow 
   const startOver = () => {
     try { localStorage.removeItem(storeKey) } catch { /* nothing stored */ }
     const rentArm = thread.state.rentArm
-    const s = start(initialFlow, rentArm)
+    const s = start(initialFlow, rentArm, nearCity.current)
     const id = newId()
     setThread({ id, messages: s.messages, state: { ...s.state, rentArm }, chips: s.chips, input: s.input })
     setRestored(false)
