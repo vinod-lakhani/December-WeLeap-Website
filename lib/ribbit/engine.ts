@@ -103,6 +103,11 @@ export interface ChatEvent { name: string; props: Record<string, unknown> }
 
 /** What the chat knows. Plain JSON. */
 export interface Facts {
+  /**
+   * The rent page's guess at the visitor's metro, from their IP's city (Vercel's geo headers, read by the page and
+   * matched to one rent metro on the server). Offered first at "Which city?"; never stored or sent to analytics.
+   */
+  near?: Near
   salary?: number
   takeHomeMonthly?: number
   /** How take-home was reached: from a salary (taxed), or typed by the person. */
@@ -379,8 +384,24 @@ const YES = /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|y|please|let'?s do it|do it|go a
 const NO = /^\s*(no|nope|nah|not now|no thanks|later)\b[\s.!]*$/i
 const MONEY_OFFER_CHIPS: Chip[] = [{ label: 'Yes, work it out', value: 'money' }, { label: 'Not now', value: 'not_now' }]
 
-function cityChips(): Chip[] {
-  return [...getAvailableCities().map((c) => ({ label: c, value: c })), { label: 'Somewhere else', value: SOMEWHERE_ELSE }]
+export type Near = { label: string; value: string; stateCode: string }
+/** The chip value of the visitor's own metro at "Which city?" (Near): one tap, no typing and no "Which one?". */
+export const NEAR_CHIP = 'near:'
+
+/** The preset city a metro is, if it is one ("Austin, TX" is Austin), so the preset keeps its city tax. */
+const presetFor = (region: string) => getAvailableCities().find((c) => metroMapping[c]?.regionName === region)
+
+/**
+ * The city options. Rent threads pass their facts: the visitor's own metro (Near) goes first, unless it is the
+ * place already chosen ("Compare another city" asks with the first city still named). Dec 21: of 817 rent ranges in 60 days, 382 answered "Which city?" and 262 did nothing; of
+ * those who answered, 262 typed (100 of them were then asked "Which one?") and 123 tapped one of the six presets.
+ */
+function cityChips(f?: Facts): Chip[] {
+  const presets = getAvailableCities()
+  const near = f?.near && f.near.value !== f.region?.regionName && f.near.value.split(',')[0] !== f.place ? f.near : undefined
+  const preset = near ? presetFor(near.value) : undefined
+  const first: Chip[] = !near ? [] : preset ? [{ label: preset, value: preset }] : [{ label: near.label, value: NEAR_CHIP + near.value }]
+  return [...first, ...presets.filter((c) => c !== preset).map((c) => ({ label: c, value: c })), { label: 'Somewhere else', value: SOMEWHERE_ELSE }]
 }
 
 // The first question's two ways to answer. The tap opens the number pad (opensKeyboard): the next thing is a number.
@@ -411,8 +432,9 @@ export function amountHint(state: ChatState): string | undefined {
 // ── Starting ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /** `arm`: the thread's rent arm, when the page knows it (arm E opens on "What's it for?" instead of the salary). */
-export function start(flow: Flow | null, arm?: RentArm): Step {
-  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : flow === 'paycheck' ? 'F1' : 'P0', facts: {}, history: [], ...(arm ? { rentArm: arm } : {}) }
+/** `near`: the rent page's guess at the visitor's metro (Facts.near); kept only on a rent thread. */
+export function start(flow: Flow | null, arm?: RentArm, near?: Near): Step {
+  const state: ChatState = { flow, turn: flow === 'rent' ? 'R1' : flow === 'offer' ? 'O1' : flow === 'money' ? 'M1' : flow === 'startup' ? 'S1' : flow === 'paycheck' ? 'F1' : 'P0', facts: flow === 'rent' && near ? { near } : {}, history: [], ...(arm ? { rentArm: arm } : {}) }
   if (!flow) {
     return say(state, [{ from: 'ribbit', text: 'What are we working out?', turn: 'P0' }],
       PICKER_CHIPS, 'text')
@@ -636,7 +658,7 @@ async function route(state: ChatState, r: Reply, svc: ChatServices): Promise<Ste
         const step = await route({ ...state, turn: 'R1_amount', facts: { ...f, takeHomeFrom: kind === 'salary' ? 'salary' : 'typed' } }, { text: String(n) }, svc)
         return { ...step, events: [{ name: 'ribbit_income_corrected', props: { turn: 'R2', kind } }, ...step.events] }
       }
-      if (chip === 'neither') return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: 'Got it. Which city?' }], cityChips(), 'location')
+      if (chip === 'neither') return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: 'Got it. Which city?' }], cityChips(f), 'location')
       return chooseLocation({ ...state, turn: 'R2' }, chip, text, svc)
     }
     case 'R2b':
@@ -1051,12 +1073,12 @@ function rentRange(state: ChatState, events: ChatEvent[] = []): Step {
   const fits: ChatMessage = { from: 'ribbit', text: line, figure: span(f.range.low, f.range.high), figureLabel: 'Rent that fits', turn: 'R2' }
   const withEvents = (step: Step): Step => ({ ...step, events: [...events, ...step.events] })
   // Worked out again from a corrected pay: the new range and the city, with no second app button or reason row.
-  if (again) return say({ ...state, turn: 'R2' }, [{ ...fits, mathLink: true }, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [...events, win('R2')])
+  if (again) return say({ ...state, turn: 'R2' }, [{ ...fits, mathLink: true }, { from: 'ribbit', text: 'Which city?' }], cityChips(f), 'location', [...events, win('R2')])
   // The rent test's arms part here, after the same range (RentArm below).
   if (state.rentArm === 'b') return withEvents(askPlace(state, [fits], [win('R2')]))
   if (state.rentArm === 'c') return withEvents(movePlan(state, fits))
   // D asks nothing of the app until the plan is built (dSplit after the city).
-  if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(), 'location', [...events, win('R2')])
+  if (state.rentArm === 'd') return say({ ...state, turn: 'R2' }, [fits, { from: 'ribbit', text: 'Which city?' }], cityChips(f), 'location', [...events, win('R2')])
   if (state.rentArm === 'e' && f.intent) return withEvents(intentNext(state, fits))
   if (state.rentArm === 'f') return withEvents(askReason(state, fits))
   return rangeSpendingStep(state, [{ ...fits, mathLink: true }], [...events, win('R2')])
@@ -1075,8 +1097,9 @@ function rangeSpendingStep(state: ChatState, before: ChatMessage[], events: Chat
     ...before,
     { ...spendingCheck(RANGE_SPENDING_CHECK_TEXT, RANGE_SPENDING_CHECK_NOTE), turn: 'R2', ...(row ? { intent: true } : {}) },
     { from: 'ribbit', text: 'Which city?' },
-  ], cityChips(), 'location', [
+  ], cityChips(state.facts), 'location', [
     ...events, { name: 'ribbit_spending_check_shown', props: { turn: 'R2' } }, ...(row ? [{ name: 'ribbit_intent_shown', props: { turn: 'R2' } }] : []),
+    ...(state.facts.near ? [{ name: 'ribbit_near_city_shown', props: { turn: 'R2', preset: Boolean(presetFor(state.facts.near.value)) } }] : []),
   ])
 }
 
@@ -1119,6 +1142,14 @@ async function chooseLocation(state: ChatState, chip: string | undefined, text: 
   if (chip === SOMEWHERE_ELSE || /somewhere else|other/i.test(text)) {
     return say({ ...state, turn: `${pfx}_state` }, [{ from: 'ribbit', text: 'Which state?' }], [], 'location')
   }
+  // Their own metro, tapped (Near): the metro, as a typed city with one match is. A preset that is their metro
+  // is tapped as the preset, and counted the same way.
+  const nearPicked: ChatEvent[] = f.near && chip && (chip === NEAR_CHIP + f.near.value || presetFor(f.near.value) === chip)
+    ? [{ name: 'ribbit_near_city_picked', props: { turn: state.turn } }] : []
+  if (nearPicked.length && chip!.startsWith(NEAR_CHIP)) {
+    const step = await metroChosen(state, f.near!.value, f.near!.stateCode, svc)
+    return { ...step, events: [...nearPicked, ...step.events] }
+  }
   const preset = chip && getAvailableCities().includes(chip) ? chip : matchPresetCity(text)
   if (preset) {
     f.presetCity = preset
@@ -1126,7 +1157,8 @@ async function chooseLocation(state: ChatState, chip: string | undefined, text: 
     f.region = metroMapping[preset] ?? undefined
     f.outsideMetro = false
     f.place = f.region?.regionName.split(',')[0] ?? preset
-    return afterLocation(state, svc)
+    const step = await afterLocation(state, svc)
+    return nearPicked.length ? { ...step, events: [...nearPicked, ...step.events] } : step
   }
   // A typed city, anywhere the rent data has a metro ("Dallas", "Charlotte NC", "Houston, Texas"): one match is
   // the answer, several ("Portland") are the options. Before, only the presets and state names were read.
@@ -1445,7 +1477,7 @@ async function needPicked(state: ChatState, need: Need, svc: ChatServices): Prom
     f.region = undefined
     f.outsideMetro = false
     f.typedTown = undefined
-    return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: `Which city should I put next to ${f.place}?` }], cityChips(), 'location', [picked])
+    return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: `Which city should I put next to ${f.place}?` }], cityChips(f), 'location', [picked])
   }
   // The row sits on the city answer, before the debt question, so neither card has a debt line.
   const take = Math.round(f.takeHomeMonthly ?? 0)
@@ -2003,7 +2035,7 @@ async function placeTurn(state: ChatState, chip: string | undefined, text: strin
   const places = f.places ?? []
   if (chip === 'looking') {
     return say({ ...state, turn: 'R2' }, [{ from: 'ribbit', text: 'No problem. Which city?' }],
-      cityChips(), 'location', [{ name: 'ribbit_place_skipped', props: { turn: 'R2' } }])
+      cityChips(f), 'location', [{ name: 'ribbit_place_skipped', props: { turn: 'R2' } }])
   }
   if (chip === 'type_rent' || chip === 'another') {
     return say(state, [{ from: 'ribbit', text: places.length ? "What's the next place's rent?" : "What's the monthly rent?" }], [], 'money')

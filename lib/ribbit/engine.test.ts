@@ -7,7 +7,7 @@ import { EXAMPLE_MATCH_CAP_PCT, STANDARD_DEDUCTION_2026_SINGLE } from '@/lib/fir
 import { computeFirstPaycheck } from '@/lib/firstPaycheck/calculation'
 import { HSA_RECOMMENDED_START } from '@/lib/allocator/constants'
 import { computeOfferValue, MARKET_PTO_DAYS } from '@/lib/offer/calculate'
-import { FOUNDER_CALL_TEXT, FOUNDER_CALL_URL, NEED_CHIP, NEED_QUESTION, AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
+import { FOUNDER_CALL_TEXT, FOUNDER_CALL_URL, NEAR_CHIP, NEED_CHIP, NEED_QUESTION, AGE_CHIPS, AGE_QUESTION, RETIRE_ASK_TEXT, RETIRE_PAYOFF_ASK, RETIRE_FINE, readAge, yearsToRetire, CHECK_PLACE_CHIP, INTENT_NUDGE, INTENT_PAYOFF_CHIP, INTENT_SKIP_CHIP, REASON_TEXT, placeSpendingCheckNote, placeSpendingCheckText, MOVE_IN_PAYOFF_ASK, PAYOFF_NOTE, type Intent, APP_LINK_TEXT, HANDOFF_TEXT, INTENTS, PLACE_NEXT_TEXT, MOVE_PLAN_LOCKED, MOVE_PLAN_NOTE, MOVE_PLAN_TEXT, PLACE_ANOTHER_TEXT, PLACE_ASK_NOTE, PLACE_LINK_TEXT, PLACE_PROMPT_TEXT, PLACE_RENT_AGAIN_TEXT, placeTooBigText, assignRentArm, placeName, type RentArm, INVITE_TEXT, RANGE_SPENDING_CHECK_NOTE, RANGE_SPENDING_CHECK_TEXT, TAKEHOME_SPENDING_CHECK_NOTE, TAKEHOME_SPENDING_CHECK_TEXT, MONEY_BACK_FAILED_TEXT, MONEY_OFFER_TEXT, NOT_CAUGHT_TEXT, MONEY_REOFFER_TEXT, PLAN_PREVIEW_TEXT, GAP_BUTTON, SCORE_CARD_TEXT, SCORE_FINE, SCORE_OFFER_TEXT, amountHint, moveInScore, monthsToClear, parseStartDate, reply, start, START_AGAIN_TEXT, type ChatServices, type ChatState, type Flow, type Reply, type Step } from './engine'
 import { ribbitPlanParams } from './appLink'
 import { startupPlanData } from './payload'
 import { matchPresetCity, matchState, statesNamedIn, parseDecimal, parseGrant, parseMatch, parseMoney, parseRent, readPay, redactForLog, salaryOrTakeHome, splitCityState } from './parse'
@@ -404,6 +404,55 @@ describe('rent flow', () => {
     const debt = await run('rent', [{ text: '80000' }, { text: 'Dallas' }, { chip: 'no' }, { text: "I'm paying 300 on my car" }], s2)
     const last = debt[debt.length - 1]
     expect(facts(last).debtMonthly).toBe(300)
+  })
+
+  describe('the visitor\'s own metro first at "Which city?" (Dec 21)', () => {
+    const denver = { label: 'Denver, CO', value: 'Denver, CO', stateCode: 'CO' }
+    const fromNear = async (near: typeof denver | undefined, replies: Reply[], s: ChatServices = svc()) => {
+      const steps: Step[] = [start('rent', undefined, near)]
+      for (const r of replies) steps.push(await reply(steps[steps.length - 1].state, r, s))
+      return steps
+    }
+    const ev = (step: Step, name: string) => step.events.filter((e) => e.name === name)
+
+    it('puts their metro first, and one tap is the answer: no typing, no "Which one?"', async () => {
+      const s = await fromNear(denver, [{ text: '80000' }])
+      expect(s[1].state.turn).toBe('R2')
+      expect(s[1].chips[0]).toEqual({ label: 'Denver, CO', value: `${NEAR_CHIP}Denver, CO` })
+      // The presets follow, unchanged.
+      const plain = await fromNear(undefined, [{ text: '80000' }])
+      expect(s[1].chips.slice(1)).toEqual(plain[1].chips)
+      expect(ev(s[1], 'ribbit_near_city_shown')).toEqual([{ name: 'ribbit_near_city_shown', props: { turn: 'R2', preset: false } }])
+      const tapped = await reply(s[1].state, { chip: s[1].chips[0].value }, svc())
+      expect(facts(tapped)).toMatchObject({ place: 'Denver', stateCode: 'CO', region: { regionName: 'Denver, CO' } })
+      expect(tapped.state.turn).not.toMatch(/^R2/)
+      expect(ev(tapped, 'ribbit_near_city_picked')).toEqual([{ name: 'ribbit_near_city_picked', props: { turn: 'R2' } }])
+    })
+
+    it('a metro that is a preset moves the preset first (keeping its city tax), with no second chip', async () => {
+      const austin = { label: 'Austin, TX', value: 'Austin, TX', stateCode: 'TX' }
+      const s = await fromNear(austin, [{ text: '80000' }])
+      expect(s[1].chips.filter((c) => /Austin/.test(c.label))).toEqual([{ label: 'Austin', value: 'Austin' }])
+      expect(s[1].chips[0].value).toBe('Austin')
+      expect(ev(s[1], 'ribbit_near_city_shown')[0].props).toEqual({ turn: 'R2', preset: true })
+      const tapped = await reply(s[1].state, { chip: 'Austin' }, svc())
+      expect(facts(tapped).presetCity).toBe('Austin')
+      expect(ev(tapped, 'ribbit_near_city_picked')).toHaveLength(1)
+      // Another preset is no pick of theirs.
+      const nyc = await reply(s[1].state, { chip: 'NYC' }, svc())
+      expect(ev(nyc, 'ribbit_near_city_picked')).toHaveLength(0)
+    })
+
+    it('without a guess the chips are as before; other flows ignore it; a second city is not offered their own again', async () => {
+      const plain = await fromNear(undefined, [{ text: '80000' }])
+      expect(plain[1].chips[0].value).toBe('Austin')
+      expect(ev(plain[1], 'ribbit_near_city_shown')).toHaveLength(0)
+      expect(start('offer', undefined, denver).state.facts.near).toBeUndefined()
+      const s = await fromNear(denver, [{ text: '80000' }, { chip: `${NEAR_CHIP}Denver, CO` }])
+      const compare = await reply(s[2].state, { chip: `${NEED_CHIP}compare` }, svc())
+      expect(said(compare)).toContain('Which city should I put next to Denver?')
+      expect(compare.chips.some((c) => c.value.startsWith(NEAR_CHIP))).toBe(false)
+    })
   })
 
   describe('"What do you want to work out?" under the city answer (Dec 20)', () => {

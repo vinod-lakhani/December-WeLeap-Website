@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 
 import { PageShell, Section, Container } from '@/components/layout'
 import { RibbitChat } from '@/components/RibbitChat'
 import { CAMPAIGN_ROBOTS } from '@/lib/campaign'
-import type { Flow } from '@/lib/ribbit/engine'
+import type { Flow, Near } from '@/lib/ribbit/engine'
+import { findMetros } from '@/lib/zori'
 
 /**
  * /ribbit_chat — the rent and offer tools as a conversation with Ribbit (spec: "Ribbit Chat Tool — Rent and Offer
@@ -93,8 +95,25 @@ const HEADER: Record<Flow | 'picker', string> = {
   picker: 'Work it out with Ribbit',
 }
 
-export default function Page({ searchParams }: { searchParams?: SearchParams }) {
+/**
+ * The rent visitor's metro, from the city Vercel reads off their IP (x-vercel-ip-city, -country-region, -country),
+ * when it is exactly one metro in the rent data: offered first at "Which city?". A suburb or a town that is no
+ * metro gets nothing, so a wrong guess is rare. Used for the chip only: not stored and not sent to analytics.
+ */
+async function nearMetro(): Promise<Near | undefined> {
+  const h = headers()
+  if (h.get('x-vercel-ip-country') !== 'US') return undefined
+  const stateCode = h.get('x-vercel-ip-country-region') ?? ''
+  let city = ''
+  try { city = decodeURIComponent(h.get('x-vercel-ip-city') ?? '') } catch { return undefined }
+  if (!city || !/^[A-Z]{2}$/.test(stateCode)) return undefined
+  const hits = await findMetros(city.slice(0, 80), stateCode).catch(() => [])
+  return hits.length === 1 && !hits[0].loose ? { label: hits[0].label, value: hits[0].value, stateCode: hits[0].stateCode } : undefined
+}
+
+export default async function Page({ searchParams }: { searchParams?: SearchParams }) {
   const { flow, entry } = readFlow(searchParams)
+  const near = flow === 'rent' ? await nearMetro() : undefined
   return (
     <PageShell className="bg-canvas">
       <Section variant="canvas" isHero className="!pb-8">
@@ -109,7 +128,7 @@ export default function Page({ searchParams }: { searchParams?: SearchParams }) 
               financial advice.
             </p>
             <div className="mt-6">
-              <RibbitChat initialFlow={flow} entry={entry} />
+              <RibbitChat initialFlow={flow} entry={entry} near={near} />
             </div>
           </div>
         </Container>
