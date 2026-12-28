@@ -65,6 +65,24 @@ function newEventId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+const STORE_TAPPED_KEY = 'get_store_tapped';
+
+function storeTapped(): boolean {
+  try {
+    return sessionStorage.getItem(STORE_TAPPED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function rememberStoreTap(): void {
+  try {
+    sessionStorage.setItem(STORE_TAPPED_KEY, '1');
+  } catch {
+    /* storage blocked: the page stays as it was */
+  }
+}
+
 const hasAnyUtm = (u: StoreUtm) => Object.values(u).some(Boolean);
 
 export interface GetRedirectProps {
@@ -96,6 +114,27 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
   const [webHref, setWebHref] = useState(WEB_APP_URL);
   useEffect(() => {
     setWebHref(appLink(''));
+  }, []);
+
+  /**
+   * Back from the store: ask them to open the app.
+   *
+   * About 3 in 10 downloads are never opened (Dec 2026), and many people land
+   * back on this page after the store tap. The tap is remembered for the tab,
+   * because in-app browsers often reload the page on the way back.
+   */
+  const [backFromStore, setBackFromStore] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === 'visible' && storeTapped()) setBackFromStore(true);
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', check);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('pageshow', check);
+    };
   }, []);
 
   const playLive = STORE_AVAILABLE.googlePlay;
@@ -155,6 +194,7 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
    */
   const onStoreTap = (store: typeof storeName, href: string, position: 'top' | 'after_video' = 'top') => {
     const eventId = newEventId();
+    rememberStoreTap();
 
     /**
      * content_name carries campaign_content so Meta can tell the ad sets
@@ -185,10 +225,48 @@ export function GetRedirect({ initialDevice, initialUtm }: GetRedirectProps) {
     }).catch(() => {});
   };
 
+  const openAppProps = {
+    store: storeName,
+    device,
+    source: utm.utm_source ?? '',
+    campaign: utm.utm_campaign ?? '',
+    content: utm.utm_content ?? '',
+  };
+  const showOpenApp = isPhone && !androidWaiting && backFromStore;
+  useEffect(() => {
+    if (showOpenApp) track('get_open_app_shown', openAppProps).catch(() => {});
+    // Once per page load, with the tags the visit had when the bar appeared.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showOpenApp]);
+
   /* ── Phones: one screen, one button ──────────────────────────────────── */
   if (isPhone && !androidWaiting) {
     return (
-      <main className="mx-auto flex min-h-screen w-full max-w-[460px] flex-col px-5 pb-10 pt-5">
+      <main className={`mx-auto flex min-h-screen w-full max-w-[460px] flex-col px-5 pb-10 ${showOpenApp ? 'pt-24' : 'pt-5'}`}>
+        {/* Goes to the store page, not weleap.app: Meta's in-app browsers can
+            block links that open an app, while the store page shows "Open" to
+            whoever has it and the download to whoever does not. No `Lead` and
+            no store_link_clicked here: this is not a second install intent.
+            At the top because the cookie notice owns the bottom. */}
+        {showOpenApp && (
+          <div role="status" className="fixed inset-x-0 top-0 z-40 border-b border-hairline bg-white shadow-card">
+            <div className="mx-auto flex w-full max-w-[460px] items-center justify-between gap-3 px-5 py-3">
+              <p className="min-w-0 text-[14px] leading-snug text-subtle">
+                <span className="block text-[16px] font-bold text-ink">Got the app?</span>
+                Tap Open on the next screen.
+              </p>
+              <a
+                href={storeHref}
+                onClick={() => {
+                  track('get_open_app_tapped', openAppProps).catch(() => {});
+                }}
+                className="shrink-0 rounded-xl bg-[#386641] px-5 py-3 text-[16px] font-bold text-white active:bg-[#2d5235]"
+              >
+                Open WeLeap
+              </a>
+            </div>
+          </div>
+        )}
         <Image
           src="/images/weleap-logo.png"
           alt="WeLeap"
