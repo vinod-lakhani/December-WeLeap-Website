@@ -173,9 +173,29 @@ describe('the product tour on phones', () => {
   })
 
   it('repeats the same real anchor after the video, and says which one was tapped', () => {
-    const anchors = phone.match(/<a\s+href=\{storeHref\}/g) ?? []
+    // The third store link, "Open WeLeap", is not an install button.
+    const anchors = phone.match(/<a\s+href=\{storeHref\}\s+onClick=\{\(\) => onStoreTap/g) ?? []
     expect(anchors).toHaveLength(2)
     expect(phone).toMatch(/onClick=\{\(\) => onStoreTap\(storeName, storeHref, 'after_video'\)\}/)
     expect(phone.indexOf("'after_video'")).toBeGreaterThan(phone.indexOf('<ProductTourVideo'))
+  })
+})
+
+describe('back from the store', () => {
+  const bar = src.slice(src.indexOf('{showOpenApp && ('), src.indexOf('<Image'))
+
+  it('only shows after a store tap, and survives a reload of the tab', () => {
+    expect(src).toMatch(/useState\(false\)/)
+    expect(src).toMatch(/visibilityState === 'visible' && storeTapped\(\)/)
+    const handler = src.slice(src.indexOf('const onStoreTap'), src.indexOf('/* ── Phones'))
+    expect(handler).toMatch(/rememberStoreTap\(\)/)
+  })
+
+  it('links to the store page and is not counted as a new store tap or Lead', () => {
+    // Meta optimises on Lead. Opening an app they already have is not one.
+    expect(bar).toMatch(/href=\{storeHref\}/)
+    expect(bar).toMatch(/get_open_app_tapped/)
+    expect(bar).not.toMatch(/onStoreTap/)
+    expect(bar).not.toMatch(/fbq\(/)
   })
 })
